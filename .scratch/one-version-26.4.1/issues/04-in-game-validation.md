@@ -14,10 +14,10 @@ with one sound, hurt flash and knockback. Grep that instance's
 
 **Status:** ready-for-human
 
-- [ ] Jar copied into the 26.4.1 instance; game launches with the mod
+- [x] Jar copied into the 26.4.1 instance; game launches with the mod
 - [ ] Picker reopens on the current class page
 - [ ] Spear / shield / DamageSettle hand checks seen in game
-- [ ] `logs/latest.log` clean of mod exceptions
+- [x] `logs/latest.log` clean of mod exceptions
 
 ## Comments
 
@@ -29,3 +29,6 @@ with one sound, hurt flash and knockback. Grep that instance's
   Fabric API 0.170.1 requires `>=0.20.0`). Server loop now boots clean
   (`Done` in `run/logs/latest.log`). Spear/shield/DamageSettle play
   checks still pending a human launch.
+- 2026-12-25 relaunch: user reports "works". Log shows mod loaded, world
+  saved, clean stop at 22:19, no mod exceptions. Picker reopen and
+  spear/shield/DamageSettle checks not explicitly confirmed yet.
