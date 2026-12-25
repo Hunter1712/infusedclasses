@@ -5,7 +5,7 @@
 | Requirement | Version |
 |-------------|---------|
 | Minecraft | **26.4.1** (the one supported version) |
-| **Fabric Loader** | `>=0.19.5` |
+| **Fabric Loader** | `>=0.20.1` |
 | **Fabric API** | Any build matching your Minecraft version |
 | **Java** | 25 |
 | **Side** | Same jar on **both client and server** (server-required) |

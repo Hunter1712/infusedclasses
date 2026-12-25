@@ -23,6 +23,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Client rendering ported to the 26.4.1 signatures (`extractRenderState` /
   `extractBackground` take only the graphics extractor; mouse position
   reads `graphics.mouseX()/mouseY()`).
+- Command registration ported to the 26.4.1 checks: gamemaster gating is a
+  vanilla `PermissionProviderCheck` over `LEVEL_GAMEMASTERS` and class-id
+  suggestions are `SuggestLiteralString` literals (raw lambdas crash world
+  load). Loader pin moves to 0.20.1 (Fabric API 0.170.1 requires loader
+  `>=0.20.0`).
 
 ## [0.6.0] - 2026-11-02
 

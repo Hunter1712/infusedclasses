@@ -32,7 +32,7 @@ No code changes are needed and no knobs exist — there is no config file. Every
 
 ## Dependencies
 
-- **Fabric Loader 0.19.5+**, **Fabric API** and the Java runtime your game version needs (21 or 25) are required; nothing else.
+- **Fabric Loader 0.20.1+**, **Fabric API** and Java 25 are required; nothing else.
 - No custom blocks, items or worldgen, so it won't fight your world-gen or content mods.
 - Safe to add to an existing save (players pick on next join).
 
@@ -43,4 +43,4 @@ No code changes are needed and no knobs exist — there is no config file. Every
 | Environment | Client **and** server (server-required) |
 | Saved per player | Class choice (`InfusedClass`) |
 | Transient | Stacks, stances, cooldowns, windows |
-| Tested versions | MC 26.4.1 on Fabric, Loader 0.19.5+ |
+| Tested versions | MC 26.4.1 on Fabric, Loader 0.20.1+ |

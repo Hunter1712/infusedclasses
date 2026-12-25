@@ -14,7 +14,7 @@ The jar declares a single-version range (`~<mc>`) in its own `fabric.mod.json`, 
 
 | Dependency | Required? | Notes |
 |------------|-----------|-------|
-| **Fabric Loader** | Yes | `0.19.5` or newer |
+| **Fabric Loader** | Yes | `0.20.1` or newer |
 | **Fabric API** | Yes | Any build matching your Minecraft version |
 | Anything else | No | No hard dependencies |
 

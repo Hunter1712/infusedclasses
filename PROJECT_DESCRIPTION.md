@@ -14,7 +14,7 @@ Crits are mod-owned: vanilla jump crits are retired, and every full-charge lande
 
 ## Requirements
 
-- Minecraft **26.4.1** (the one supported version), **Fabric Loader 0.19.5+**, **Fabric API**, **Java 25**
+- Minecraft **26.4.1** (the one supported version), **Fabric Loader 0.20.1+**, **Fabric API**, **Java 25**
 - Install the same jar on **both client and server** (server-required)
 - No Forge/Quilt. 1.21.1, 26.3, 1.20.1 and 1.21.11 are superseded, no longer supported.
 

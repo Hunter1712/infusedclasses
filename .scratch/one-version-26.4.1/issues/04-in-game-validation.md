@@ -18,3 +18,14 @@ with one sound, hurt flash and knockback. Grep that instance's
 - [ ] Picker reopens on the current class page
 - [ ] Spear / shield / DamageSettle hand checks seen in game
 - [ ] `logs/latest.log` clean of mod exceptions
+
+## Comments
+
+- 2026-12-25 first launch: mod loads, world load crashed on
+  `ClassCommands` permission predicate (raw lambda rejected in 26.4.1).
+  Fixed with vanilla `PermissionProviderCheck(LEVEL_GAMEMASTERS)`.
+  Headless `runServer` loop then found two more: raw suggestion lambda
+  (now `SuggestLiteralString`) and stale loader pin 0.19.5 (now 0.20.1,
+  Fabric API 0.170.1 requires `>=0.20.0`). Server loop now boots clean
+  (`Done` in `run/logs/latest.log`). Spear/shield/DamageSettle play
+  checks still pending a human launch.

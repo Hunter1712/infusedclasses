@@ -8,18 +8,18 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.IdentifierArgument;
+import net.minecraft.commands.suggestions.SuggestLiteralString;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.Permissions;
-
-import java.util.function.Predicate;
+import net.minecraft.server.permissions.PermissionProviderCheck;
 
 /** Wiring for the {@code /class} commands. Validation stays in {@link PlayerClasses}. */
 public final class ClassCommands {
 	/** The per-player "has cheats": permission level 2, vanilla's gamemaster. */
-	private static final Predicate<CommandSourceStack> GAMEMASTER =
-			source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER);
+	private static final PermissionProviderCheck<CommandSourceStack> GAMEMASTER =
+			new PermissionProviderCheck<>(CommandPermissionLevels.LEVEL_GAMEMASTERS);
 
 	private ClassCommands() {
 	}
@@ -37,12 +37,10 @@ public final class ClassCommands {
 								.requires(GAMEMASTER)
 								.then(Commands.argument("player", EntityArgument.player())
 										.then(Commands.argument("class", IdentifierArgument.id())
-												.suggests((ctx, b) -> {
-													for (ClassDefinition d : ClassRegistry.all()) {
-														b.suggest(d.id().toString());
-													}
-													return b.buildFuture();
-												})
+												.suggests(SuggestLiteralString.suggestLiteral(
+														ClassRegistry.all().stream()
+																.map(d -> d.id().toString())
+																.toArray(String[]::new)))
 												.executes(ctx -> setClass(ctx.getSource(),
 														EntityArgument.getPlayer(ctx, "player"),
 														IdentifierArgument.getId(ctx, "class").toString())))))
