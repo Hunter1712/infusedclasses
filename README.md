@@ -34,7 +34,7 @@ Homepage/sources: https://github.com/Hunter1712/infusedclasses
 ## Player guide (prepped for listing, source of truth)
 
 - [Installation](docs/guide/installation.md) · [Classes](docs/guide/classes.md) · [Stances & passives](docs/guide/stances-passives.md) · [Status HUD](docs/guide/hud.md) · [Commands](docs/guide/commands.md)
-- [Compatibility](docs/guide/compatibility.md) · [Version policy](docs/guide/version-policy.md) · [Modpack authors](docs/guide/modpack-authors.md) · [FAQ](docs/guide/faq.md)
+- [Compatibility](docs/guide/compatibility.md) · [Version policy](docs/guide/version-policy.md) · [Modpack authors](docs/guide/modpack-authors.md) · [FAQ](docs/guide/faq.md) · [Testing checklist](docs/guide/testing.md)
 
 ## License
 

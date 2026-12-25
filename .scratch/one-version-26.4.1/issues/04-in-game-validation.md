@@ -32,3 +32,6 @@ with one sound, hurt flash and knockback. Grep that instance's
 - 2026-12-25 relaunch: user reports "works". Log shows mod loaded, world
   saved, clean stop at 22:19, no mod exceptions. Picker reopen and
   spear/shield/DamageSettle checks not explicitly confirmed yet.
+- 2026-12-25: pending checks moved to `docs/guide/testing.md`
+  (pre-release testing checklist); user will run them before releasing.
+  This issue stays `ready-for-human` until that pass.
