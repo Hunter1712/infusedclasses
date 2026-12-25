@@ -5,7 +5,6 @@ import com.hunter1712.infusedclasses.PlayerStatusPayload;
 import com.hunter1712.infusedclasses.StatusHud;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.minecraft.resources.Identifier;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -44,7 +43,7 @@ public final class StatusHudElement implements HudElement {
 	private static final int DIM_TEXT = 0xFFA6A6A6;
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, DeltaTracker tickCounter) {
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
 		Minecraft minecraft = Minecraft.getInstance();
 		if (minecraft.gui.screen() != null || minecraft.gui.hud.isHidden()) {
 			return;

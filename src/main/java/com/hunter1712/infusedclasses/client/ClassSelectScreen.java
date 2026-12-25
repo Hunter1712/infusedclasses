@@ -105,14 +105,14 @@ public class ClassSelectScreen extends Screen {
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-		super.extractBackground(graphics, mouseX, mouseY, partialTick);
+	public void extractBackground(GuiGraphicsExtractor graphics) {
+		super.extractBackground(graphics);
 		graphics.fillGradient(0, 0, width, height, BACKDROP_TOP, BACKDROP_BOTTOM);
 		drawVignette(graphics);
 		if (classes.isEmpty()) {
 			return;
 		}
-		frame = resolve(mouseX, mouseY);
+		frame = resolve(graphics.mouseX(), graphics.mouseY());
 		ClassCardRenderer.drawFrame(graphics, frame.card(), frame.model());
 	}
 
@@ -147,10 +147,10 @@ public class ClassSelectScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
 		// The background pass runs first and fills the frame; this resolve is a cache hit.
-		frame = classes.isEmpty() ? null : resolve(mouseX, mouseY);
-		super.extractRenderState(graphics, mouseX, mouseY, delta);
+		frame = classes.isEmpty() ? null : resolve(graphics.mouseX(), graphics.mouseY());
+		super.extractRenderState(graphics);
 		if (classes.isEmpty()) {
 			return;
 		}
