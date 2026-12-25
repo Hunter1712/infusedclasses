@@ -1,0 +1,20 @@
+# 04: In-game validation on 26.4.1 (manual deploy)
+
+**What to build:** Copy `build/libs/infusedclasses-0.6.0+26.4.1.jar` by
+hand into the ElyPrismLauncher `26.4.1 Fabric` instance `mods/` folder.
+Launch, reopen the picker with `/class select <player>`, and hand-check:
+full-charge spear thrust earns like a sword (Momentum bump, crit roll,
+lane moving); a hit fully eaten by a raised shield earns nothing while
+Offload/Onslaught, Rotate and Aequilibrium stay pending and Impetus stays
+armed; a `DamageSettle` bonus smaller than the hit lands on top of it
+with one sound, hurt flash and knockback. Grep that instance's
+`logs/latest.log` for `infusedclasses`/exceptions.
+
+**Blocked by:** 02, 03
+
+**Status:** ready-for-human
+
+- [ ] Jar copied into the 26.4.1 instance; game launches with the mod
+- [ ] Picker reopens on the current class page
+- [ ] Spear / shield / DamageSettle hand checks seen in game
+- [ ] `logs/latest.log` clean of mod exceptions
