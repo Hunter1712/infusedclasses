@@ -5,17 +5,6 @@ run by themselves; the in-game checks need a human at the keyboard —
 the build stays green even when a mixin contract silently breaks, so
 these are not optional before a release.
 
-## Before you play
-
-- [ ] `./gradlew test` passes
-- [ ] `./gradlew build` passes; jar is `build/libs/infusedclasses-<mod>+26.4.1.jar`
-- [ ] Headless server boots clean: `./gradlew runServer` reaches `Done`
-      with no `infusedclasses` exception in `run/logs/latest.log`
-      (this catches command-registration and mixin-load breaks)
-- [ ] Jar copied by hand into the live instance `mods/` folder
-      (`~/.local/share/ElyPrismLauncher/instances/26.4.1 Fabric/minecraft/mods/`)
-- [ ] Game launches with the mod listed, no crash on world load
-
 ## In game
 
 - [ ] Picker reopens on the player's current class page with
