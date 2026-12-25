@@ -1,9 +1,9 @@
 # Testing checklist
 
-Pre-release checks for the supported version (26.4.1). The build checks
-run by themselves; the in-game checks need a human at the keyboard —
-the build stays green even when a mixin contract silently breaks, so
-these are not optional before a release.
+Run through this list before each release of the supported version
+(26.4.1). These are in-game checks a human has to do: a green build is
+not enough, because broken melee or mixin behavior can still pass
+compilation silently.
 
 ## In game
 
