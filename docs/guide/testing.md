@@ -28,6 +28,6 @@ compilation silently.
 ## After playing
 
 - [ ] `logs/latest.log` in the instance grepped for `infusedclasses`
-      and exceptions — clean (ignore Ely auth/network noise)
+      and exceptions — clean (ignore auth/network noise)
 - [ ] Note the date, mod version, and any failure above in the release
       notes or the round's issue file before tagging
