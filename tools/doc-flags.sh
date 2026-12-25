@@ -36,8 +36,8 @@ fi
 
 changed=$(
 	{
-		git diff --name-only HEAD -- 'common/src/main/java' 'versions/*/src/main/java'
-		git ls-files --others --exclude-standard -- 'common/src/main/java' 'versions/*/src/main/java'
+		git diff --name-only HEAD -- 'src/main/java'
+		git ls-files --others --exclude-standard -- 'src/main/java'
 	} | sort -u
 )
 if [ -z "$changed" ]; then

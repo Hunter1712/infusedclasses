@@ -10,15 +10,15 @@ Crits are a mod rule: vanilla jump crits are retired, and every full-charge land
 
 ## Requirements 
 
-- Minecraft **1.21.1** or **26.3** — one jar per version, each declaring `~<mc>` in its module's `src/main/resources/fabric.mod.json`
-- Fabric Loader `>=0.19.5`, Fabric API, and the Java runtime your version needs (21 / 25)
-- No Forge/Quilt support. **1.20.1 and 1.21.11 are no longer supported** — see [docs/guide/version-policy.md](docs/guide/version-policy.md).
+- Minecraft **26.4.1** (the one supported version) — the jar declares `~26.4.1` in `src/main/resources/fabric.mod.json`
+- Fabric Loader `>=0.19.5`, Fabric API, and Java 25
+- No Forge/Quilt support. **1.21.1, 26.3, 1.20.1 and 1.21.11 are superseded, no longer supported** — see [docs/guide/version-policy.md](docs/guide/version-policy.md).
 
 ## Install
 
 1. Install Fabric Loader + Fabric API for your Minecraft version.
-2. Build or fetch the jar for it: `./gradlew build` produces one jar per supported version under `versions/<mc>/build/libs/infusedclasses-<mod>+<mc>.jar` (gitignored via `.gitignore:2`). Jars carry the game version (`infusedclasses-<mod>+<mc>.jar`) so each slots onto the same page.
-3. Drop the same jar in `mods/` on **both client and server** (server-required; the supported setup installs both sides). For the live dev instance: `./gradlew :mc1211:deployClient` (or `:mc263:deployClient`) (`gradle/version-module.gradle`).
+2. Build or fetch the jar for it: `./gradlew build` produces `build/libs/infusedclasses-<mod>+<mc>.jar` (gitignored via `.gitignore:2`). The jar carries the game version (`infusedclasses-<mod>+<mc>.jar`) so it slots onto the same page.
+3. Drop the same jar in `mods/` on **both client and server** (server-required; the supported setup installs both sides). For the live dev instance, copy the built jar by hand into its `mods/` folder (e.g. `~/.local/share/ElyPrismLauncher/instances/26.4.1 Fabric/minecraft/mods/`).
 4. Reset class data after updates if told to: `/class select <player>`.
 
 ## Feedback

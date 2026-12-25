@@ -3,8 +3,8 @@
 # the cache paths by hand (the mappings hash in the merged path rots).
 # Usage: tools/mc-jar.sh [<version>] [--client]
 #   default:         the newest merged named jar for a supported version
-#   <version>:       the target's own game version (e.g. 1.21.1); defaults to
-#                    each version module's declared minecraft_version
+#   <version>:       the target's own game version (e.g. 26.4.1); defaults to
+#                    the root gradle.properties minecraft_version
 #   --client:        the client jar
 # Exits 1 when the jar is missing from the cache (run ./gradlew classes once).
 set -euo pipefail
@@ -21,13 +21,14 @@ while [ $# -gt 0 ]; do
 	shift
 done
 
-mcver="${tool_version:-$(sed -n 's/^minecraft_version=//p' versions/*/gradle.properties 2>/dev/null | head -1)}"
-[ -n "$mcver" ] || { echo "mc-jar: no minecraft_version in a version module's gradle.properties" >&2; exit 1; }
+mcver="${tool_version:-$(sed -n 's/^minecraft_version=//p' gradle.properties 2>/dev/null | head -1)}"
+[ -n "$mcver" ] || { echo "mc-jar: no minecraft_version in the root gradle.properties" >&2; exit 1; }
 
 case "$kind" in
 merged)
 	# Take the newest jar for the target version.
 	jar=$(ls -t \
+		"$HOME/.gradle/caches/fabric-loom/minecraftMaven/net/minecraft/minecraft-merged-deobf/${mcver}/minecraft-merged-deobf-${mcver}.jar" \
 		"$HOME/.gradle/caches/fabric-loom/minecraftMaven/net/minecraft/minecraft-merged/${mcver}"-*/minecraft-merged-*.jar \
 		2>/dev/null | head -1 || true)
 	;;
@@ -37,7 +38,7 @@ client)
 esac
 
 if [ -z "$jar" ] || [ ! -f "$jar" ]; then
-	echo "mc-jar: no $kind jar for $mcver in the Loom cache — run ./gradlew ${tool_version:+:mc$(echo "$tool_version" | tr -d .)}classes once" >&2
+	echo "mc-jar: no $kind jar for $mcver in the Loom cache — run ./gradlew classes once" >&2
 	exit 1
 fi
 printf '%s\n' "$jar"

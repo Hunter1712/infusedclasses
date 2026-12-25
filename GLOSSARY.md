@@ -4,10 +4,11 @@ Class selection and what a chosen class does for a player: the classes on offer,
 makes, the passives and ability that follow from it, and the picker screen that offers it.
 
 The code anchor is given next to each term where one exists, so the vocabulary can be traced to the
-module that carries it. The build is multi-module (ADR-0033): a version-agnostic decision lives in the
-`common` library, and its adapters live in the version module for each supported Minecraft version. A term
-anchored on a class with no `net.minecraft` import sits in `common`; a class that touches game objects sits in
-every version module, so its anchor is the class name rather than a single path.
+module that carries it. The build is a single root module (ADR-0035) targeting the one supported
+Minecraft version: a version-agnostic decision and its adapter live in the same `src/` tree, so a term
+anchored on a class with no `net.minecraft` import is a decision and a class that touches game objects is
+an adapter; purity is convention-only since the flattening (ADR-0001), so the anchor is the class name
+rather than a single path.
 
 ## Language
 
@@ -572,7 +573,7 @@ at its one use site.
 **Status view** (`StatusView`):
 The reads a status rider makes of a snapshot — one lane, the live flip target, the wheel's
 band. Defined as the seam the decision side needs, so a rider rule is assertable without a
-packet on the wire; the wire snapshot implements it in the version module.
+packet on the wire; the wire snapshot implements it in the root module's `src/`.
 
 **Passive sweep** (`PassiveSweep`):
 What a class switch must take off: every modifier the old class's kit could write minus every
@@ -927,3 +928,7 @@ abilities (Aequilibrium's oath plate now its own family), `ConditionalPassive.ba
 bar's rows on the bar, and the applier is two loops. `0031` composes the status snapshot from the
 runtime's own reads (`State` plus `BarRead`), homes the armed comparison on `State.movedSince`,
 and names the tick sequence `TickPass`.
+`0035` makes one supported version the policy: exactly one exact Minecraft patch (26.4.1) is supported
+at a time in a single root module, support moves wholly when a newer version is adopted, and published
+jars stay available as unsupported artifacts; the `common` module and per-version modules retire, and
+decide-then-apply survives as convention (superseding ADR-0033's build points and ADR-0034's support list).

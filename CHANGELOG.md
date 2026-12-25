@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- One supported Minecraft version at a time (ADR-0035): support is now exactly
+  **26.4.1** (`0.170.1+26.4.1`, Java 25). Minecraft 1.21.1 and 26.3 are
+  superseded — published jars for them stay available as unsupported
+  artifacts, but they receive no fixes.
+- The multi-module build (`common` + `versions/shared` + one module per
+  version) is flattened into a single root Fabric module; decisions,
+  adapters and tests all live under `src/`. Decide-then-apply (ADR-0001)
+  survives as convention only.
+- The `deployClient` task is removed; deploys are manual copies of
+  `build/libs/infusedclasses-<mod>+<mc>.jar` into the live instance.
+- Toolchain pins: Loom 1.19.7 (1.20.2 needs Gradle 9.9.0+, unavailable here)
+  and the Gradle wrapper moves 9.7.1 → 9.8.0.
+- Client rendering ported to the 26.4.1 signatures (`extractRenderState` /
+  `extractBackground` take only the graphics extractor; mouse position
+  reads `graphics.mouseX()/mouseY()`).
+
 ## [0.6.0] - 2026-11-02
 
 ### Changed

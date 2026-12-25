@@ -2,14 +2,13 @@
 
 ## Supported versions
 
-One project page, one jar per game version. Download the jar whose `+<mc>` suffix matches your game version.
+One supported Minecraft version at a time (see [version-policy.md](version-policy.md)). Download the jar whose `+<mc>` suffix matches your game version.
 
 | Mod loader | Minecraft | Java | Jar |
 |------------|-----------|------|-----|
-| Fabric | 1.21.1 | 21+ | `infusedclasses-<mod>+1.21.1.jar` |
-| Fabric | 26.3 | 25+ | `infusedclasses-<mod>+26.3.jar` |
+| Fabric | 26.4.1 | 25+ | `infusedclasses-<mod>+26.4.1.jar` |
 
-Each jar declares a single-version range (`~<mc>`) in its own `fabric.mod.json`, so a jar for the wrong version is rejected at launch rather than misbehaving. No Forge/Quilt support. **1.20.1 and 1.21.11 are no longer supported** — their jars do not exist downstream of that release; move to the nearest supported version — see [version-policy.md](version-policy.md).
+The jar declares a single-version range (`~<mc>`) in its own `fabric.mod.json`, so a jar for the wrong version is rejected at launch rather than misbehaving. No Forge/Quilt support. **1.21.1, 26.3, 1.20.1 and 1.21.11 are superseded — no longer supported** (ADR-0035); any jar published for them remains available as an unsupported artifact, so move to the supported version — see [version-policy.md](version-policy.md).
 
 ## Dependencies
 
@@ -28,7 +27,7 @@ Each jar declares a single-version range (`~<mc>`) in its own `fabric.mod.json`,
 
 The client only sends intents (`select_class`, `rush`, `rend`); the server validates class and cooldown and applies everything. The server's `open_class_screen` signal carries the current class so reopening lands on its page, and the `class_confirmed` reply is the only thing that closes the picker. The `player_status` snapshot drives the status HUD: the server sends one only when something the client cannot derive moved, and the client interpolates the countdowns from the receipt time.
 
-The wire format, save-data key, gameplay rules and numbers are identical on every supported version; only the adapters that touch Minecraft (mixin targets, networking codecs, damage APIs, client widgets) are version-specific. A server and client of the same version are required — the protocol and gameplay are version-matched.
+A server and client of the same (supported) version are required — the protocol and gameplay are version-matched. Only the adapters that touch Minecraft (mixin targets, networking codecs, damage APIs, client widgets) are version-coupled; the gameplay rules and numbers are decided once in the single module.
 
 ## Persistence
 

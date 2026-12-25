@@ -12,10 +12,10 @@ tests green on 26.3 pins.
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Root `src/` holds common + shared + 26.3 sources and tests, no duplicates
-- [ ] `icon2.png` preserved under root resources
-- [ ] `common/`, `versions/`, `gradle/version-module.gradle` deleted
-- [ ] No `deployClient` task remains
-- [ ] `./gradlew test` passes on the flattened tree (26.3 pins)
+- [x] Root `src/` holds common + shared + 26.3 sources and tests, no duplicates
+- [x] `icon2.png` preserved under root resources
+- [x] `common/`, `versions/`, `gradle/version-module.gradle` deleted
+- [x] No `deployClient` task remains
+- [x] `./gradlew test` passes on the flattened tree (26.3 pins)

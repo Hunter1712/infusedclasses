@@ -13,9 +13,9 @@ and `build/libs`, `arch-flags.sh`/`doc-flags.sh` scan `src/main/java`.
 
 **Blocked by:** 02
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] ADR-0035 written; ADR index and 0033/0034 markers updated
-- [ ] No live doc says 1.21.1/26.3 supported, `common`, `versions/*` modules, or `:mc1211`/`:mc263`/`deployClient`
-- [ ] Tools default to root `gradle.properties` and `build/libs`
-- [ ] `tools/doc-flags.sh` and `tools/arch-flags.sh` run clean (or only pre-existing flags)
+- [x] ADR-0035 written; ADR index and 0033/0034 markers updated
+- [x] No live doc says 1.21.1/26.3 supported, `common`, `versions/*` modules, or `:mc1211`/`:mc263`/`deployClient`
+- [x] Tools default to root `gradle.properties` and `build/libs`
+- [x] `tools/doc-flags.sh` and `tools/arch-flags.sh` run clean (or only pre-existing flags)

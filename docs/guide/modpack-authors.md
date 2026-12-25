@@ -27,7 +27,7 @@ Infused Classes is **All Rights Reserved**, but the licence explicitly permits i
 
 No code changes are needed and no knobs exist — there is no config file. Everything pack-relevant is the install shape:
 
-- Ship the jar matching your pack's game version (`+1.21.1` or `+26.3`); all players plus the server run the same jar on the same version.
+- Ship the jar matching your pack's game version (`+26.4.1`, the supported version); all players plus the server run the same jar on the same version.
 - Tell players an update may require a reselect (`/class select <player>`).
 
 ## Dependencies
@@ -43,4 +43,4 @@ No code changes are needed and no knobs exist — there is no config file. Every
 | Environment | Client **and** server (server-required) |
 | Saved per player | Class choice (`InfusedClass`) |
 | Transient | Stacks, stances, cooldowns, windows |
-| Tested versions | MC 1.21.1, 26.3 on Fabric, Loader 0.19.5+ |
+| Tested versions | MC 26.4.1 on Fabric, Loader 0.19.5+ |
