@@ -104,8 +104,10 @@ class CritRollTest {
 
 	@Test
 	void generatedDiceCopyMatchesTheRuleNumbers() {
-		assertEquals("Full-charge hits: 15% crit x1.5, 5% betrayal x0.5.", DICE.crookedDiceDesc());
-		assertEquals("Non-crit hit: +15% crit (a crit resets to 15%). Locks at 95% from streak 6.",
+		assertEquals("On a full-charge hit: 15% chance of a critical hit for x1.5 damage. "
+				+ "5% chance of a weak hit for x0.5 damage.", DICE.crookedDiceDesc());
+		assertEquals("A hit that is not a critical hit: +15% critical chance. "
+				+ "A critical hit resets it to 15%. It stops rising at 95% (after 6 hits in a row).",
 				DICE.streakDesc());
 		assertTrue(DICE.hasDice());
 	}

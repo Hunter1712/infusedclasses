@@ -1,53 +1,79 @@
-# FAQ & troubleshooting
+# FAQ and problem solving
 
-## Install / launch
+## Installation and starting the game
 
 **Do I need Fabric API?**
-Yes. Install Fabric API for your Minecraft version (the supported version is 26.4.1) alongside Fabric Loader 0.20.1+ and Java 25.
+Yes. Install Fabric API for Minecraft 26.4.1, Fabric Loader 0.20.1 or
+newer, and Java 25. See [installation.md](installation.md).
 
-**The game says I'm missing a dependency.**
-Usually a missing or outdated **Fabric API**, the **wrong jar** for your game version, or the jar installed on **only one side** — the supported setup installs the same jar on both client and server, matched to the same game version on both sides. See [installation.md](installation.md).
+**The game says a dependency is missing.**
+Usually Fabric API is missing or too old, the jar file is for the wrong
+Minecraft version, or the jar file is installed on only one side (client
+or server). Install the same jar file on both sides.
 
-**Does it work with vanilla clients?**
-No. Install the mod on both client and server. All logic is server-side and server-authoritative; the client sends intents and renders the picker. See [compatibility.md](compatibility.md#client--server).
+**Can I join a server without this mod?**
+No. Install the mod on the client and on the server. The server checks
+class picks and abilities, and the client shows the class screen and the
+status display. See [compatibility.md](compatibility.md).
 
-**Will it break my existing world?**
-Saves load fine — new players pick on next join. If a jar invalidates your choice, reselect with `/class select <player>`.
+**Can I add this mod to my existing world?**
+Yes. Worlds load as normal. Each player picks a class on the next join.
 
-## Picker
+## Class screen
 
-**The picker never opened.**
-It opens on every join until a class is chosen. Rejoining with a choice loads silently. Admins can reopen it with `/class select <player>`. A rejected pick stays open until the server confirms — the player sees a red `Unknown or locked class` line in chat.
+**The class screen never opened.**
+It opens on every join until you pick a class. If you rejoin with a class,
+it does not open. An admin can open it again with
+`/class select <player>`. If the server rejects your pick, the screen
+stays open and you see a red `Unknown or locked class` line in chat. Pick
+again.
 
-**My choice didn't stick / wrong class after update.**
-A jar may invalidate choices. Reselect in the picker or ask an admin for `/class set <player> <class>`.
+**My class is wrong after an update.**
+An update can remove class choices. Pick a class again, or ask an admin
+to run `/class set <player> <class>` for you.
 
-## Gameplay
+## Playing the game
 
-**My stacks vanished after relog / respawn / class switch.**
-By design. Stacks, stance windows, cooldown lanes and pending bonuses are transient — only the class choice is saved. See [stances-passives.md](stances-passives.md).
+**My points are gone after I log out, die, or change class.**
+This is correct. Only your class choice is saved. Momentum points, Streak,
+stances, bonuses, and waits (cooldowns) are not saved. See
+[stances-passives.md](stances-passives.md).
 
-**Spam-clicking earns nothing.**
-By design. The stack gate feeds conditional triggers only at full charge — half swings and spam
-earn zero Momentum and roll no crit. Time your swings.
+**Quick clicks give me nothing.**
+Correct. Only a full-charge hit (a hit with a fully charged attack) gains
+Momentum and can be a critical hit. Wait for the attack to charge between
+hits.
 
-**Onslaught did nothing / said `No Momentum`.**
-Onslaught needs at least 10 Momentum and an off-cooldown lane (60s). Inside its 15s window each
-full-swing hit spends 2 stacks while every landed hit deals x1.15 melee; nothing feeds the bar until the window ends.
-If the bar empties first, the window ends there.
+**Onslaught did nothing, or said "Not enough Momentum".**
+Onslaught needs at least 10 Momentum. It also has a 60-second wait after
+each use. While Onslaught is active, each full swing costs 2 Momentum, and
+your hits deal x1.15 damage. You gain no new Momentum during this time.
+Onslaught ends after 15 seconds, or when your Momentum runs out.
 
 **Offload did nothing.**
-Offload needs at least 5 Momentum and its own 10s lane. An off-cooldown press below the price
-says `No Momentum`; a wrong class or a press on cooldown rejects silently, and a cooling lane
-wins even when the bar is short. The stacks are spent at the press, so an unspent window owes
-nothing back.
+Offload needs at least 5 Momentum. With less, you see "Not enough
+Momentum" and nothing is spent. Offload also waits 10 seconds between
+uses. If you press the Signature key during the wait, nothing happens.
 
 **Rotate did nothing.**
-Rotate has an 8s lock. Rejects arm nothing and grant no buff — flip when the lock is ready.
+Rotate waits 8 seconds between uses. Press the Signature key when Rotate
+is ready (no number next to it in the status display).
 
-**R and V do different things per class?**
-Yes. `R` is the Signature bind — Offload for Juggernaut, Rotate for Legionary, Roulette for Gambler; `V` is the Ultimate bind — Onslaught for Juggernaut, the Aequilibrium oath for Legionary, All In for Gambler. Binds survive the class by design. Keys are remappable: Controls is the truth for what a slot is bound to, and `/class info` names the slots' abilities.
+**Do the Signature and Ultimate keys do different things for each class?**
+Yes. The Signature key is Offload for Juggernaut, Rotate for Legionary,
+and Roulette for Gambler. The Ultimate key is Onslaught for Juggernaut,
+Aequilibrium for Legionary, and All In for Gambler. By default, Signature
+is `R` and Ultimate is `V`. Your keys stay the same when you change
+class. You
+can change the keys in the Minecraft controls settings. The status
+display and `/class info` always show ability names, so check there if
+you are not sure which ability a key does.
 
-## Reporting problems
+## Report a problem
 
-Single funnel: GitHub Issues. Include the jar name, MC / loader / Fabric API versions, the `logs/latest.log` crash section (not screenshots), and repro steps (class, stance/passive, server or client). Wrong-loader or wrong-version reports without a log close as wontfix.
+Please use [GitHub Issues](https://github.com/Hunter1712/infusedclasses/issues).
+Write the jar file name, your Minecraft, Fabric Loader, and Fabric API
+versions, the error part of `logs/latest.log` (copy the text, not a
+picture), and the steps to reproduce the problem. Reports for wrong
+loaders or wrong Minecraft versions, with no log file, are closed without
+help.

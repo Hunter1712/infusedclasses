@@ -33,14 +33,16 @@ public record CritRule(double critChance, double critMult, double betrayalChance
 
 	/** Crooked Dice card line, generated from the bands so copy cannot drift from the roll. */
 	public String crookedDiceDesc() {
-		return "Full-charge hits: " + percent(critChance) + " crit x" + ConditionalPassive.amount(critMult)
-				+ ", " + percent(betrayalChance) + " betrayal x" + ConditionalPassive.amount(betrayalMult) + ".";
+		return "On a full-charge hit: " + percent(critChance) + " chance of a critical hit for x"
+				+ ConditionalPassive.amount(critMult) + " damage. " + percent(betrayalChance)
+				+ " chance of a weak hit for x" + ConditionalPassive.amount(betrayalMult) + " damage.";
 	}
 
 	/** Streak card line, generated from the step and the computed lock: the reset target is the chance base. */
 	public String streakDesc() {
-		return "Non-crit hit: +" + percent(streakStep) + " crit (a crit resets to " + percent(critChance)
-				+ "). Locks at " + percent(CritRoll.CRIT_CAP) + " from streak " + lockStreak() + ".";
+		return "A hit that is not a critical hit: +" + percent(streakStep) + " critical chance. "
+				+ "A critical hit resets it to " + percent(critChance) + ". It stops rising at "
+				+ percent(CritRoll.CRIT_CAP) + " (after " + lockStreak() + " hits in a row).";
 	}
 
 	/** How many non-crit hits the step needs to load the crit band up to the cap. */

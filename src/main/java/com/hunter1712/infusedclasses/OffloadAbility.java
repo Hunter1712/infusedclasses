@@ -6,7 +6,7 @@ import java.util.List;
 /**
  * Offload decisions: the Juggernaut's spender on {@code R}. Pure gate-and-arm shape:
  * the press spends a flat 5 Momentum, arms its own 10s lane and stamps a 5s window of
- * looser swings and a quicker step. Below the price it fizzles with a {@code No Momentum}
+ * looser swings and a quicker step. Below the price it fizzles with a {@code Not enough Momentum}
  * line when the lane is ready and arms nothing; a wrong-class press and one during the
  * lane's cooldown reject silently. Nothing is owed back when the window goes unspent: the
  * stacks are already gone.
@@ -41,9 +41,10 @@ public final class OffloadAbility {
 
 	/** Picker copy, generated from the numbers so it cannot drift from behaviour. */
 	public static String desc() {
-		return "Spend " + COST_STACKS + " Momentum: +" + ConditionalPassive.amount(HASTE_BONUS)
-				+ " attack speed, +" + ConditionalPassive.amount(SPEED_BONUS) + " speed for "
-				+ (WINDOW_TICKS / 20) + "s (R, " + (Lane.OFFLOAD.cooldownMs() / 1000) + "s).";
+		return "Spend " + COST_STACKS + " Momentum. For " + (WINDOW_TICKS / 20)
+				+ "s you get +" + ConditionalPassive.amount(HASTE_BONUS) + " attack speed and +"
+				+ ConditionalPassive.amount(SPEED_BONUS) + " move speed. Use your Signature key. Ready again after "
+				+ (Lane.OFFLOAD.cooldownMs() / 1000) + "s.";
 	}
 
 	/**
@@ -62,7 +63,7 @@ public final class OffloadAbility {
 	static AbilityOutcome trigger(ClassDefinition def, long offloadRemaining, int stacks) {
 		return AbilityOutcome.gated(def, ClassRegistry.OFFLOAD_ABILITY, offloadRemaining,
 				stacks >= COST_STACKS, new ChatLine(NAME + "!", ChatStyle.YELLOW),
-				new ChatLine("No Momentum", null));
+				new ChatLine("Not enough Momentum", null));
 	}
 
 	/**

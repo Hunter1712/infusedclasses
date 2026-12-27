@@ -1,62 +1,135 @@
 # Classes
 
-Three playable classes. The picker shows one focused card per page with the full kit printed on the card — nothing hides behind hover. A new class definition adds its own page with no layout change. Firing any ability plays the one cast fanfare, the evoker's cast spell; Rotate announces its stance without it.
+There are three classes. When you pick a class, a card shows all its
+abilities. The exact numbers are on that card. This page explains what
+each ability does and which key you press.
 
-## Juggernaut — Frontline bruiser
+Words used on this page:
 
-One bar, two ways to spend it. Burden makes every swing heavier and slower; Momentum is what
-moves under that weight. No max-health bonus (vanilla 20 HP).
+- A **passive** is always active while you have the class. You do not press
+  a key for it.
+- An **ability** is active when you press its key. Abilities use two
+  keys: the **Signature** key and the **Ultimate** key. They are `R` and
+  `V` by default. You can change them in the Minecraft controls
+  settings; the names stay the same.
+- After you use an ability, you must wait before you can use it again.
+  This wait is a **cooldown**. The status display shows the time left.
+- A **full-charge hit** is a hit with a fully charged attack. Quick hits
+  (spam clicks) are not full-charge hits.
 
-**Passives**
+## Juggernaut — fights close and hits hard
 
-- **Burden** (always on): x1.15 damage, -0.4 attack speed. The class reads heavy first.
-- **Momentum** (conditional passive): full-swing hits dealt earn +1, and hits taken earn +1
-  too, max 60. 5s quiet, then -1/s. Three checkpoints, read off the bar every tick: 15 Steady
-  (+1 armor, -0.005 speed, +0.25 knockback resistance), 30 Braced (+3/-0.01/+0.5), 45 Rooted
-  (+5/-0.015/+1.0). Past 45 stays Rooted; 45-60 is spend reserve. Transient: never saved.
+### Passive: Burden (always active)
 
-**Actives**
+You hit harder, but you swing slower. This is always active. You cannot
+turn it off.
 
-- **Offload** (`R`): pays a flat 5 Momentum, then 5s of +0.2 attack speed and +0.01 move speed.
-  Own 10s lane. Below 5 stacks fizzles with a `No Momentum` line when the lane is ready and
-  arms nothing; a press on cooldown is silent. An unspent window owes nothing back.
-- **Onslaught** (`V`): needs 10 Momentum; for 15s every landed hit deals x1.15 melee and every
-  full swing spends 2 stacks. Nothing feeds the bar while it is live, and the window ends when
-  its 15s runs out or the bar empties, whichever comes first. Own 60s lane. Below 10 stacks
-  fizzles with a `No Momentum` line when the lane is ready; a press on cooldown is silent.
+### Passive: Momentum (always active)
 
-## Legionary — Sword and shield
+Momentum is a points bar. You gain 1 point when your full-charge hit lands,
+and 1 point when you take a hit.
 
-Stance trader with flip buffs and one oath ultimate. Carries no conditional passives: stances are transient auras, not stacks. Every Legionary enters in Scutum.
+- Maximum: 60 points.
+- If you do not gain a point for 5 seconds, you lose 1 point per second.
+- At 15, 30, and 45 points you reach a new level: **Steady**, **Braced**,
+  and **Rooted**. Higher levels give more armor and more knockback
+  resistance, but your movement speed goes down. The card shows the exact
+  amounts.
+- Momentum is not saved. It clears when you log out, die, or change class.
 
-**Stances**
+### Ability: Offload (Signature key)
 
-- **Gladius** (striking): melee dealt x1.15, `attack_speed` +0.3, melee taken x1.2. Glass reads as glass.
-- **Scutum** (plate, the default): `armor` +3, `armor_toughness` +1, `movement_speed` -0.005 flat, melee dealt x0.9. Plate reads as plate.
+Spend 5 Momentum. For 5 seconds you swing faster and move faster. Ready
+again after 10 seconds.
 
-**Actives**
+If you have less than 5 Momentum, you see "Not enough Momentum" in chat.
+Nothing is spent. If Offload is still waiting (on cooldown), nothing
+happens and nothing is spent.
 
-- **Rotate** (`R`): flips Gladius/Scutum any time off its 8s lock. Flipping to Gladius arms the Impetus next-hit buff; flipping to Scutum opens the Testudo catch. Announces the new stance, no cast word. Rejects arm nothing. The `R` bind is the Signature bind, shared by every class, so binds survive the class.
-- **Impetus** (Gladius-flip buff): the next melee hit after flipping to Gladius deals x1.10, at any charge, one-shot, expiring 5s after the flip. Flipping away drops it with the stance that earned it. No lane.
-- **Testudo** (Scutum-flip buff): melee taken pays x0.85 for 1.5s from the flip. Timed, never consumed: every hit inside the catch is discounted. No lane.
-- **Aequilibrium** (`V`, oath ultimate): melee dealt x1.15, +3.0 armor for 6s, in either stance, on the shared 50s oath lane. No take mult, no downsides: the stance stays underneath and both layers count. Announces `Aequilibrium!` gold; rejects arm nothing. The `V` bind is the Ultimate bind, shared by every class.
+### Ability: Onslaught (Ultimate key)
 
-## Gambler — Double or nothing
+Needs 10 Momentum. For 15 seconds, your hits deal x1.15 damage. Each full
+swing costs 2 Momentum. You gain no new Momentum while Onslaught is
+active. Onslaught ends after 15 seconds, or when your Momentum runs out —
+whichever comes first. Ready again after 60 seconds.
 
-Wheel-and-dice class: Roulette spins stat bands and All In loads the crits, and the crit rule doubles as its passives. Carries no conditional passives: Streak is a transient counter, not stacks.
+If you have less than 10 Momentum, you see "Not enough Momentum" in chat.
 
-**Actives**
+## Legionary — sword and shield
 
-- **Roulette** (`R`): one spin rolls six bands — Edge x1.25 damage (25%), Ward +2 armor (25%), Haste +0.02 speed (25%), Jackpot all three stats (10%), Bust x0.75 melee (10%), Zero (5%) — the stat effects last 10s, and nothing touches HP. Own 25s lane. Fired spins announce their band, no cast word; rejects arm nothing. Zero is a dead band: fired, announced, and worth nothing. The `R` bind is the Signature bind, shared by every class.
-- **All In** (`V`): crits deal x1.75 instead of x1.5 for 15s — the window lifts the crit multiplier and bends nothing else: betrayal keeps its band, and a crit still resets Streak. Own 75s lane. Announces `All In!` gold; rejects arm nothing. The `V` bind is the Ultimate bind, shared by every class.
+A Legionary starts in the **Scutum** stance. Scutum is the safe stance.
 
-**Passives** (the crit rule on the card)
+### Stances (switch with Rotate, Signature key)
 
-- **Crooked Dice**: full-charge landed hits crit 15% at x1.5 and betray 5% at x0.5. The crit band locks at 95% from streak 6; betrayal stays 5% forever.
-- **Streak**: a non-crit full hit loads +15 percentage points of crit (a betrayal counts); any crit resets it to the 15% base. Transient like every earned count: wiped by class switch, respawn and relog.
+Rotate switches your stance. Ready again after 8 seconds.
 
-## Shared melee rules
+- **Gladius** (fast stance): you deal x1.15 damage and swing faster, but
+  you also take x1.2 damage.
+- **Scutum** (safe stance, the start stance): you get +3 armor and +1
+  toughness, you move a little slower, and you deal x0.9 damage.
 
-- **Full swing**: only a `>= 1.0` charge earns stacks, rolls a crit or prices Onslaught. Spam
-  earns zero and prices nothing, and a hit fully eaten by a raised shield earns nothing on
-  either side.
+Only the current stance is active. When you change class, both stances
+turn off.
+
+### Bonus when you switch stance
+
+- **Impetus** — when you switch to Gladius, your next hit deals x1.1
+  damage. It works at any swing speed. It lasts 5 seconds. It is used
+  once, then it is gone. If you switch stance again, you lose it.
+- **Testudo** — when you switch to Scutum, you take x0.85 damage for
+  1.5 seconds. Every hit in this time is weaker. It is not used up by one
+  hit.
+
+### Ability: Aequilibrium (Ultimate key)
+
+For 6 seconds: you deal x1.15 damage and get +3 armor. This works in both
+stances, and your current stance still works during these 6 seconds.
+Ready again after 50 seconds.
+
+## Gambler — your hits depend on luck
+
+### Passive: Crooked Dice (always active)
+
+On a full-charge hit:
+
+- 15% chance: a critical hit for x1.5 damage.
+- 5% chance: a weak hit for x0.5 damage.
+
+### Passive: Streak (always active)
+
+A hit that is not a critical hit adds +15% critical chance. A critical hit
+resets it to 15%. It cannot go above 95%. You reach 95% after 6 hits in a
+row that are not critical hits. Streak is not saved. It clears when you log
+out, die, or change class.
+
+### Ability: Roulette (Signature key)
+
+Spin once. The result lasts 10 seconds. Ready again after 25 seconds. A
+spin costs nothing. Your health does not change.
+
+| Result | Chance | Effect for 10 seconds |
+|--------|--------|-----------------------|
+| Edge | 25% | Your hits deal x1.25 damage |
+| Ward | 25% | +2 armor |
+| Haste | 25% | +0.02 move speed |
+| Jackpot | 10% | Edge, Ward, and Haste together |
+| Bust | 10% | Your hits deal x0.75 damage |
+| Zero | 5% | Nothing happens |
+
+### Ability: All In (Ultimate key)
+
+For 15 seconds, your critical hits deal x1.75 damage. Ready again after
+75 seconds. Your other dice chances do not change: weak hits stay weak,
+and a critical hit still resets Streak.
+
+## Rules for every class
+
+- **Full-charge hits only.** Only a full-charge hit gains Momentum, rolls
+  a critical hit, and costs Momentum during Onslaught. Quick hits gain
+  nothing and cannot be critical hits.
+- **Shields block everything.** A hit that a raised shield fully blocks
+  gains nothing for either player: no Momentum, no critical hit roll.
+  Bonuses you already have stay active.
+- **Critical hits for everyone.** A full-charge hit has a 10% chance to be
+  a critical hit for x1.25 damage, even with no class. The Gambler's
+  Crooked Dice replaces these chances.

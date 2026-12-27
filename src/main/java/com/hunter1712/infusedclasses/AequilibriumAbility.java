@@ -39,10 +39,10 @@ public final class AequilibriumAbility {
 
 	/** Picker copy, generated from the numbers so it cannot drift from behaviour. */
 	public static String desc() {
-		return "Any stance: x" + ConditionalPassive.amount(DEAL_MULT)
-				+ " damage, +" + ConditionalPassive.amount(PLATE_BONUS)
-				+ " armor, " + (WINDOW_TICKS / 20) + "s (V, "
-				+ (Lane.OATH.cooldownMs() / 1000) + "s oath). No downside.";
+		return "In any stance. For " + (WINDOW_TICKS / 20) + "s: x" + ConditionalPassive.amount(DEAL_MULT)
+				+ " damage and +" + ConditionalPassive.amount(PLATE_BONUS)
+				+ " armor. Use your Ultimate key. Ready again after "
+				+ (Lane.OATH.cooldownMs() / 1000) + "s.";
 	}
 
 	/** Melee dealt mult while the oath window is live, 1.0 otherwise. Read by the melee plan. */

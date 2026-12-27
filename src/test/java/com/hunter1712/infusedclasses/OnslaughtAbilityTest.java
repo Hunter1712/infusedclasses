@@ -40,7 +40,7 @@ class OnslaughtAbilityTest {
 		AbilityOutcome result = OnslaughtAbility.fire(juggernaut(), runtime, 0);
 
 		assertFalse(result.fired());
-		assertEquals("No Momentum", result.announcement().text());
+		assertEquals("Not enough Momentum", result.announcement().text());
 		assertEquals(9, runtime.stacks(momentum()));
 		assertEquals(0, runtime.state(0).laneRemaining(Lane.ONSLAUGHT));
 		assertEquals(0, runtime.state(0).lane(Lane.ONSLAUGHT).windowRemainingMs());
@@ -142,9 +142,9 @@ class OnslaughtAbilityTest {
 		String copy = OnslaughtAbility.desc();
 
 		assertTrue(copy.contains("Needs 10 Momentum"));
-		assertTrue(copy.contains("x1.15 melee"));
-		assertTrue(copy.contains("per full swing"));
-		assertTrue(copy.contains("or until the bar empties"));
-		assertTrue(copy.contains("(V, 60s)"));
+		assertTrue(copy.contains("x1.15 damage"));
+		assertTrue(copy.contains("Each full swing costs 2"));
+		assertTrue(copy.contains("or until your Momentum runs out"));
+		assertTrue(copy.contains("Use your Ultimate key. Ready again after 60s"));
 	}
 }

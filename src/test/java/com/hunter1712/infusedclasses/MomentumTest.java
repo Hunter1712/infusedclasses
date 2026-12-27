@@ -90,12 +90,13 @@ class MomentumTest {
 	void copySpellsTheEarnsTheRowsAndTheRate() {
 		ConditionalPassive momentum = Momentum.PASSIVE;
 
-		assertEquals("Land a hit: +1. Take a hit: +1. Max 60. 5s no feed: -1/s.", momentum.rulesDesc());
-		assertEquals("+1 armor, -0.005 speed, +0.25 knockback resistance.",
+		assertEquals("Land a hit: +1. Take a hit: +1. Max 60. After 5s without a hit, you lose 1 per second.",
+				momentum.rulesDesc());
+		assertEquals("+1 armor, -0.005 move speed, +0.25 knockback resistance.",
 				momentum.tierDesc(momentum.tiers().get(0)));
-		assertEquals("+3 armor, -0.01 speed, +0.5 knockback resistance.",
+		assertEquals("+3 armor, -0.01 move speed, +0.5 knockback resistance.",
 				momentum.tierDesc(momentum.tiers().get(1)));
-		assertEquals("+5 armor, -0.015 speed, +1 knockback resistance.",
+		assertEquals("+5 armor, -0.015 move speed, +1 knockback resistance.",
 				momentum.tierDesc(momentum.tiers().get(2)));
 	}
 }

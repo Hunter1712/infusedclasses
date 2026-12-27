@@ -38,10 +38,10 @@ class LegionaryTest {
 				.map(ClassPresentation.CardLine::text).toList();
 		String copy = String.join("\n", lines);
 
-		assertTrue(copy.contains("(R, " + (Lane.ROTATE.cooldownMs() / 1000) + "s)"));
-		assertTrue(copy.contains("Flip to Gladius"));
-		assertTrue(copy.contains("Flip to Scutum"));
-		assertTrue(copy.contains("next hit x" + RotateAbility.SWITCH_DEAL_MULT));
+		assertTrue(copy.contains("Use your Signature key. Ready again after " + (Lane.ROTATE.cooldownMs() / 1000) + "s"));
+		assertTrue(copy.contains("switch to Gladius"));
+		assertTrue(copy.contains("switch to Scutum"));
+		assertTrue(copy.contains("next hit deals x" + ConditionalPassive.amount(RotateAbility.SWITCH_DEAL_MULT)));
 		assertTrue(copy.contains("take x" + RotateAbility.SWITCH_TAKE_MULT));
 		assertTrue(copy.contains("x" + ConditionalPassive.amount(RotateAbility.GLADIUS_DEAL_MULT)
 				+ " damage"));
@@ -49,8 +49,8 @@ class LegionaryTest {
 		assertTrue(copy.contains("x" + ConditionalPassive.amount(AequilibriumAbility.DEAL_MULT)
 				+ " damage"));
 		assertTrue(copy.contains("+" + ConditionalPassive.amount(AequilibriumAbility.PLATE_BONUS) + " armor"));
-		assertTrue(copy.contains("(V, " + (Lane.OATH.cooldownMs() / 1000) + "s oath)"));
-		assertTrue(copy.contains("No downside"));
+		assertTrue(copy.contains("Use your Ultimate key. Ready again after " + (Lane.OATH.cooldownMs() / 1000) + "s"));
+		assertTrue(copy.contains("In any stance"));
 		assertFalse(copy.contains("knockback"));
 		assertFalse(copy.contains("Announces"));
 		assertFalse(copy.contains("Whoosh"));

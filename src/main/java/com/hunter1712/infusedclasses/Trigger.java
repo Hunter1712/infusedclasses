@@ -7,7 +7,7 @@ package com.hunter1712.infusedclasses;
  * described by prose it does not carry. Plain data, no game bootstrap needed.
  *
  * <p>Decay copy is the passive's own, not a trigger's: a bar with two earners has no
- * single idle word, so its quiet clock says "no feed" and its rate is its own.
+ * single earning word, so its loss line speaks of "without a hit" and its rate is its own.
  */
 public enum Trigger {
 	/** Fed by landing a full-swing melee hit: Momentum's dealt earner. */

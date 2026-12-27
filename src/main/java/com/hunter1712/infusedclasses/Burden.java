@@ -25,8 +25,8 @@ public final class Burden {
 
 	/** Picker copy, generated from the numbers so it cannot drift from behaviour. */
 	public static String desc() {
-		return "x" + ConditionalPassive.amount(DEAL_MULT) + " damage, "
-				+ ConditionalPassive.amount(SWING_PENALTY) + " attack speed.";
+		return "You deal x" + ConditionalPassive.amount(DEAL_MULT)
+				+ " damage. You swing slower: " + ConditionalPassive.amount(SWING_PENALTY) + " attack speed.";
 	}
 
 	/** The chassis as the definition's always-on row: the name, the copy, the swing it writes and the mult it deals. */

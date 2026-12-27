@@ -60,7 +60,7 @@ public final class ClassPresentation {
 
 	/** Picker subtitle under the title. */
 	public static String subtitle() {
-		return "Your choice shapes your ability";
+		return "Pick a class. Its abilities are shown below.";
 	}
 
 	/**
@@ -74,7 +74,7 @@ public final class ClassPresentation {
 	public static List<CardLine> cardLinesFor(ClassDefinition def) {
 		int accent = def.accentColor();
 		List<CardLine> lines = new ArrayList<>();
-		lines.add(new CardLine("Passives", null, LineKind.PASSIVE_HEADER, accent));
+		lines.add(new CardLine("Passives (always active)", null, LineKind.PASSIVE_HEADER, accent));
 		if (!def.passives().isEmpty() || !def.alwaysOn().isEmpty()
 				|| !def.flipBuffs().isEmpty() || def.critRule().hasDice()) {
 			for (ConditionalPassive p : def.passives()) {
@@ -97,10 +97,10 @@ public final class ClassPresentation {
 				lines.add(new CardLine(CritRule.STREAK, def.critRule().streakDesc(), LineKind.PASSIVE, accent));
 			}
 		} else {
-			lines.add(new CardLine("No passives yet", null, LineKind.PASSIVE, accent));
+			lines.add(new CardLine("No passive abilities", null, LineKind.PASSIVE, accent));
 		}
 		if (!def.actives().isEmpty()) {
-			lines.add(new CardLine("Actives", null, LineKind.ABILITY_HEADER, accent));
+			lines.add(new CardLine("Abilities (press a key)", null, LineKind.ABILITY_HEADER, accent));
 			for (ClassDefinition.ActiveAbility active : def.actives()) {
 				lines.add(new CardLine(active.name(), active.desc(), LineKind.ABILITY, accent));
 			}

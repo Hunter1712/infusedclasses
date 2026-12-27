@@ -82,13 +82,14 @@ public final class RouletteAbility {
 
 	/** Picker copy, generated from the numbers so it cannot drift from behaviour. */
 	public static String desc() {
-		return "One roll: Edge " + Outcome.EDGE.percent() + "% x" + ConditionalPassive.amount(EDGE_MULT)
-				+ ", Ward " + Outcome.WARD.percent() + "% +" + ConditionalPassive.amount(WARD_ARMOR)
-				+ " armor, Haste " + Outcome.HASTE.percent() + "% +" + ConditionalPassive.amount(HASTE_SPEED)
-				+ " speed, Jackpot " + Outcome.JACKPOT.percent() + "% all, Bust " + Outcome.BUST.percent()
-				+ "% x" + ConditionalPassive.amount(BUST_MULT)
-				+ ", Zero " + Outcome.ZERO.percent() + "%; "
-				+ (WINDOW_TICKS / 20) + "s (R, " + (Lane.ROULETTE.cooldownMs() / 1000) + "s).";
+		return "Lasts " + (WINDOW_TICKS / 20) + "s: Edge (" + Outcome.EDGE.percent()
+				+ "%) x" + ConditionalPassive.amount(EDGE_MULT) + " damage, Ward (" + Outcome.WARD.percent()
+				+ "%) +" + ConditionalPassive.amount(WARD_ARMOR) + " armor, Haste (" + Outcome.HASTE.percent()
+				+ "%) +" + ConditionalPassive.amount(HASTE_SPEED) + " speed, Jackpot ("
+				+ Outcome.JACKPOT.percent() + "%) all three, Bust (" + Outcome.BUST.percent()
+				+ "%) x" + ConditionalPassive.amount(BUST_MULT) + " damage, Zero (" + Outcome.ZERO.percent()
+				+ "%) nothing. Use your Signature key. Ready again after "
+				+ (Lane.ROULETTE.cooldownMs() / 1000) + "s.";
 	}
 
 	/** Every stat modifier the wheel can write: both the apply and the removal paths iterate this. */

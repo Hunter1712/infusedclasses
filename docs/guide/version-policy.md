@@ -1,8 +1,15 @@
 # Version policy
 
-- **Supported version: Minecraft 26.4.1**, on Fabric only. A *supported version* is the single exact Minecraft patch the current code targets, builds and tests on, and is hand-checked in game. There is exactly one at a time; a later patch (26.4.2+) is adopted deliberately by retesting and re-pinning, never by drift. The jar declares `~26.4.1`.
-- **Superseded versions receive no support.** A *superseded version* is one the project formerly supported before moving wholly to a newer one: its jars may stay published as artifacts (for example on Modrinth), but no builds or fixes are made for it and reports against it close as wontfix. A published artifact does not imply a supported version. Currently superseded: **1.21.1 and 26.3** (ADR-0035), and earlier **1.20.1** (ADR-0034) and **1.21.11**. Save data is version-agnostic (only the class choice is persisted), so a choice made on a superseded jar carries over when the player moves to the supported version.
-- **One jar for the supported version** (`infusedclasses-<mod>+<mc>.jar`, e.g. `infusedclasses-0.6.0+26.4.1.jar`), so the artifact picks up its own version at launch with no rename and no cross-loading. Local builds use the same suffixed name under `build/libs/`.
-- **The build is a single root module.** One Fabric project at the repository root holds all sources, tests and resources; the version pins (Minecraft, Fabric API, Java release, mappings) live in the root `gradle.properties`. Gameplay decisions are written once, so class balance and behaviour cannot differ by Minecraft release — see [ADR-0035](../../adr/0035-one-supported-version-at-a-time.md).
-- **Fabric API / Loader / Loom versions** are pinned in the root `gradle.properties` and `settings.gradle`, matched against the installed environments at build time.
-- **No Forge/Quilt support** on any version.
+- **Supported now: Minecraft 26.4.1, with Fabric only.** Only one
+  Minecraft version is supported at a time.
+- **Old versions are not supported.** Minecraft 1.21.1, 26.3, 1.20.1, and
+  1.21.11 no longer get fixes. Problem reports for these versions are
+  closed. Old jar files may still be downloadable, but they are not
+  supported.
+- **Download the jar for your game.** The jar name ends with the Minecraft
+  version, for example `infusedclasses-0.6.0+26.4.1.jar`. A jar for the
+  wrong version will not load.
+- **Your class moves with you.** Only your class choice is saved, so a
+  choice you made on an old version still works when you update to
+  Minecraft 26.4.1.
+- **Forge and Quilt are not supported** on any version.

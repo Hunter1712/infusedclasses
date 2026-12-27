@@ -1,36 +1,51 @@
 # Installation
 
-## Requirements
+## What you need
 
-| Requirement | Version |
-|-------------|---------|
-| Minecraft | **26.4.1** (the one supported version) |
-| **Fabric Loader** | `>=0.20.1` |
-| **Fabric API** | Any build matching your Minecraft version |
-| **Java** | 25 |
-| **Side** | Same jar on **both client and server** (server-required) |
+| You need | Version |
+|----------|---------|
+| Minecraft | **26.4.1** (the only supported version) |
+| Fabric Loader | 0.20.1 or newer |
+| Fabric API | Any version for Minecraft 26.4.1 |
+| Java | 25 |
+| Where | The same jar file on the **client and the server** |
 
-No Forge/Quilt support. 1.21.1, 26.3, 1.20.1 and 1.21.11 are superseded, no longer supported — see [version-policy.md](version-policy.md).
+Forge and Quilt are not supported. Old Minecraft versions (1.21.1, 26.3,
+1.20.1, 1.21.11) are no longer supported. See
+[version-policy.md](version-policy.md).
 
 ## Steps
 
-1. Install Fabric Loader and Fabric API for your Minecraft version.
-2. Build or fetch the jar for your version: `./gradlew build` produces `build/libs/infusedclasses-<mod>+<mc>.jar` (currently `infusedclasses-0.6.0+26.4.1.jar`). The `+<mc>` suffix must match your game exactly.
-3. Drop the same jar into `mods/` on both sides:
-   - Singleplayer: `.minecraft/mods/`
-   - Server: the server's `mods/` folder
-4. Launch. A join with no class choice opens the picker automatically.
+1. Install Fabric Loader and Fabric API for Minecraft 26.4.1.
+2. Download the jar file. Its name ends with `+26.4.1`. The part after `+`
+   must match your Minecraft version exactly.
+3. Put the jar file in the `mods` folder:
+   - Singleplayer: your `.minecraft/mods` folder
+   - Server: the server's `mods` folder
+4. Start the game. When you join for the first time, a screen asks you to
+   pick a class.
 
-## First run
+## First time you play
 
-- The picker opens on every join until the player has a class choice. Picking validates server-side and closes only on confirm — a rejected pick stays open for retry.
-- The class choice is the only saved fact (survives relog and respawn). Stacks and cooldowns are transient: they do not survive relog or respawn.
-- After updates you may be told to reselect: `/class select <player>`.
+- The class screen opens on every join until you pick a class.
+- If the server does not accept your pick, the screen stays open. Pick
+  again.
+- Only your class choice is saved. Momentum, cooldowns (the wait before an
+  ability is ready again), and other bonuses are **not** saved. They clear
+  when you log out, die, or change class.
+- After an update, an admin may ask you to pick again with
+  `/class select <player>`.
 
-## Updating
+## Update
 
-Replace the old jar with the new one, keeping the same `+<mc>` suffix as your game. If your class choice doesn't carry over, reselect: `/class select <player>`.
+1. Remove the old jar file.
+2. Put the new jar file in `mods`, on the client and on the server. Keep
+   the same `+26.4.1` ending.
+3. If your class is gone after the update, pick a class again, or ask an
+   admin for `/class select <player>`.
 
-## Troubleshooting install problems
+## If installation fails
 
-See [faq.md](faq.md). The usual causes are a missing/old Fabric API, the wrong Minecraft version, or the jar installed on only one side.
+See [faq.md](faq.md). The usual causes are: Fabric API is missing or too
+old, the jar is for the wrong Minecraft version, or the jar is installed
+on only one side (client or server).

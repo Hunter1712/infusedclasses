@@ -1,53 +1,68 @@
 # Commands
 
-`/class` is the whole command surface. The root and `info` are open to every player; `set`, `select` and `pick` are gamemaster-gated. "Gamemaster" is permission level 2 — the per-player meaning of "has cheats": ops, the singleplayer owner with cheats on, LAN-allow-commands. All picks validate in the class choice module; an accepted switch clears what the old class earned (stacks, stance auras, cooldowns, pending windows) like the picker path does.
+All class commands start with `/class`.
 
-## `/class` and `/class info`
+## For players
 
-Open to everyone. Speaks for the invoking player only:
+### `/class` and `/class info`
 
-- `Class: <displayName>` first.
-- One line per lane the class carries, with the remaining time in one decimal: `Offload: 3.4s`, `Onslaught: ready`. A lane off cooldown says `ready`.
-- Legionaries also get `Stance: Gladius` or `Stance: Scutum`.
-- No class yet: a single `No class chosen` line.
+Open to every player. They show **your own** class only. You cannot ask
+about another player.
 
-Console gets vanilla's usual player-required failure. There is no `/class info <player>`.
+- First line: your class, for example `Class: Juggernaut`. If you have no
+  class yet, it shows `No class chosen`.
+- One line per ability, with the time left, for example `Offload: 3.4s`.
+  A ready ability shows `ready`, for example `Onslaught: ready`.
+- A Legionary also sees the current stance, for example
+  `Stance: Gladius`.
 
-## `/class set <player> <class>`
+### `/class pick`
 
-Gamemaster only. Sets the player's class choice. Suggests registered playable ids only (no unknown ids offered).
+This command needs permission level 2. On a server, that means operator
+(`op`). In singleplayer, it means cheats are on.
 
-- One id, validated: an id that matches no playable class — or is locked — yields `Unknown or locked class` and leaves the previous choice untouched. Text that is not a valid id fails at parse time with the vanilla argument error.
-- Type the full id (tab-complete writes it): a bare name resolves to the vanilla `minecraft:` namespace, so `juggernaut` means `minecraft:juggernaut` and is rejected.
-- Accepted: writes the choice, clears old-class earnings, resets cooldowns, and clears any picker grant the player was holding. The command source gets `Set <player>'s class to <display>`; the target keeps the switch's own class line.
+It opens the class screen again, on your current class's page. It works
+only for yourself. If you do not have this permission, the command does
+not appear at all.
 
-## `/class select <player>`
+## For server admins
 
-Gamemaster only, testing-only. Reopens the picker on the player's current page for GUI iteration — used after updates when players are told to reselect, and by developers iterating on card copy.
+The commands in this section need permission level 2 (operator, or cheats
+on in singleplayer).
 
-- Carries the current class so reopening lands on its page.
-- Picking still validates server-side; the command grants the one pick the receiver will accept, and the picker closes only on the pick confirm. A rejected pick stays open for retry.
+### `/class set <player> <class>`
 
-## `/class pick`
+Sets a player's class. Use the full class name with the mod name in front:
+`infusedclasses:juggernaut`, `infusedclasses:legionary`, or
+`infusedclasses:gambler`. Press Tab to complete the name.
 
-Gamemaster only — the per-player "has cheats". Reopens your own picker on your current class's page.
+- A name only — for example, `juggernaut` alone — does not work. The game
+  reads a bare name as a Minecraft name, so it never matches a class.
+- If the name is not a class, you see `Unknown or locked class`. The
+  player's class does not change.
+- If the name works, the player's class changes at once. Bonuses and
+  points from the old class are removed, and all waits (cooldowns) reset.
 
-- Self only: no player argument.
-- No chat output. The picker is the feedback; a rejected pick stays open for retry and the screen closes only on the pick confirm.
-- Without cheats the command is not in your command tree at all: vanilla only offers nodes whose requirements pass, so it is never promised and then refused.
+### `/class select <player>`
 
-## The gates at a glance
+Opens the class screen for a player, on the page of the player's current
+class. Admins use this when players must pick a class again after an
+update. It is also a testing tool.
+
+## Summary
 
 | Command | Who can use it | What it does |
 |---------|----------------|--------------|
-| `/class`, `/class info` | everyone | your class, lane countdowns, Legionary stance |
-| `/class set <player> <class>` | gamemaster | sets a player's class choice |
-| `/class select <player>` | gamemaster | reopens a player's picker (testing tool) |
-| `/class pick` | gamemaster | reopens your own picker |
+| `/class` or `/class info` | Every player | Shows your class and ability times |
+| `/class pick` | Permission level 2 | Opens your class screen again |
+| `/class set <player> <class>` | Permission level 2, admins | Sets a player's class |
+| `/class select <player>` | Permission level 2, admins | Opens a player's class screen |
 
-## Picker behaviour (no command needed)
+## The class screen (no command needed)
 
-- First join with no class choice opens the picker automatically.
-- The server honors a pick only after it has opened the picker; a cold `select_class` intent is ignored.
-- Rejoining with a saved choice loads silently — no GUI.
-- `R` arrives as the rotate intent for Legionaries, the roulette intent for Gamblers and Offload for everyone else; `V` arrives as the oath intent for Legionaries, All In for Gamblers and Onslaught for everyone else (bind morph). Binds survive the class.
+- On your first join, the class screen opens by itself.
+- The server accepts your pick only after it opened the screen for you.
+- If you already have a class, joining again does not open the screen.
+- Your Signature and Ultimate keys do different things for each class. By
+  default they are `R` and `V`. Your keys stay the same when you change
+  class. See [classes.md](classes.md).

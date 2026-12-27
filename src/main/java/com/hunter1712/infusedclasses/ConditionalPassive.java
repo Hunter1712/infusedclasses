@@ -87,13 +87,13 @@ public record ConditionalPassive(
 			copy.append(earn.trigger().earn()).append(": +").append(earn.stacks()).append(". ");
 		}
 		copy.append("Max ").append(maxStacks).append(". ");
-		copy.append(graceSeconds).append("s no feed: -1/s.");
+		copy.append("After ").append(graceSeconds).append("s without a hit, you lose 1 per second.");
 		return copy.toString();
 	}
 
 	/** One checkpoint's copy: its own numbers in the unit the game writes them. Generated like the rules line. */
 	public String tierDesc(Tier tier) {
-		return "+" + amount(tier.armor()) + " armor, " + amount(tier.weight()) + " speed, +"
+		return "+" + amount(tier.armor()) + " armor, " + amount(tier.weight()) + " move speed, +"
 				+ amount(tier.knockback()) + " knockback resistance.";
 	}
 

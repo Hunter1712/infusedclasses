@@ -1,41 +1,59 @@
 # Infused Classes
 
-Character classes for Minecraft (Fabric).
+Character classes for Minecraft (Fabric). Pick a class when you join. Your
+class changes how you fight.
 
-- Juggernaut: Momentum checkpoints and Burden's heavy chassis, Offload to ease the weight for a moment, Onslaught to spend the bar on damage.
-- Legionary: rotate stances, Impetus/Testudo flip buffs, Aequilibrium oath.
-- Gambler: Crooked Dice crits with Streak loading the odds, free Roulette wheel, All In ultimate.
+- **Juggernaut** — a strong fighter. You build Momentum by hitting and by
+  getting hit. Spend it with Offload (Signature key) and Onslaught
+  (Ultimate key).
+- **Legionary** — sword and shield. Switch between two stances with Rotate
+  (Signature key). Use the Aequilibrium oath (Ultimate key) for a short
+  power boost.
+- **Gambler** — your hits depend on luck. Spin the Roulette wheel
+  (Signature key) and use All In (Ultimate key) to make critical hits
+  stronger.
 
-Crits are a mod rule: vanilla jump crits are retired, and every full-charge landed hit rolls a flat 10% chance at x1.25 (classless players included), with a per-class crit rule on top — the Gambler's Crooked Dice is the first.
+Critical hits: a jumping hit no longer gives an automatic critical hit.
+Instead, every full-charge hit has a 10% chance to be a critical hit for
+x1.25 damage. This is true for every player, even with no class. The
+Gambler has different chances. See [Classes](docs/guide/classes.md).
 
-## Requirements 
+## What you need
 
-- Minecraft **26.4.1** (the one supported version) — the jar declares `~26.4.1` in `src/main/resources/fabric.mod.json`
-- Fabric Loader `>=0.20.1`, Fabric API, and Java 25
-- No Forge/Quilt support. **1.21.1, 26.3, 1.20.1 and 1.21.11 are superseded, no longer supported** — see [docs/guide/version-policy.md](docs/guide/version-policy.md).
+- Minecraft **26.4.1**. Only this version is supported.
+- Fabric Loader 0.20.1 or newer, Fabric API, and Java 25.
+- The same jar file on the **client and the server**.
+- Forge and Quilt are not supported. Old Minecraft versions (1.21.1, 26.3,
+  1.20.1, 1.21.11) are no longer supported. See
+  [Version policy](docs/guide/version-policy.md).
 
 ## Install
 
-1. Install Fabric Loader + Fabric API for your Minecraft version.
-2. Build or fetch the jar for it: `./gradlew build` produces `build/libs/infusedclasses-<mod>+<mc>.jar` (gitignored via `.gitignore:2`). The jar carries the game version (`infusedclasses-<mod>+<mc>.jar`) so it slots onto the same page.
-3. Drop the same jar in `mods/` on **both client and server** (server-required; the supported setup installs both sides). For the live dev instance, copy the built jar by hand into its `mods/` folder (e.g. `~/.local/share/ElyPrismLauncher/instances/26.4.1 Fabric/minecraft/mods/`).
-4. Reset class data after updates if told to: `/class select <player>`.
+1. Install Fabric Loader and Fabric API for Minecraft 26.4.1.
+2. Download the jar file. Its name ends with `+26.4.1`.
+3. Put the jar file in the `mods` folder on the client and on the server.
+4. Start the game. When you join for the first time, a screen asks you to
+   pick a class.
 
-## Feedback
+Full steps: [Installation](docs/guide/installation.md).
 
-Single funnel: [GitHub Issues](https://github.com/Hunter1712/infusedclasses/issues). Include:
+## Report a problem
 
-- `infusedclasses` version (jar name), MC / loader / Fabric API versions
-- `logs/latest.log` (crash section, not screenshots)
-- Repro steps (class, stance/passive, server or client)
+Please use [GitHub Issues](https://github.com/Hunter1712/infusedclasses/issues).
+Write:
 
-Homepage/sources: https://github.com/Hunter1712/infusedclasses
+- the jar file name (it shows the mod version and the Minecraft version)
+- your Minecraft, Fabric Loader, and Fabric API versions
+- the error part of `logs/latest.log` (copy the text, do not send a picture)
+- the steps to reproduce the problem: your class, your stance, and whether
+  you played on a server or in singleplayer
 
-## Player guide (prepped for listing, source of truth)
+## Player guide
 
-- [Installation](docs/guide/installation.md) · [Classes](docs/guide/classes.md) · [Stances & passives](docs/guide/stances-passives.md) · [Status HUD](docs/guide/hud.md) · [Commands](docs/guide/commands.md)
-- [Compatibility](docs/guide/compatibility.md) · [Version policy](docs/guide/version-policy.md) · [Modpack authors](docs/guide/modpack-authors.md) · [FAQ](docs/guide/faq.md) · [Testing checklist](docs/guide/testing.md)
+- [Installation](docs/guide/installation.md) · [Classes](docs/guide/classes.md) · [Stances and passives](docs/guide/stances-passives.md) · [Status HUD](docs/guide/hud.md) · [Commands](docs/guide/commands.md)
+- [Compatibility](docs/guide/compatibility.md) · [Version policy](docs/guide/version-policy.md) · [Modpack authors](docs/guide/modpack-authors.md) · [FAQ](docs/guide/faq.md)
 
-## License
+## Licence
 
-All Rights Reserved — see `LICENSE`. Modpack inclusion with credit is permitted; redistribution and derivatives require permission.
+All Rights Reserved. See `LICENSE`. You may include this mod in a modpack
+if you give credit. Redistribution and changed versions need permission.

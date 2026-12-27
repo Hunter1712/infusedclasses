@@ -19,8 +19,9 @@ public final class AllInAbility {
 
 	/** Picker copy, generated from the numbers so it cannot drift from behaviour. */
 	public static String desc() {
-		return "Crits x" + ConditionalPassive.amount(CRIT_MULT) + " for " + (WINDOW_TICKS / 20)
-				+ "s (V, " + (Lane.ALL_IN.cooldownMs() / 1000) + "s). Dice rules unchanged.";
+		return "For " + (WINDOW_TICKS / 20) + "s your critical hits deal x" + ConditionalPassive.amount(CRIT_MULT)
+				+ " damage. Use your Ultimate key. Ready again after "
+				+ (Lane.ALL_IN.cooldownMs() / 1000) + "s. Your other dice chances do not change.";
 	}
 
 	/**

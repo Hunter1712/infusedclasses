@@ -2,40 +2,51 @@
 
 ## Supported versions
 
-One supported Minecraft version at a time (see [version-policy.md](version-policy.md)). Download the jar whose `+<mc>` suffix matches your game version.
+Only one Minecraft version is supported at a time. Download the jar file
+whose name ends with that version. See
+[version-policy.md](version-policy.md).
 
-| Mod loader | Minecraft | Java | Jar |
-|------------|-----------|------|-----|
-| Fabric | 26.4.1 | 25+ | `infusedclasses-<mod>+26.4.1.jar` |
+| Loader | Minecraft | Java | Jar file name ends with |
+|--------|-----------|------|-------------------------|
+| Fabric | 26.4.1 | 25 or newer | `+26.4.1` |
 
-The jar declares a single-version range (`~<mc>`) in its own `fabric.mod.json`, so a jar for the wrong version is rejected at launch rather than misbehaving. No Forge/Quilt support. **1.21.1, 26.3, 1.20.1 and 1.21.11 are superseded — no longer supported** (ADR-0035); any jar published for them remains available as an unsupported artifact, so move to the supported version — see [version-policy.md](version-policy.md).
+A jar file for the wrong Minecraft version will not load. Forge and
+Quilt are not supported. Old versions (1.21.1, 26.3, 1.20.1, 1.21.11) are
+no longer supported.
 
-## Dependencies
+## What you need
 
-| Dependency | Required? | Notes |
-|------------|-----------|-------|
-| **Fabric Loader** | Yes | `0.20.1` or newer |
-| **Fabric API** | Yes | Any build matching your Minecraft version |
-| Anything else | No | No hard dependencies |
+| You need | Required? | Notes |
+|----------|-----------|-------|
+| Fabric Loader | Yes | 0.20.1 or newer |
+| Fabric API | Yes | Any version for your Minecraft version |
+| Anything else | No | No other mods are needed |
 
-## Client / server
+## Client and server
 
-| Side | Required | Why |
-|------|----------|-----|
-| Server | **Yes** | Class choice validation, ability gating and arming, hit planning and settling, stance auras — all server-side and server-authoritative |
-| Client | **Yes** (supported configuration) | Picker screen, status HUD (left-centre text stack), keybind intents (`R` Signature, `V` Ultimate), pick confirm handling |
+| Side | Required? | Why |
+|------|-----------|-----|
+| Server | **Yes** | The server checks class picks and abilities, and decides all damage and bonuses |
+| Client | **Yes** | The client shows the class screen and the status display, and sends your key presses |
 
-The client only sends intents (`select_class`, `rush`, `rend`); the server validates class and cooldown and applies everything. The server's `open_class_screen` signal carries the current class so reopening lands on its page, and the `class_confirmed` reply is the only thing that closes the picker. The `player_status` snapshot drives the status HUD: the server sends one only when something the client cannot derive moved, and the client interpolates the countdowns from the receipt time.
+So: install the same jar file, for the same Minecraft version, on the
+client and on the server. A client without the mod cannot play on a
+server with the mod, and the other way round.
 
-A server and client of the same (supported) version are required — the protocol and gameplay are version-matched. Only the adapters that touch Minecraft (mixin targets, networking codecs, damage APIs, client widgets) are version-coupled; the gameplay rules and numbers are decided once in the single module.
+## What is saved
 
-## Persistence
+- **Saved:** only the class choice. It stays after you log out and after
+  you die, and it moves with your player data if you back up your world.
+- **Not saved:** points (Momentum, Streak), stances, bonuses, and waits
+  (cooldowns). They clear when you log out, die, or change class.
 
-- **Saved**: the class choice only, under `InfusedClass` on the player. Survives relog and respawn; travels with player data backups.
-- **Transient**: stacks, stance windows, cooldown lanes, pending bonuses. Never saved; cleared on logout, respawn and class switch.
-
-Safe to add to an existing save (players pick on next join). Removing the mod leaves the `InfusedClass` value behind harmlessly; reinstalling later reads it back.
+It is safe to add this mod to a world you already play. Each player picks
+a class on the next join. If you remove the mod, the saved class choice
+stays in the player data but does nothing. If you install the mod again
+later, the choice is still there.
 
 ## Licence
 
-**All Rights Reserved** — see [LICENSE](../../LICENSE). Modpack inclusion with credit is permitted; redistribution and derivatives require permission. See [modpack-authors.md](modpack-authors.md) for how that applies to packs.
+**All Rights Reserved.** See [LICENSE](../../LICENSE). You may include
+this mod in a modpack if you give credit. Redistribution and changed
+versions need permission. See [modpack-authors.md](modpack-authors.md).

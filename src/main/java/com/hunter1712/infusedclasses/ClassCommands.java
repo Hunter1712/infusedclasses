@@ -52,7 +52,7 @@ public final class ClassCommands {
 											ServerPlayer player = EntityArgument.getPlayer(ctx, "player");
 											openPicker(player);
 											ctx.getSource().sendSuccess(() -> Component.literal(
-													"Opened class picker for " + player.getName().getString()), true);
+													"Opened the class picker for " + player.getName().getString()), true);
 											return 1;
 										})))
 						// self-only, cheats-gated: reopens the invoking player's own picker. The picker is the feedback.

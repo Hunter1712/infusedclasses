@@ -72,6 +72,7 @@ class AllInAbilityTest {
 
 	@Test
 	void descIsGeneratedFromTheNumbers() {
-		assertEquals("Crits x1.75 for 15s (V, 75s). Dice rules unchanged.", AllInAbility.desc());
+		assertEquals("For 15s your critical hits deal x1.75 damage. Use your Ultimate key. Ready again after 75s. "
+				+ "Your other dice chances do not change.", AllInAbility.desc());
 	}
 }

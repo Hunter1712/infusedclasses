@@ -25,9 +25,11 @@ public final class OnslaughtAbility {
 
 	/** Picker copy, generated from the numbers so it cannot drift from behaviour. */
 	public static String desc() {
-		return "Needs " + MIN_STACKS + " Momentum: " + (WINDOW_TICKS / 20) + "s (or until the bar empties) of x"
-				+ ConditionalPassive.amount(DEAL_MULT) + " melee, spending " + COST_PER_HIT
-				+ " per full swing; no Momentum gained while live (V, " + (Lane.ONSLAUGHT.cooldownMs() / 1000) + "s).";
+		return "Needs " + MIN_STACKS + " Momentum. For " + (WINDOW_TICKS / 20)
+				+ "s (or until your Momentum runs out) your hits deal x" + ConditionalPassive.amount(DEAL_MULT)
+				+ " damage. Each full swing costs " + COST_PER_HIT
+				+ " Momentum. You gain none while it lasts. Use your Ultimate key. Ready again after "
+				+ (Lane.ONSLAUGHT.cooldownMs() / 1000) + "s.";
 	}
 
 	/**
@@ -38,7 +40,7 @@ public final class OnslaughtAbility {
 	static AbilityOutcome trigger(ClassDefinition def, long onslaughtRemaining, int stacks) {
 		return AbilityOutcome.gated(def, ClassRegistry.ONSLAUGHT_ABILITY, onslaughtRemaining,
 				stacks >= MIN_STACKS, new ChatLine(NAME + "!", ChatStyle.RED),
-				new ChatLine("No Momentum", null));
+				new ChatLine("Not enough Momentum", null));
 	}
 
 	/**

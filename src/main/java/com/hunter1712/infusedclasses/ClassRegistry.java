@@ -43,7 +43,7 @@ public final class ClassRegistry {
 				List.of(Momentum.PASSIVE),
 				List.of(Burden.chassis()),
 				0xFFE74C3C,
-				"Frontline bruiser",
+				"Fights close and hits hard",
 				List.of(
 						new ClassDefinition.ActiveAbility(
 								OFFLOAD_ABILITY, OffloadAbility.NAME, OffloadAbility.desc()),
@@ -74,7 +74,7 @@ public final class ClassRegistry {
 				List.of(),
 				List.of(),
 				0xFFD4AF37,
-				"Double or nothing",
+				"Your hits depend on luck",
 				List.of(
 						new ClassDefinition.ActiveAbility(
 								ROULETTE_ABILITY, RouletteAbility.NAME, RouletteAbility.desc()),

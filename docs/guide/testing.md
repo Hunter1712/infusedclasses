@@ -1,5 +1,9 @@
 # Testing checklist
 
+> Internal document. This checklist is for the mod team before a release.
+> It is not player documentation, and it is not linked from the player
+> guide.
+
 Run through this list before each release of the supported version
 (26.4.1). These are in-game checks a human has to do: a green build is
 not enough, because broken melee or mixin behavior can still pass

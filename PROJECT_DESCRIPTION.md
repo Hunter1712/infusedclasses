@@ -1,43 +1,55 @@
 # Infused Classes
 
-> **Character classes for Minecraft (Fabric): Juggernaut bruiser, Legionary stance trader plus Gambler dice roller** 
+> **Character classes for Minecraft (Fabric): pick a class that changes how you fight**
 
-**Infused Classes** gives every player a class choice that shapes abilities and passives. Juggernauts carry Momentum checkpoints and Burden's heavy chassis, loosen the swing with Offload and spend the bar on Onslaught; Legionaries rotate Gladius/Scutum stances, cash in Impetus/Testudo flip buffs, and swear the Aequilibrium oath; Gamblers bet on Crooked Dice with Streak loading the odds, spin the free Roulette wheel and go All In for heavier crits. First join opens the picker; the choice persists while stacks and cooldowns stay transient.
+Pick a class when you join. Each class gives you different abilities.
 
-## Classes
+- **Juggernaut** — a strong fighter. You build Momentum by hitting and by
+  getting hit. Offload (Signature key) makes you faster for a short time.
+  Onslaught (Ultimate key)
+  spends your Momentum for stronger hits.
+- **Legionary** — sword and shield. Rotate (Signature key) switches
+  between a fast, high-damage stance and a strong, safe stance.
+  Aequilibrium (Ultimate key) gives you
+  more damage and more armor for 6 seconds.
+- **Gambler** — your hits depend on luck. Crooked Dice gives full-charge
+  hits a 15% chance of a critical hit for x1.5 damage, and a 5% chance of a
+  weak hit for x0.5 damage. Roulette (Signature key) spins for a random
+  bonus. All In (Ultimate key) makes critical hits deal x1.75 damage for
+  15 seconds.
 
-- **Juggernaut** (Frontline bruiser) — Momentum checkpoints and Burden's heavy chassis, Offload to loosen the swing for a moment, Onslaught to spend the bar on damage.
-- **Legionary** (Sword and shield) — Rotate stances, Impetus/Testudo flip buffs, Aequilibrium oath ultimate. Enters in Scutum.
-- **Gambler** (Double or nothing) — Crooked Dice: 15% crit at ×1.5 with a fixed 5% betrayal at ×0.5; Streak adds +15% crit per non-crit full hit up to a 95/5 lock. Free Roulette wheel on R; All In grants 15s of ×1.75 crits on V.
-
-Crits are mod-owned: vanilla jump crits are retired, and every full-charge landed hit rolls a flat 10% chance at ×1.25 for any player (classless included). A class's crit rule overrides it — the Gambler's Crooked Dice is the first.
+Critical hits: a jumping hit no longer gives an automatic critical hit.
+Every full-charge hit has a 10% chance to be a critical hit for x1.25
+damage, for every player. A class can change these chances.
 
 ## Requirements
 
-- Minecraft **26.4.1** (the one supported version), **Fabric Loader 0.20.1+**, **Fabric API**, **Java 25**
-- Install the same jar on **both client and server** (server-required)
-- No Forge/Quilt. 1.21.1, 26.3, 1.20.1 and 1.21.11 are superseded, no longer supported.
+- Minecraft **26.4.1** (the only supported version), Fabric Loader 0.20.1
+  or newer, Fabric API, and Java 25
+- The same jar file on the **client and the server**
+- Forge and Quilt are not supported. Old Minecraft versions are not
+  supported.
 
 ## Installation
 
-1. Install Fabric Loader + Fabric API for your Minecraft version.
-2. Download the jar matching your game (`infusedclasses-<mod>+<mc>.jar`, e.g. `infusedclasses-<mod>+26.4.1.jar`).
-3. Place it in `mods/` on client and server, then launch. The picker opens on first join.
-4. Reset class data after updates if told to: `/class select <player>`.
+1. Install Fabric Loader and Fabric API for Minecraft 26.4.1.
+2. Download the jar file. Its name ends with `+26.4.1`.
+3. Put the jar file in the `mods` folder on the client and on the server.
+4. Start the game. When you join for the first time, a screen asks you to
+   pick a class.
 
+## Full guide
 
-## Full documentation
-
-📖 **[Infused Classes guide](https://github.com/Hunter1712/infusedclasses/tree/main/docs/guide)** — installation, classes, stances & passives, commands, configuration, compatibility, version policy, modpack notes and FAQ.
+📖 **[Infused Classes guide](https://github.com/Hunter1712/infusedclasses/tree/main/docs/guide)** — installation, classes, stances and passives, the status display, commands, compatibility, version policy, modpack notes, and FAQ.
 
 ## Links
 
-- **Guide / wiki:** https://github.com/Hunter1712/infusedclasses/tree/main/docs/guide
-- **Source:** https://github.com/Hunter1712/infusedclasses
-- **Issues:** https://github.com/Hunter1712/infusedclasses/issues
+- **Guide:** https://github.com/Hunter1712/infusedclasses/tree/main/docs/guide
+- **Source code:** https://github.com/Hunter1712/infusedclasses
+- **Report a problem:** https://github.com/Hunter1712/infusedclasses/issues
 - **Changelog:** https://github.com/Hunter1712/infusedclasses/blob/main/CHANGELOG.md
 - **Fabric API:** https://modrinth.com/mod/fabric-api
 
 ## Licence
 
-**All Rights Reserved** — see the [LICENSE](https://github.com/Hunter1712/infusedclasses/blob/main/LICENSE). Modpack inclusion with credit is permitted; redistribution and derivatives require permission.
+**All Rights Reserved.** See the [LICENSE](https://github.com/Hunter1712/infusedclasses/blob/main/LICENSE). You may include this mod in a modpack if you give credit. Redistribution and changed versions need permission.

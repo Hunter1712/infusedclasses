@@ -1,67 +1,62 @@
-# Status HUD (the ability stack)
+# Status display (HUD)
 
-While you have a class, the mod draws a vertical stack of words on the left edge of your
-screen, vertically centred. Each row is one ability or one piece of live state: the name
-first, its countdown after it. Nothing else on screen shows class state, so this is the one
-place to watch mid-fight.
+While you have a class, the mod shows small text on the left side of your
+screen. This is the status display. It is the only place that shows your
+class state during a fight, so watch it there.
 
-## Reading the stack
+## How to read it
 
-- **A number is a countdown in whole seconds**, rounded up. `70s`, `9s`, `1s`. A countdown
-  never reads `0`: the moment the time is up the number disappears.
-- **A dim name with no number is ready.** Press it (`R` for your Signature, `V` for your
-  Ultimate).
-- **A bright name with a number is cooling.** The number is what is left.
-- **One space between the name and its number**: the stack reads as written, so `Roulette 13s`
-  sits over `All In 34s` and `Streak 2` with no padding — words lead, numbers follow, and
-  the numbers are ragged down the stack.
-- **Riders** are the dotted numbers after a lane's countdown, like `Offload 10s · 5s`. They
-  track windows the abilities open — a bonus still loaded, a catch still open, a spin still
-  running. A rider disappears the moment its window ends, so if it is not there, the bonus is
-  not there. The Roulette outcome is the one rider that keeps its word (`· Jackpot 8s`):
-  which band spun is the information.
-- Text is white while live and grey for a ready lane; the stack never draws a backdrop, only
-  shadowed text, so it reads over any terrain.
+Each line shows a name, then a number.
 
-## Rows per class
+- **Name with a number** (bright text): the ability is waiting. The number
+  is the seconds left. For example, `Roulette 13s` means Roulette is ready
+  again in 13 seconds.
+- **Name with no number** (dim text): the ability is ready. Press its key
+  (your Signature or Ultimate key).
+- Numbers always round up. You never see `0`: when the time is over, the
+  number disappears.
+- A second number can follow after a dot, like `Offload 10s · 5s`. This
+  extra number shows how long a bonus will still last. When the extra
+  number is gone, the bonus is gone. One exception: after Roulette, you
+  also see the result name, like `· Jackpot 8s`, so you know what you
+  rolled.
 
-| Row | Juggernaut | Legionary | Gambler |
-|-----|------------|-----------|---------|
-| Stance | — | `Gladius` / `Scutum`, no number | — |
-| Signature | `Offload` | `Rotate` | `Roulette` |
-| Ultimate | `Onslaught` | `Aequilibrium` | `All In` |
-| State | `Momentum` (stacks · grace · checkpoint) | — | `Streak` (count) |
+## Lines for each class
 
-State rows appear only while they are above zero: a Juggernaut with no Momentum stacks has no
-Momentum row, and a Gambler at Streak 0 has no Streak row. The Momentum row reads `12 · 5s`
-while its grace clock is live, bare `12` the moment the clock has run out, and gains its
-checkpoint word at 15: `22 · 5s · Braced`.
+| Line | Juggernaut | Legionary | Gambler |
+|------|------------|-----------|---------|
+| Stance | — | `Gladius` or `Scutum` (no number) | — |
+| Ability 1 (Signature key) | `Offload` | `Rotate` | `Roulette` |
+| Ability 2 (Ultimate key) | `Onslaught` | `Aequilibrium` | `All In` |
+| Points | `Momentum` | — | `Streak` |
 
-## Riders
+Points lines show only when the points are above zero. The Momentum line
+shows your points. While the 5-second loss timer runs, it also shows that
+time (for example, `12 · 5s`). At 15 points or more, it also shows your
+level name, for example `22 · 5s · Braced`.
 
-- **Juggernaut**: the Offload window after its lane (`Offload 10s · 5s`) — the countdown is the
-  whole story, since the price was paid at the press; the Onslaught window after its lane while
-  it is live (`Onslaught 60s · 15s`), counting down to whichever of its window or its bar ends
-  first.
-- **Legionary**: the Rotate rider after a Gladius flip while the next-hit bonus is loaded, or
-  while the Scutum catch is open; the Aequilibrium rider while its window runs.
-- **Gambler**: the spin's outcome word after Roulette — `Edge`, `Ward`, `Haste`, `Jackpot` or
-  `Bust`. Zero draws no rider: the dead band reads dead. The All In rider while its window
-  runs.
+Extra numbers by class:
 
-The names are the same ones the fire lines and `/class info` use, never keys, so a remapped
-key cannot make the stack lie. `/class info` keeps printing the same lanes with a one-decimal
-countdown if you want the finer clock.
+- **Juggernaut:** after Offload, the time left of the speed bonus. After
+  Onslaught, the time left of Onslaught.
+- **Legionary:** after Rotate, the time left of Impetus or Testudo. After
+  Aequilibrium, the time left of Aequilibrium.
+- **Gambler:** after Roulette, the result name (Edge, Ward, Haste,
+  Jackpot, or Bust) and the time left. Zero shows no extra number. After
+  All In, the time left of All In.
 
-## Hiding
+The names are always ability names, never key names. So the display stays
+correct if you change your keys in the controls settings. The command
+`/class info` shows the same times in chat, with one decimal (for
+example, `Offload: 3.4s`).
 
-The stack is hidden while any screen is open, when the HUD is hidden (`F1`), and for players
-with no class. There is no config file and no toggle: the stack sits on the left edge and
-that is the whole layout.
+## When the display hides
 
-## Look
+The display hides when:
 
-The stack is text only — no icons and no textures ship with it. Each row is 10 gui tall with
-a 2 gui gap, the anchor sits 4 gui from the left edge, and each chip draws its word, one
-space and its number — no column padding. Retuning the look is editing `StatusHud`'s words
-and the element's constants.
+- you open a screen (for example, inventory),
+- you hide the HUD with `F1`,
+- you have no class.
+
+There is no setting to move or turn off this text. The text uses only
+words and numbers, with no pictures.

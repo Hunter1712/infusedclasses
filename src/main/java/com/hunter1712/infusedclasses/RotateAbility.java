@@ -128,25 +128,27 @@ public final class RotateAbility {
 
 	/** Picker copy for the toggle, generated from the numbers so it cannot drift from behaviour. */
 	public static String desc() {
-		return "Gladius (x" + ConditionalPassive.amount(GLADIUS_DEAL_MULT)
+		return "Switch stance. Gladius: x" + ConditionalPassive.amount(GLADIUS_DEAL_MULT)
 				+ " damage, +" + ConditionalPassive.amount(GLADIUS_SPEED)
-				+ " speed, take x" + GLADIUS_TAKEN_MULT
-				+ ") or Scutum (+" + ConditionalPassive.amount(SCUTUM_ARMOR)
+				+ " attack speed, but you take x" + ConditionalPassive.amount(GLADIUS_TAKEN_MULT)
+				+ " damage. Scutum: +" + ConditionalPassive.amount(SCUTUM_ARMOR)
 				+ " armor, +" + ConditionalPassive.amount(SCUTUM_TOUGHNESS)
-				+ " toughness, " + ConditionalPassive.amount(SCUTUM_WEIGHT) + " speed) (R, "
-				+ (Lane.ROTATE.cooldownMs() / 1000) + "s).";
+				+ " toughness, " + ConditionalPassive.amount(SCUTUM_WEIGHT) + " move speed, x"
+				+ ConditionalPassive.amount(SCUTUM_DEAL_MULT) + " damage. Use your Signature key. Ready again after "
+				+ (Lane.ROTATE.cooldownMs() / 1000) + "s.";
 	}
 
 	/** Picker copy for the Gladius-flip buff, generated from the numbers so it cannot drift from behaviour. */
 	public static String impetusDesc() {
-		return "Flip to Gladius: next hit x" + SWITCH_DEAL_MULT
-				+ ", any charge (" + (SWITCH_DEAL_MS / 1000) + "s, one-shot).";
+		return "When you switch to Gladius: your next hit deals x" + ConditionalPassive.amount(SWITCH_DEAL_MULT)
+				+ " damage, at any swing speed. Lasts " + (SWITCH_DEAL_MS / 1000)
+				+ "s. Used once, then it is gone.";
 	}
 
 	/** Picker copy for the Scutum-flip buff, generated from the numbers so it cannot drift from behaviour. */
 	public static String testudoDesc() {
-		return "Flip to Scutum: take x" + SWITCH_TAKE_MULT
-				+ " for " + ConditionalPassive.amount(SWITCH_TAKE_MS / 1000.0) + "s.";
+		return "When you switch to Scutum: you take x" + ConditionalPassive.amount(SWITCH_TAKE_MULT)
+				+ " damage for " + ConditionalPassive.amount(SWITCH_TAKE_MS / 1000.0) + "s.";
 	}
 
 	/**

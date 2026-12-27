@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- Player text now uses simple English (ADR-0036): the guide, the read-me,
+  the store listing, and in-game descriptions (class card, status display,
+  chat lines) are rewritten for new players. Ability and mechanic names
+  stay the same, and no numbers or gameplay changed. Developer wording
+  was removed from player text; `docs/guide/testing.md` is now marked as
+  an internal checklist and is no longer linked from the read-me.
 - Internal cleanup: the signature/ultimate packets merge into one `slot`
   payload (the channel is renamed, so client and server must run the same
   jar — a mixed pair loses slot presses), `Trigger` is now an enum, the
@@ -16,9 +22,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   once instead of per tick, and status snapshots are recorded only after
   a successful send. CI paths point at the single root module again.
 - One supported Minecraft version at a time (ADR-0035): support is now exactly
-  **26.4.1** (`0.170.1+26.4.1`, Java 25). Minecraft 1.21.1 and 26.3 are
-  superseded — published jars for them stay available as unsupported
-  artifacts, but they receive no fixes.
+  **26.4.1** (Fabric API `0.170.1+26.4.1`, Java 25). Minecraft 1.21.1 and
+  26.3 are no longer supported. Old jar files stay downloadable, but they
+  receive no fixes.
 - The multi-module build (`common` + `versions/shared` + one module per
   version) is flattened into a single root Fabric module; decisions,
   adapters and tests all live under `src/`. Decide-then-apply (ADR-0001)

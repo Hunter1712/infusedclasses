@@ -33,7 +33,7 @@ class ClassRegistryTest {
 
 		assertNotNull(gambler);
 		assertEquals("Gambler", gambler.displayName());
-		assertEquals("Double or nothing", gambler.tagline());
+		assertEquals("Your hits depend on luck", gambler.tagline());
 		assertEquals(0xFFD4AF37, gambler.accentColor());
 		assertTrue(gambler.hasAbility(ClassRegistry.ROULETTE_ABILITY));
 		assertTrue(gambler.hasAbility(ClassRegistry.ALL_IN_ABILITY));
@@ -82,8 +82,9 @@ class ClassRegistryTest {
 	void juggernautPassiveCopySaysWhatItDoesToday() {
 		ConditionalPassive momentum = ClassRegistry.byId(ClassRegistry.JUGGERNAUT).passives().get(0);
 
-		assertEquals("Land a hit: +1. Take a hit: +1. Max 60. 5s no feed: -1/s.", momentum.rulesDesc());
-		assertEquals("+1 armor, -0.005 speed, +0.25 knockback resistance.",
+		assertEquals("Land a hit: +1. Take a hit: +1. Max 60. After 5s without a hit, you lose 1 per second.",
+				momentum.rulesDesc());
+		assertEquals("+1 armor, -0.005 move speed, +0.25 knockback resistance.",
 				momentum.tierDesc(momentum.tiers().get(0)));
 		assertEquals(3, momentum.tiers().size());
 	}
@@ -95,8 +96,8 @@ class ClassRegistryTest {
 				List.of(new ConditionalPassive.Tier(2, "Quick", 0.5, -0.001, 0.25)), 3);
 
 		// The words ride the earns: a taken-hit passive is described by its own, never as dealt.
-		assertEquals("Take a hit: +1. Max 4. 3s no feed: -1/s.", swift.rulesDesc());
-		assertEquals("+0.5 armor, -0.001 speed, +0.25 knockback resistance.",
+		assertEquals("Take a hit: +1. Max 4. After 3s without a hit, you lose 1 per second.", swift.rulesDesc());
+		assertEquals("+0.5 armor, -0.001 move speed, +0.25 knockback resistance.",
 				swift.tierDesc(swift.tiers().get(0)));
 		assertFalse(swift.rulesDesc().contains("Land a hit"));
 	}

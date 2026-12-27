@@ -139,8 +139,9 @@ class RouletteAbilityTest {
 
 	@Test
 	void descIsGeneratedFromTheNumbers() {
-		assertEquals("One roll: Edge 25% x1.25, Ward 25% +2 armor, Haste 25% +0.02 speed,"
-				+ " Jackpot 10% all, Bust 10% x0.75, Zero 5%; 10s (R, 25s).",
+		assertEquals("Lasts 10s: Edge (25%) x1.25 damage, Ward (25%) +2 armor, "
+				+ "Haste (25%) +0.02 speed, Jackpot (10%) all three, Bust (10%) x0.75 damage, "
+				+ "Zero (5%) nothing. Use your Signature key. Ready again after 25s.",
 				RouletteAbility.desc());
 	}
 }

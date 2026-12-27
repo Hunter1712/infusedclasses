@@ -41,7 +41,7 @@ class OffloadAbilityTest {
 		AbilityOutcome result = OffloadAbility.fire(juggernaut(), runtime, 0);
 
 		assertFalse(result.fired());
-		assertEquals("No Momentum", result.announcement().text());
+		assertEquals("Not enough Momentum", result.announcement().text());
 		assertEquals(4, runtime.stacks(momentum()));
 		assertEquals(0, runtime.state(0).laneRemaining(Lane.OFFLOAD));
 		assertEquals(0, runtime.state(0).lane(Lane.OFFLOAD).windowRemainingMs());
@@ -131,7 +131,7 @@ class OffloadAbilityTest {
 
 		assertTrue(copy.contains("Spend 5 Momentum"));
 		assertTrue(copy.contains("+0.2 attack speed"));
-		assertTrue(copy.contains("+0.01 speed"));
-		assertTrue(copy.contains("(R, 10s)"));
+		assertTrue(copy.contains("+0.01 move speed"));
+		assertTrue(copy.contains("Use your Signature key. Ready again after 10s"));
 	}
 }

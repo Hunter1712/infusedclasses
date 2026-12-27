@@ -1,61 +1,84 @@
-# Stances & passives
+# Stances and passives
 
-How the mod's persistent bonuses work: what earns them, what spends them, and what survives a relog. Numbers here quote the in-game picker copy, which is generated from the same constants as behaviour so the two cannot drift.
+This page explains how passives and stances work: how you gain bonuses, how
+you spend them, and what is saved when you log out.
 
-## Conditional passives (Juggernaut)
+- A **passive** is always active while you have the class. You do not press
+  a key for it.
+- A **stance** is a form you switch between. Only the current stance is
+  active.
+- The class card in the picker shows the exact numbers. You gain and spend
+  points from the same numbers, so the card and the game always agree.
 
-**Momentum** — `on_hit_dealt` and `on_hit_taken`, +1 each, max 60, 5s grace, then -1/s.
-Picker line: `Land a hit: +1. Take a hit: +1. Max 60. 5s no feed: -1/s.` followed by the three
-checkpoints:
+## Momentum (Juggernaut passive)
 
-- 15 **Steady**: +1 armor, -0.005 speed, +0.25 knockback resistance.
-- 30 **Braced**: +3 armor, -0.01 speed, +0.5 knockback resistance.
-- 45 **Rooted**: +5 armor, -0.015 speed, +1 knockback resistance. Past 45 stays Rooted; 45-60 is
-  the actives' spend reserve.
+Momentum is a points bar, from 0 to 60.
 
-The bar reads its last reached checkpoint every tick, so losing a tier takes the modifiers off
-with it.
+- **Gain 1 point** when your full-charge hit lands on another player.
+- **Gain 1 point** when you take a hit that deals damage.
+- A hit that a raised shield fully blocks gives no points, to either
+  player.
+- If you gain no point for 5 seconds, you lose 1 point per second.
+- At 15, 30, and 45 points you reach a level: **Steady**, **Braced**, and
+  **Rooted**. A higher level gives more armor and more knockback
+  resistance, but less move speed. The card shows the exact amounts.
+  Points above 45 keep the Rooted level. You can spend those points with
+  your abilities.
+- When your points go below a level, you lose that level's bonus at once.
+- Offload spends 5 points. Onslaught needs 10 points to start, and each
+  full swing costs 2 points while it is active. While Onslaught is active,
+  you gain no new points.
 
-- Dealt: only a full-swing landing hit earns. Taken: any landed damaging hit earns. A hit
-  fully eaten by a raised shield earns nothing on either side.
-- Offload pays a flat 5. Onslaught needs 10 and spends 2 per full swing inside its window;
-  its mult pays on any landed hit while live.
-- Onslaught stops the feed while live: dealt and taken hits add nothing.
-- Transient: counts, last-feed stamps and the next-loss clock live in the session runtime,
-  keyed by passive definition. Relog, respawn and class switch all clear them. A class switch
-  removes what the old class earned but the new one does not carry.
+Momentum is **not saved**. It clears when you log out, when you die, and
+when you change class.
 
-## Always-on chassis (Juggernaut)
+## Burden (Juggernaut passive)
 
-**Burden** — x1.15 damage (`DEAL_MULT`, read by the melee plan), -0.4 attack speed
-(`infusedclasses:burden_swing`). The swing is written every tick while classed, never earned.
+Burden is always active while you are a Juggernaut. Your hits deal x1.15
+damage, and you swing slower. It is not earned and it costs nothing. It
+turns off when you change class.
 
 ## Stances (Legionary)
 
-Not stacks: transient auras applied and removed at once on flip. Only the current stance's modifiers sit on the player; leaving the class takes them all off.
+A Legionary starts in the **Scutum** stance. Press your Signature key
+(Rotate) to switch
+stances. Ready again after 8 seconds.
 
-| | Damage | Speed | Armor | Toughness | Move | Deal mult | Take mult |
-|---|---|---|---|---|---|---|---|
-| Gladius | — | +0.3 | — | — | — | x1.15 dealt | x1.2 taken |
-| Scutum (default) | — | — | +3 | +1 | -0.005 | x0.9 dealt | — |
+| Stance | Good points | Bad points |
+|--------|-------------|------------|
+| Gladius | x1.15 damage you deal, faster swings | You take x1.2 damage |
+| Scutum (start stance) | +3 armor, +1 toughness | You move a little slower, you deal x0.9 damage |
 
-**Flip buffs** ride the flip record, not a lane:
+Only the current stance works. When you change class, all stances turn
+off.
 
-- **Impetus**: flip to Gladius → next melee hit x1.10, any charge, one-shot, 5s expiry. Flipping away drops it.
-- **Testudo**: flip to Scutum → melee taken x0.85 for 1.5s. Timed, never consumed.
+### Bonus when you switch stance
 
-**Aequilibrium** window: melee dealt x1.15, +3.0 armor for 6s on the 50s oath lane, either stance, both layers count.
+- Switch to **Gladius** → **Impetus**: your next hit deals x1.1 damage, at
+  any swing speed. It lasts 5 seconds and is used once. A new switch
+  removes it.
+- Switch to **Scutum** → **Testudo**: you take x0.85 damage for
+  1.5 seconds. Every hit in this time is weaker.
 
-## Cooldowns (transient lanes)
+## Ready-again times (cooldowns)
 
-| Lane | Length | Verbs |
-|---|---|---|
-| Offload | 10s | fire only when ready, fizzle arms nothing |
-| Onslaught | 60s | fire only when ready, fizzle arms nothing |
-| Rotate | 8s | the only gate on both switch buffs |
-| Oath (Aequilibrium) | 50s | owned solely by the oath |
+After you use an ability, you wait before you can use it again.
 
-`reset` readies every lane again for class switch and respawn. Offload's window, Testudo,
-Aequilibrium and All In are timed (peeked while live, never consumed); Onslaught's window ends
-with its 15s or with the bar, whichever empties first; Impetus is the one-shot (peeked, then
-spent on the next landed hit).
+| Ability | Key | Wait |
+|---------|-----|------|
+| Offload | Signature | 10 seconds |
+| Onslaught | Ultimate | 60 seconds |
+| Rotate | Signature | 8 seconds |
+| Aequilibrium | Ultimate | 50 seconds |
+| Roulette | Signature | 25 seconds |
+| All In | Ultimate | 75 seconds |
+
+If you press a key too early, nothing happens. If you press Offload or
+Onslaught with too few Momentum points, you see "Not enough Momentum" in
+chat, and nothing is spent. Changing class or dying resets all waits.
+
+## What is saved
+
+Only your class choice is saved. Points, stances, bonuses, and waits are
+not saved. They clear when you log out, die, or change class. See
+[classes.md](classes.md) for what each ability does.
