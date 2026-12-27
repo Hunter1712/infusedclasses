@@ -75,7 +75,7 @@ public final class StatusHud {
 			rows.add(new Row(List.copyOf(chips)));
 		}
 		if (def.critRule().hasDice() && status.state().hotHand() > 0) {
-			rows.add(new Row(List.of(new Chip(CritRule.HOT_HAND, oneDecimal(status.state().hotHand()), true, false))));
+			rows.add(new Row(List.of(new Chip(CritRule.HOT_HAND, ConditionalPassive.oneDecimal(status.state().hotHand()), true, false))));
 		}
 		// A definition whose abilities map to no lane draws no row rather than a blank one.
 		rows.removeIf(row -> row.chips().isEmpty());
@@ -110,13 +110,8 @@ public final class StatusHud {
 	private static String momentumValue(PlayerStatusPayload status, long elapsed) {
 		long grace = status.bar().graceRemainingMs() - elapsed;
 		return grace > 0
-				? oneDecimal(status.bar().stacks()) + " \u00b7 " + countdown(grace)
-				: oneDecimal(status.bar().stacks());
-	}
-
-	/** A fractional count as the stack draws it: one decimal, so part stacks are visible (ADR-0037). */
-	static String oneDecimal(double value) {
-		return String.format(Locale.ROOT, "%.1f", value);
+				? ConditionalPassive.oneDecimal(status.bar().stacks()) + " \u00b7 " + countdown(grace)
+				: ConditionalPassive.oneDecimal(status.bar().stacks());
 	}
 
 	/** A lane chip: lit with its countdown while cooling, dim with no number the moment it is ready. */

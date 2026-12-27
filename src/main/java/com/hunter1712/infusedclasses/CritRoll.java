@@ -46,7 +46,7 @@ public final class CritRoll {
 	 * multiplier and bends nothing else: betrayal keeps its band and its mult, a crit
 	 * still resets the Hot Hand.
 	 */
-	public static Result roll(CritRule rule, double hotHand, float charge, float roll, boolean allIn) {
+	public static Result roll(CritRule rule, double hotHand, float roll, boolean allIn) {
 		if (roll < rule.betrayalChance()) {
 			return new Result(Verdict.BETRAYAL, rule.betrayalMult(), movement(rule, Movement.BUMP));
 		}

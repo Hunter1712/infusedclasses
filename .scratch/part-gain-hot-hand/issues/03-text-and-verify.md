@@ -29,3 +29,15 @@ to the live instance mods folder. NOT done: reopening the picker in game
 and the two manual melee contracts (spear thrust earns like a sword;
 shield-eaten hit earns nothing with Impetus pending) need a human at the
 client; no GUI control was available in this session.
+
+Code review (`code-review` skill, fixed point 467f455) follow-ups landed
+on top: CritRoll's dead charge parameter deleted, one-decimal formatting
+deduped onto ConditionalPassive.oneDecimal, TickPass re-reads state after
+the applier so snapshots carry decayed Hot Hand the same tick, fractional
+wire values pinned in ProtocolTest, stale SwingChargeAccess/CritRule
+rationale fixed, glossary/ADR-0028 point-1 drift corrected. Accepted as
+judgement calls, unchanged: the 5s grace exists in two units (passive
+seconds vs Hot Hand millis) beside its shared decay step; bumpHotHand
+threads (amount, now, cap) — the runtime seam is the glossary's endorsed
+shape and the amount is the plan's charge by design; "power" in picker
+copy mirrors the pre-existing simple-English round's wording.

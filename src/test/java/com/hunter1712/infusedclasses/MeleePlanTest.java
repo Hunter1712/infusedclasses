@@ -253,7 +253,7 @@ class MeleePlanTest {
 	}
 
 	@Test
-	void onslaughtPricesAFullSwingAndSpendsTwo() {
+	void onslaughtPricesTheChargeAndSpendsTwo() {
 		PlayerRuntime runtime = loaded(10);
 		assertTrue(OnslaughtAbility.fire(juggernaut(), runtime, 0).fired());
 
@@ -431,5 +431,21 @@ class MeleePlanTest {
 
 		assertEquals(1.0, attacker.stacks(momentum()), 1e-9);
 		assertEquals(0.0, victim.stacks(momentum()), 1e-9);
+	}
+
+	@Test
+	void aBlockedHitMaterialisesNoVictimRuntimeViaTake() {
+		// The lazy-runtime shape survives the taken feed's deletion: takeFor still takes
+		// a supplier, and a blocked hit returns before any victim read.
+		PlayerRuntime runtime = new PlayerRuntime();
+		boolean[] materialised = {false};
+		Supplier<PlayerRuntime> victim = () -> {
+			materialised[0] = true;
+			return new PlayerRuntime();
+		};
+
+		MeleePlan.resolve(juggernaut(), runtime, legionary(), victim, 1.0F, 0.0F, 0, 0.5F);
+
+		assertFalse(materialised[0]);
 	}
 }

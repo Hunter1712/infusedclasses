@@ -99,7 +99,7 @@ public final class MeleePlan {
 		double take = victimDef == null || victimRuntime == null ? 1.0 : takeFor(victimDef, victimRuntime, now);
 		CritRule rule = atkDef == null ? CritRule.universal() : atkDef.critRule();
 		boolean allIn = state != null && state.lane(Lane.ALL_IN).windowRemainingMs() > 0;
-		CritRoll.Result dice = CritRoll.roll(rule, state == null ? 0.0 : state.hotHand(), charge, roll, allIn);
+		CritRoll.Result dice = CritRoll.roll(rule, state == null ? 0.0 : state.hotHand(), roll, allIn);
 		return new HitPlan(bump, charge, priceOnslaught, impetus, deal, take,
 				deal * take * dice.mult(), dice);
 	}

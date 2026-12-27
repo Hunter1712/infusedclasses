@@ -1,12 +1,10 @@
 package com.hunter1712.infusedclasses;
 
-import java.util.Locale;
-
 /**
  * A class's dice data: crit chance and mult, betrayal chance and mult, Hot Hand step.
  * One record per class that has dice; the generated Crooked Dice and Hot Hand card lines
- * read their numbers from it, so the Hot Hand reset target cannot drift from the chance
- * base. The universal rule is the baseline every class without dice reads.
+ * read their numbers from it, so the copy cannot drift from the roll. The universal rule
+ * is the baseline every class without dice reads.
  */
 public record CritRule(double critChance, double critMult, double betrayalChance, double betrayalMult,
 		double hotHandStep) {
@@ -56,7 +54,7 @@ public record CritRule(double critChance, double critMult, double betrayalChance
 				+ " critical chance per point, up to " + percent(CritRoll.CRIT_CAP) + "). "
 				+ "A weak hit counts too. A critical hit resets it to 0. "
 				+ "After " + (HOT_HAND_GRACE_MS / 1000) + "s without a hit, you lose "
-				+ String.format(Locale.ROOT, "%.1f", ConditionalPassive.DECAY_PER_SECOND) + " per second.";
+				+ ConditionalPassive.oneDecimal(ConditionalPassive.DECAY_PER_SECOND) + " per second.";
 	}
 
 	/** Whole percentages read as the picker says them: 0.15 reads "15%". */

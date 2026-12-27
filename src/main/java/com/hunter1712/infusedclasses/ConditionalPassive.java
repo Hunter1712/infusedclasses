@@ -96,7 +96,7 @@ public record ConditionalPassive(
 		copy.append("Max ").append(amount(maxStacks)).append(". ");
 		copy.append("After ").append(graceSeconds)
 				.append("s without gaining a point, you lose ")
-				.append(String.format(Locale.ROOT, "%.1f", DECAY_PER_SECOND)).append(" per second.");
+				.append(oneDecimal(DECAY_PER_SECOND)).append(" per second.");
 		return copy.toString();
 	}
 
@@ -109,5 +109,10 @@ public record ConditionalPassive(
 	/** Whole numbers read as "1", not "1.0", so the copy matches the game. */
 	static String amount(double value) {
 		return value == Math.rint(value) ? Long.toString((long) value) : Double.toString(value);
+	}
+
+	/** A fractional count as copy and HUD draw it: one decimal, so part stacks are visible (ADR-0037). */
+	static String oneDecimal(double value) {
+		return String.format(Locale.ROOT, "%.1f", value);
 	}
 }

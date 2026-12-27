@@ -68,6 +68,20 @@ class ConditionalPassiveStacksTest {
 	}
 
 	@Test
+	void aPassiveDoesNotEarnOnATriggerItDoesNotName() {
+		// With one trigger value left, the isolation pin is: a passive whose earns do not
+		// name the trigger pays nothing even when another passive on the class does.
+		ConditionalPassive swift = new ConditionalPassive("Swift",
+				List.of(), 4.0,
+				List.of(new ConditionalPassive.Tier(2.0, "Quick", 0.5, -0.001, 0.25)), 2);
+		PlayerRuntime runtime = new PlayerRuntime();
+		runtime.onTrigger(withPassives(swift, momentum()), Trigger.ON_HIT_DEALT, 0, 1.0F);
+
+		assertEquals(0.0, runtime.stacks(swift), 1e-9);
+		assertEquals(1.0, runtime.stacks(momentum()), 1e-9);
+	}
+
+	@Test
 	void amountsComeFromThePassiveAndAMissingClassIsInert() {
 		PlayerRuntime runtime = new PlayerRuntime();
 		long base = 1_000_000L;

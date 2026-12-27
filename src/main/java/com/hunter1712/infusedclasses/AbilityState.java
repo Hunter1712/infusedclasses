@@ -55,7 +55,7 @@ final class AbilityState {
 		hotHandNextDecayAt = now + CritRule.HOT_HAND_GRACE_MS;
 	}
 
-	/** A landed crit spends the pocket: the points return to zero and the clock stops. */
+	/** A landed crit returns the points to zero and stops the clock. */
 	void resetHotHand() {
 		hotHand = 0.0;
 		hotHandNextDecayAt = 0L;

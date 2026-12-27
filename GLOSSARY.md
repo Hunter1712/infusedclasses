@@ -443,8 +443,8 @@ _Avoid_: swing check, charge requirement, stack gate, full swing
 
 **Crit roll** (`CritRoll`):
 The decision of one landed hit's verdict — crit, betrayal or
-normal — from the class's crit rule, the current Hot Hand, the All In window,
-the swing charge and a roll the caller drew. Every landed hit rolls (ADR-0037: crit chances
+normal — from the class's crit rule, the current Hot Hand, the All In window
+and a roll the caller drew. Every landed hit rolls (ADR-0037: crit chances
 unchanged; Hot Hand movement scales with charge); a hit that took no damage rolls nothing.
 The universal baseline is 10%
 crit at ×1.25, no betrayal and no Hot Hand movement; a
@@ -476,7 +476,7 @@ _Avoid_: backlash, mishap
 **Hot Hand** (`CritRule`, `AbilityState`):
 The Gambler's ramp, replacing Streak (ADR-0037): +15 percentage points of crit chance per
 point. A non-crit hit adds 1.0 × swing charge points (a betrayal counts as one); any crit
-resets it to base. Points stop at the cap (5.3, where the band locks at 95%) — no over-bank.
+resets it to 0. Points stop at the cap (5.3, where the band locks at 95%) — no over-bank.
 After 5s without a hit the points decay 1.0 per second (the shared decay rule; all owed time
 lost at once), wiped by class switch, respawn and relog. Shown as a part number with one decimal.
 _Avoid_: charge, counter, streak
@@ -517,7 +517,7 @@ _Avoid_: class change, switch handler
 
 **Transient runtime** (`PlayerRuntime`):
 The per-player stacks, cooldowns, ability windows and the Gambler's Hot Hand
-counter that last only as long as the session. It is handed the class they
+points that last only as long as the session. It is handed the class they
 belong to and the current time on each call, so it holds neither a clock nor a reference to anyone's
 choice, and it is owned per player by the server entry rather than stored on the player. Stack
 storage (counts, last-feed stamps and the next-loss clock in definition-keyed maps) lives in `PassiveStacks`:
@@ -525,7 +525,7 @@ storage (counts, last-feed stamps and the next-loss clock in definition-keyed ma
 `onTrigger` bumps
 every passive on the class whose trigger matches (unknown triggers, a missing class and trigger-less
 classes are inert, each bump re-stamps grace and pays amount × charge), `decay` bleeds every passive
-past its grace at 1.0 per second and catches up all owed time in one step, and `spendStacks` pays
+past its grace at 1.0 per second (and the Hot Hand points past theirs) and catches up all owed time in one step, and `spendStacks` pays
 a price without re-stamping.
 `clear` drops one class's
 stacks; cooldowns and windows are lane-keyed (`Lane`): the one

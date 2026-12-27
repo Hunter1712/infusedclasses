@@ -16,7 +16,7 @@ class CritRollTest {
 	private static final CritRule DICE = CritRule.crookedDice();
 
 	private static CritRoll.Result roll(CritRule rule, double hotHand, float roll) {
-		return CritRoll.roll(rule, hotHand, 1.0F, roll, false);
+		return CritRoll.roll(rule, hotHand, roll, false);
 	}
 
 	@Test
@@ -43,12 +43,12 @@ class CritRollTest {
 	void weakHitsRollAtTheRulesUnchangedChances() {
 		// Part gain (ADR-0037): a half-charge hit still rolls betrayal, crit and normal
 		// at the same bands; damage is already low at low charge.
-		CritRoll.Result betrayal = CritRoll.roll(DICE, 4, 0.5F, 0.0F, false);
+		CritRoll.Result betrayal = CritRoll.roll(DICE, 4, 0.0F, false);
 		assertEquals(CritRoll.Verdict.BETRAYAL, betrayal.verdict());
 		assertEquals(0.5, betrayal.mult(), 1e-9);
 		assertEquals(CritRoll.Movement.BUMP, betrayal.movement());
 
-		CritRoll.Result crit = CritRoll.roll(UNIVERSAL, 0, 0.5F, 0.05F, false);
+		CritRoll.Result crit = CritRoll.roll(UNIVERSAL, 0, 0.05F, false);
 		assertEquals(CritRoll.Verdict.CRIT, crit.verdict());
 		assertEquals(1.25, crit.mult(), 1e-9);
 	}
@@ -96,9 +96,9 @@ class CritRollTest {
 
 	@Test
 	void allInLiftsTheCritMultAndBendsNothingElse() {
-		CritRoll.Result crit = CritRoll.roll(DICE, 0, 1.0F, 0.10F, true);
-		CritRoll.Result betrayal = CritRoll.roll(DICE, 0, 1.0F, 0.01F, true);
-		CritRoll.Result normal = CritRoll.roll(DICE, 0, 1.0F, 0.5F, true);
+		CritRoll.Result crit = CritRoll.roll(DICE, 0, 0.10F, true);
+		CritRoll.Result betrayal = CritRoll.roll(DICE, 0, 0.01F, true);
+		CritRoll.Result normal = CritRoll.roll(DICE, 0, 0.5F, true);
 
 		assertEquals(CritRoll.Verdict.CRIT, crit.verdict());
 		assertEquals(AllInAbility.CRIT_MULT, crit.mult(), 1e-9);

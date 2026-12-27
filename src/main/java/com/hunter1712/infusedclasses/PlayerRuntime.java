@@ -169,7 +169,7 @@ public final class PlayerRuntime {
 		abilityState.bumpHotHand(amount, now, cap);
 	}
 
-	/** A landed crit spends the pocket: called by the hit settle with the plan's movement. */
+	/** A landed crit returns the points to zero: called by the hit settle with the plan's movement. */
 	public void resetHotHand() {
 		abilityState.resetHotHand();
 	}
@@ -220,8 +220,9 @@ public final class PlayerRuntime {
 
 	/**
 	 * The tick's bleed: the shared decay rate per whole second past the grace, for every
-	 * passive on the class. The applier runs this before reconciling, so a drained bar
-	 * reconciles to the row it names now and the Onslaught end reads the same count.
+	 * passive on the class and for the Hot Hand points. The applier runs this before
+	 * reconciling, so a drained bar reconciles to the row it names now and the Onslaught
+	 * end reads the same count.
 	 */
 	public void decay(ClassDefinition def, long now) {
 		passiveStacks.decay(def, now);

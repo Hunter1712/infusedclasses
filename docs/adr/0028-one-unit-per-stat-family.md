@@ -17,7 +17,7 @@ evaluated at `base x 1`. A first-cut budget model (`.scratch/balance-pass/`) put
 1. **One unit per stat family.** Damage power is a multiplier (`x`), composed on landed damage;
    every attribute stat is a flat value in that attribute's own unit; chance knobs are percents;
    resource knobs are integers; time is seconds. `ADD_VALUE` stays the only operation written to
-   attributes.
+   attributes. *(resource knobs are fractional counts since ADR-0037)*
 2. **The four damage flats convert.** `Burden`, `Gladius`, `Aequilibrium` and `Onslaught` `+1`
    damage become `x1.15` each (the iron-sword reference match), folded multiplicatively into the
    melee plan's combined mult. The chassis mult rides `ClassDefinition.AlwaysOn.dealMult`; stance
