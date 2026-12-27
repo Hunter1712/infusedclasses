@@ -143,8 +143,8 @@ class OnslaughtAbilityTest {
 
 		assertTrue(copy.contains("Needs 10 Momentum"));
 		assertTrue(copy.contains("x1.15 damage"));
-		assertTrue(copy.contains("Each full swing costs 2"));
-		assertTrue(copy.contains("or until your Momentum runs out"));
+		assertTrue(copy.contains("Each landed full-charge hit costs 2"));
+		assertTrue(copy.contains("or until Momentum runs out"));
 		assertTrue(copy.contains("Use your Ultimate key. Ready again after 60s"));
 	}
 }

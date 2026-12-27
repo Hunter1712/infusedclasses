@@ -7,15 +7,15 @@ class changes how you fight.
   getting hit. Spend it with Offload (Signature key) and Onslaught
   (Ultimate key).
 - **Legionary** — sword and shield. Switch between two stances with Rotate
-  (Signature key). Use the Aequilibrium oath (Ultimate key) for a short
+  (Signature key). Use Aequilibrium (Ultimate key) for a short
   power boost.
 - **Gambler** — your hits depend on luck. Spin the Roulette wheel
   (Signature key) and use All In (Ultimate key) to make critical hits
   stronger.
 
 Critical hits: a jumping hit no longer gives an automatic critical hit.
-Instead, every full-charge hit has a 10% chance to be a critical hit for
-x1.25 damage. This is true for every player, even with no class. The
+Instead, every full-charge hit (a hit with a fully charged attack) has a
+10% chance to be a critical hit for x1.25 damage. This is true for every player, even with no class. The
 Gambler has different chances. See [Classes](docs/guide/classes.md).
 
 ## What you need

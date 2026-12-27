@@ -14,7 +14,7 @@ public record ChatLine(String text, ChatStyle style) {
 				abilityName + ": " + String.format(java.util.Locale.ROOT, "%.1fs", remainingMs / 1000.0), null);
 	}
 
-	/** Unknown or locked class rejection: red, chat. */
+	/** Unknown class rejection: red, chat. */
 	public static ChatLine unknownOrLocked() {
 		return new ChatLine(ModIds.UNKNOWN_OR_LOCKED, ChatStyle.RED);
 	}

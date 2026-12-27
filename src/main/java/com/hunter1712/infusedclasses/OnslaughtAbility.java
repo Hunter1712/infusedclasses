@@ -26,9 +26,9 @@ public final class OnslaughtAbility {
 	/** Picker copy, generated from the numbers so it cannot drift from behaviour. */
 	public static String desc() {
 		return "Needs " + MIN_STACKS + " Momentum. For " + (WINDOW_TICKS / 20)
-				+ "s (or until your Momentum runs out) your hits deal x" + ConditionalPassive.amount(DEAL_MULT)
-				+ " damage. Each full swing costs " + COST_PER_HIT
-				+ " Momentum. You gain none while it lasts. Use your Ultimate key. Ready again after "
+				+ "s (or until Momentum runs out), hits deal x" + ConditionalPassive.amount(DEAL_MULT)
+				+ " damage. Each landed full-charge hit costs " + COST_PER_HIT
+				+ " Momentum. No new Momentum gained. Use your Ultimate key. Ready again after "
 				+ (Lane.ONSLAUGHT.cooldownMs() / 1000) + "s.";
 	}
 

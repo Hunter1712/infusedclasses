@@ -44,7 +44,7 @@ class ClassPresentationTest {
 		assertTrue(texts.stream().anyMatch(t -> t.startsWith("Offload \u2014 ")
 				&& t.contains("Use your Signature key. Ready again after " + (Lane.OFFLOAD.cooldownMs() / 1000) + "s")));
 		assertTrue(texts.stream().anyMatch(t -> t.startsWith("Onslaught \u2014 ")
-				&& t.contains("full swing") && t.contains("costs 2")));
+				&& t.contains("full-charge hit") && t.contains("costs 2")));
 		assertFalse(texts.stream().anyMatch(t -> t.contains("Roots")));
 	}
 
@@ -108,7 +108,7 @@ class ClassPresentationTest {
 	}
 
 	@Test
-	void subtitleIsChoiceShapesAbility() {
+	void subtitleTellsPlayerToPickAClass() {
 		assertEquals("Pick a class. Its abilities are shown below.", ClassPresentation.subtitle());
 	}
 

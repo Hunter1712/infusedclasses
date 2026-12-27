@@ -40,8 +40,9 @@ public record CritRule(double critChance, double critMult, double betrayalChance
 
 	/** Streak card line, generated from the step and the computed lock: the reset target is the chance base. */
 	public String streakDesc() {
-		return "A hit that is not a critical hit: +" + percent(streakStep) + " critical chance. "
-				+ "A critical hit resets it to " + percent(critChance) + ". It stops rising at "
+		return "A full-charge hit that is not a critical hit: +" + percent(streakStep) + " critical chance. "
+				+ "A weak hit counts too. A critical hit resets it to " + percent(critChance)
+				+ ". It stops rising at "
 				+ percent(CritRoll.CRIT_CAP) + " (after " + lockStreak() + " hits in a row).";
 	}
 

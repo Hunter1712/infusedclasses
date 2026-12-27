@@ -3,9 +3,8 @@
 Infused Classes is **All Rights Reserved**. The licence allows you to
 include it in a modpack if you follow the rules on this page.
 
-This page is a short summary. The [LICENSE](../../LICENSE) file is the
-final word. If this page and the LICENSE file disagree, follow the
-LICENSE file.
+This page is a short summary. If this page and the
+[LICENSE](../../LICENSE) file disagree, follow the LICENSE file.
 
 ## What you may do
 
@@ -31,8 +30,9 @@ Classes.
 
 ## What you may not do
 
-- Upload or copy the jar file outside the allowed sites. This includes
-  file-sharing sites, Discord servers, and direct download links.
+- Upload or copy the jar file outside the allowed sites, unless you have
+  written permission. This includes file-sharing sites, Discord servers,
+  and direct download links.
 - Publish a changed version, a port to another loader, or a patch of
   this mod.
 - Take and reuse the mod's pictures, sounds, or other files.

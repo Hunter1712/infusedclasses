@@ -7,8 +7,8 @@
   closed. Old jar files may still be downloadable, but they are not
   supported.
 - **Download the jar for your game.** The jar name ends with the Minecraft
-  version, for example `infusedclasses-0.6.0+26.4.1.jar`. A jar for the
-  wrong version will not load.
+  version, for example `infusedclasses-0.6.0+26.4.1.jar`. A jar for a
+  different version may not load or work correctly.
 - **Your class moves with you.** Only your class choice is saved, so a
   choice you made on an old version still works when you update to
   Minecraft 26.4.1.

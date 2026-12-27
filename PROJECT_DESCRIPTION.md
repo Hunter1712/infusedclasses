@@ -13,7 +13,8 @@ Pick a class when you join. Each class gives you different abilities.
   Aequilibrium (Ultimate key) gives you
   more damage and more armor for 6 seconds.
 - **Gambler** — your hits depend on luck. Crooked Dice gives full-charge
-  hits a 15% chance of a critical hit for x1.5 damage, and a 5% chance of a
+  hits (hits with a fully charged attack) a 15% chance of a critical hit
+  for x1.5 damage, and a 5% chance of a
   weak hit for x0.5 damage. Roulette (Signature key) spins for a random
   bonus. All In (Ultimate key) makes critical hits deal x1.75 damage for
   15 seconds.

@@ -141,7 +141,7 @@ public final class RotateAbility {
 	/** Picker copy for the Gladius-flip buff, generated from the numbers so it cannot drift from behaviour. */
 	public static String impetusDesc() {
 		return "When you switch to Gladius: your next hit deals x" + ConditionalPassive.amount(SWITCH_DEAL_MULT)
-				+ " damage, at any swing speed. Lasts " + (SWITCH_DEAL_MS / 1000)
+				+ " extra damage, at any swing speed. Lasts " + (SWITCH_DEAL_MS / 1000)
 				+ "s. Used once, then it is gone.";
 	}
 

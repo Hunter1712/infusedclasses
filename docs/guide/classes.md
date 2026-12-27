@@ -1,8 +1,10 @@
 # Classes
 
 There are three classes. When you pick a class, a card shows all its
-abilities. The exact numbers are on that card. This page explains what
-each ability does and which key you press.
+abilities. This page keeps the numbers you need to choose an ability.
+The card shows every number, including the exact amounts for Momentum
+levels. This page explains what each ability does and which key you
+press.
 
 Words used on this page:
 
@@ -14,8 +16,10 @@ Words used on this page:
   settings; the names stay the same.
 - After you use an ability, you must wait before you can use it again.
   This wait is a **cooldown**. The status display shows the time left.
-- A **full-charge hit** is a hit with a fully charged attack. Quick hits
-  (spam clicks) are not full-charge hits.
+- A **full-charge hit** is a hit with a fully charged attack. The attack
+  bar above your hotbar shows the charge; it is full when the bar is
+  complete. Quick repeated clicks are not full-charge hits.
+- A **critical hit** is a stronger hit that deals extra damage.
 
 ## Juggernaut — fights close and hits hard
 
@@ -33,8 +37,8 @@ and 1 point when you take a hit.
 - If you do not gain a point for 5 seconds, you lose 1 point per second.
 - At 15, 30, and 45 points you reach a new level: **Steady**, **Braced**,
   and **Rooted**. Higher levels give more armor and more knockback
-  resistance, but your movement speed goes down. The card shows the exact
-  amounts.
+  resistance (you are pushed back less), but your movement speed goes
+  down. The card shows the exact amounts.
 - Momentum is not saved. It clears when you log out, die, or change class.
 
 ### Ability: Offload (Signature key)
@@ -48,8 +52,9 @@ happens and nothing is spent.
 
 ### Ability: Onslaught (Ultimate key)
 
-Needs 10 Momentum. For 15 seconds, your hits deal x1.15 damage. Each full
-swing costs 2 Momentum. You gain no new Momentum while Onslaught is
+Needs 10 Momentum. For 15 seconds, your hits deal x1.15 damage. Each
+landed full-charge hit costs 2 Momentum. You gain no new Momentum while
+Onslaught is
 active. Onslaught ends after 15 seconds, or when your Momentum runs out —
 whichever comes first. Ready again after 60 seconds.
 
@@ -66,7 +71,8 @@ Rotate switches your stance. Ready again after 8 seconds.
 - **Gladius** (fast stance): you deal x1.15 damage and swing faster, but
   you also take x1.2 damage.
 - **Scutum** (safe stance, the start stance): you get +3 armor and +1
-  toughness, you move a little slower, and you deal x0.9 damage.
+  armor toughness (stronger armor), you move a little slower, and you
+  deal x0.9 damage.
 
 Only the current stance is active. When you change class, both stances
 turn off.
@@ -74,7 +80,7 @@ turn off.
 ### Bonus when you switch stance
 
 - **Impetus** — when you switch to Gladius, your next hit deals x1.1
-  damage. It works at any swing speed. It lasts 5 seconds. It is used
+  extra damage. It works at any swing speed. It lasts 5 seconds. It is used
   once, then it is gone. If you switch stance again, you lose it.
 - **Testudo** — when you switch to Scutum, you take x0.85 damage for
   1.5 seconds. Every hit in this time is weaker. It is not used up by one
@@ -97,10 +103,11 @@ On a full-charge hit:
 
 ### Passive: Streak (always active)
 
-A hit that is not a critical hit adds +15% critical chance. A critical hit
-resets it to 15%. It cannot go above 95%. You reach 95% after 6 hits in a
-row that are not critical hits. Streak is not saved. It clears when you log
-out, die, or change class.
+A full-charge hit that is not a critical hit adds +15% critical chance. A
+weak hit counts too. A critical hit resets it to 15%. It cannot go above
+95%. You reach 95% after 6 full-charge hits in a row that are not
+critical hits. Streak is not saved. It clears when you log out, die, or
+change class.
 
 ### Ability: Roulette (Signature key)
 
@@ -124,9 +131,14 @@ and a critical hit still resets Streak.
 
 ## Rules for every class
 
-- **Full-charge hits only.** Only a full-charge hit gains Momentum, rolls
-  a critical hit, and costs Momentum during Onslaught. Quick hits gain
-  nothing and cannot be critical hits.
+- **Your hits must be full-charge.** Only your full-charge hits gain
+  Momentum, roll a critical hit, and cost Momentum during Onslaught.
+  Your quick hits gain nothing and cannot be critical hits. But when
+  another player hits you, a Juggernaut gains Momentum from any damaging
+  hit, at any speed.
+- **Bonuses multiply.** When two bonuses apply to the same hit, their
+  multipliers multiply together. For example, Gladius damage and Impetus
+  extra damage multiply.
 - **Shields block everything.** A hit that a raised shield fully blocks
   gains nothing for either player: no Momentum, no critical hit roll.
   Bonuses you already have stay active.

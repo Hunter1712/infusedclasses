@@ -26,8 +26,8 @@ Momentum is a points bar, from 0 to 60.
   your abilities.
 - When your points go below a level, you lose that level's bonus at once.
 - Offload spends 5 points. Onslaught needs 10 points to start, and each
-  full swing costs 2 points while it is active. While Onslaught is active,
-  you gain no new points.
+  landed full-charge hit costs 2 points while it is active. While
+  Onslaught is active, you gain no new points.
 
 Momentum is **not saved**. It clears when you log out, when you die, and
 when you change class.

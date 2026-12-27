@@ -87,7 +87,7 @@ public record ConditionalPassive(
 			copy.append(earn.trigger().earn()).append(": +").append(earn.stacks()).append(". ");
 		}
 		copy.append("Max ").append(maxStacks).append(". ");
-		copy.append("After ").append(graceSeconds).append("s without a hit, you lose 1 per second.");
+		copy.append("After ").append(graceSeconds).append("s without gaining a point, you lose 1 per second.");
 		return copy.toString();
 	}
 

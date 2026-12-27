@@ -38,7 +38,7 @@ Sets a player's class. Use the full class name with the mod name in front:
 
 - A name only — for example, `juggernaut` alone — does not work. The game
   reads a bare name as a Minecraft name, so it never matches a class.
-- If the name is not a class, you see `Unknown or locked class`. The
+- If the name is not a class, you see `Unknown class`. The
   player's class does not change.
 - If the name works, the player's class changes at once. Bonuses and
   points from the old class are removed, and all waits (cooldowns) reset.

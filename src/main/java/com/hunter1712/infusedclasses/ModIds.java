@@ -9,8 +9,8 @@ public final class ModIds {
 	/** Mod namespace, owned here: the one field every id, payload type and modifier id builds on. */
 	public static final String MOD_ID = "infusedclasses";
 
-	/** Unknown or locked class rejection. */
-	public static final String UNKNOWN_OR_LOCKED = "Unknown or locked class";
+	/** Unknown class rejection. */
+	public static final String UNKNOWN_OR_LOCKED = "Unknown class";
 
 	/**
 	 * The one clock for every cooldown, window and grace read: monotonic millis, so a

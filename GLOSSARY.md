@@ -114,8 +114,8 @@ _Avoid_: message, notification, cooldown echo
 **Picker copy** (`ConditionalPassive.rulesDesc`, `ConditionalPassive.tierDesc`):
 The decision of what a conditional passive's picker copy says, generated from its own numbers so it
 cannot drift from behaviour. A bar draws as its rules line — name plus the earns, the cap and the
-bleed rate (`Land a hit: +1. Take a hit: +1. Max 60. 5s no feed: -1/s.`) — then one card line per
-checkpoint, named `Steady at 15` with its own numbers (`+1 armor, -0.005 speed, +0.25 knockback
+bleed rate (`Land a hit: +1. Take a hit: +1. Max 60. After 5s without gaining a point, you lose 1 per second.`) — then one card line per
+checkpoint, named `Steady at 15` with its own numbers (`+1 armor, -0.005 move speed, +0.25 knockback
 resistance.`), so a bar scans row by row instead of as one paragraph.
 Copy stays short on purpose: every active desc holds at most 200 chars, pinned by
 test, so full kits fit the focused card with little scroll.
@@ -135,12 +135,12 @@ active: name plus description, shown under `Passives`). A class is data: it carr
 trigger is found with `passiveForTrigger`, never by list position. Juggernaut, Legionary and Gambler are the three
 playable classes today: `Juggernaut`, Offload (`infusedclasses:offload`) plus Onslaught
 (`infusedclasses:onslaught`), accent `0xFFE74C3C`,
-tagline `Frontline bruiser`, actives `Offload` and `Onslaught`, with picker copy
+tagline `Fights close and hits hard`, actives `Offload` and `Onslaught`, with picker copy
 generated from the ability constants, so the numbers
 cannot drift from behaviour; `Legionary` (see below), Rotate plus the Impetus/Testudo
 flip buffs and the Aequilibrium oath ultimate, accent `0xFFB87333`, tagline `Sword and shield`;
 `Gambler` (see below), Roulette plus All In and a crit rule that doubles as its
-passives, accent `0xFFD4AF37`, tagline `Double or nothing`.
+passives, accent `0xFFD4AF37`, tagline `Your hits depend on luck`.
 Juggernaut carries no max-health bonus (vanilla 20 HP): Burden is the heavy chassis and
 Momentum is the one bar the kit earns and spends.
 _Avoid_: character class definition, build
@@ -308,7 +308,7 @@ _Avoid_: ultimate, finisher
 
 **Gambler** (`ClassRegistry`):
 The third playable class: `infusedclasses:gambler`, display `Gambler`, accent
-gold `0xFFD4AF37`, tagline `Double or nothing`, actives Roulette plus All In,
+gold `0xFFD4AF37`, tagline `Your hits depend on luck`, actives Roulette plus All In,
 and a crit rule (see below) that doubles as its passives: Crooked Dice and
 Streak render as its `Passives` lines, and the wheel is its utility.
 _Avoid_: casino class, luck build
@@ -616,7 +616,7 @@ Nothing hides behind hover.
 _Avoid_: card text
 
 **Picker subtitle** (`ClassPresentation.subtitle`):
-The line under the picker title: `Your choice shapes your ability`.
+The line under the picker title: `Pick a class. Its abilities are shown below.`.
 _Avoid_: header
 
 **Card accent** (`ClassPresentation.cardFor`):

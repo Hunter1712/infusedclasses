@@ -25,7 +25,7 @@ Yes. Worlds load as normal. Each player picks a class on the next join.
 It opens on every join until you pick a class. If you rejoin with a class,
 it does not open. An admin can open it again with
 `/class select <player>`. If the server rejects your pick, the screen
-stays open and you see a red `Unknown or locked class` line in chat. Pick
+stays open and you see a red `Unknown class` line in chat. Pick
 again.
 
 **My class is wrong after an update.**
@@ -40,13 +40,15 @@ stances, bonuses, and waits (cooldowns) are not saved. See
 [stances-passives.md](stances-passives.md).
 
 **Quick clicks give me nothing.**
-Correct. Only a full-charge hit (a hit with a fully charged attack) gains
-Momentum and can be a critical hit. Wait for the attack to charge between
-hits.
+Correct for your own hits. Only your full-charge hit (a hit with a fully
+charged attack) gains Momentum and can be a critical hit. Wait for the
+attack to charge between hits. But if another player hits you, a
+Juggernaut gains Momentum from any damaging hit, at any speed.
 
 **Onslaught did nothing, or said "Not enough Momentum".**
 Onslaught needs at least 10 Momentum. It also has a 60-second wait after
-each use. While Onslaught is active, each full swing costs 2 Momentum, and
+each use. While Onslaught is active, each landed full-charge hit costs
+2 Momentum, and
 your hits deal x1.15 damage. You gain no new Momentum during this time.
 Onslaught ends after 15 seconds, or when your Momentum runs out.
 

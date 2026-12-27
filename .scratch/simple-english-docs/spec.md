@@ -59,3 +59,11 @@ Settled by a grilling session (2026-12-27):
   Aequilibrium card line, and fixed "Press R/V" replaced by
   Signature/Ultimate key names in card copy and guide (`R`/`V` remain
   only as the stated defaults, since binds can change).
+- Code review (Standards + Spec/confusion axes) fixes on top: corrected
+  the quick-hit rule (a Juggernaut gains Momentum from any damaging hit
+  taken), added full-charge qualifiers to Streak and Momentum-loss card
+  copy, "landed" qualifier to Onslaught cost, Impetus as extra damage,
+  HUD grace/Streak-count clarifications, first-use definitions
+  (critical hit, knockback resistance, toughness, HUD), "Unknown class"
+  replaces "Unknown or locked class", idioms removed, stale quoted
+  literals in `GLOSSARY.md` updated (examples only).

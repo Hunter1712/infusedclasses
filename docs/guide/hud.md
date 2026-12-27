@@ -1,8 +1,9 @@
 # Status display (HUD)
 
 While you have a class, the mod shows small text on the left side of your
-screen. This is the status display. It is the only place that shows your
-class state during a fight, so watch it there.
+screen. This small text is called the HUD (heads-up display), or status
+display. It is the only place that shows your class state during a fight,
+so watch it there.
 
 ## How to read it
 
@@ -31,9 +32,12 @@ Each line shows a name, then a number.
 | Points | `Momentum` | — | `Streak` |
 
 Points lines show only when the points are above zero. The Momentum line
-shows your points. While the 5-second loss timer runs, it also shows that
-time (for example, `12 · 5s`). At 15 points or more, it also shows your
-level name, for example `22 · 5s · Braced`.
+shows your points. While the 5-second timer runs, it also shows that
+time (for example, `12 · 5s`). This number is the time before you start
+losing points. After that time, you lose 1 point per second, and the
+number is gone. At 15 points or more, it also shows your level name, for
+example `22 · 5s · Braced`. The Streak line shows a count of hits, not a
+percent.
 
 Extra numbers by class:
 

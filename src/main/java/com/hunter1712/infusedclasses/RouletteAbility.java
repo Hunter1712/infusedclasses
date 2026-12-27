@@ -85,10 +85,10 @@ public final class RouletteAbility {
 		return "Lasts " + (WINDOW_TICKS / 20) + "s: Edge (" + Outcome.EDGE.percent()
 				+ "%) x" + ConditionalPassive.amount(EDGE_MULT) + " damage, Ward (" + Outcome.WARD.percent()
 				+ "%) +" + ConditionalPassive.amount(WARD_ARMOR) + " armor, Haste (" + Outcome.HASTE.percent()
-				+ "%) +" + ConditionalPassive.amount(HASTE_SPEED) + " speed, Jackpot ("
+				+ "%) +" + ConditionalPassive.amount(HASTE_SPEED) + " move speed, Jackpot ("
 				+ Outcome.JACKPOT.percent() + "%) all three, Bust (" + Outcome.BUST.percent()
 				+ "%) x" + ConditionalPassive.amount(BUST_MULT) + " damage, Zero (" + Outcome.ZERO.percent()
-				+ "%) nothing. Use your Signature key. Ready again after "
+				+ "%) nothing. Use your Signature key. Ready after "
 				+ (Lane.ROULETTE.cooldownMs() / 1000) + "s.";
 	}
 

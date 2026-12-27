@@ -10,7 +10,7 @@ whose name ends with that version. See
 |--------|-----------|------|-------------------------|
 | Fabric | 26.4.1 | 25 or newer | `+26.4.1` |
 
-A jar file for the wrong Minecraft version will not load. Forge and
+A jar file for a different Minecraft version may not load or work. Forge and
 Quilt are not supported. Old versions (1.21.1, 26.3, 1.20.1, 1.21.11) are
 no longer supported.
 
@@ -31,7 +31,8 @@ no longer supported.
 
 So: install the same jar file, for the same Minecraft version, on the
 client and on the server. A client without the mod cannot play on a
-server with the mod, and the other way round.
+server with the mod. A server without the mod cannot accept a client
+with the mod.
 
 ## What is saved
 

@@ -14,6 +14,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   stay the same, and no numbers or gameplay changed. Developer wording
   was removed from player text; `docs/guide/testing.md` is now marked as
   an internal checklist and is no longer linked from the read-me.
+- Wording fixes after in-game testing and review: the class card no
+  longer says "Press R/V" (keys can be changed) or "No downside"; quick
+  hits, Streak, Momentum loss, and Onslaught cost now state their
+  full-charge and landed-hit conditions exactly.
 - Internal cleanup: the signature/ultimate packets merge into one `slot`
   payload (the channel is renamed, so client and server must run the same
   jar — a mixed pair loses slot presses), `Trigger` is now an enum, the
