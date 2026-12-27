@@ -79,9 +79,10 @@ class MeleePlanTest {
 
 		MeleePlan.HitPlan plan = MeleePlan.planHit(legionary(), gladius, null, null, 0.5F, 1.0F, 0, 0.5F);
 
-		// Any charge: spam still sees the flip buff (but earns no stacks, no roll).
+		// Any charge: spam still sees the flip buff. The Legionary carries no bar, so
+		// the bump settles nothing; the flip spend is what lands.
 		assertTrue(plan.impetusPending());
-		assertFalse(plan.bump());
+		assertTrue(plan.bump());
 		MeleePlan.resolve(legionary(), gladius, null, null, 0.5F, 1.0F, 0, 0.5F);
 		assertFalse(gladius.state(0).impetusPending());
 		assertEquals(RotateAbility.GLADIUS_DEAL_MULT, dealOf(legionary(), gladius, 0), 1e-9);
@@ -142,16 +143,17 @@ class MeleePlanTest {
 	}
 
 	@Test
-	void planHitGatesTheBumpOnFullCharge() {
+	void planHitBumpsOutsideTheWindowAtAnyChargeAndPricesNothingThere() {
 		PlayerRuntime runtime = new PlayerRuntime();
 
 		MeleePlan.HitPlan full = MeleePlan.planHit(juggernaut(), runtime, null, null, 1.0F, 1.0F, 0, 0.5F);
 		MeleePlan.HitPlan spam = MeleePlan.planHit(juggernaut(), runtime, null, null, 0.5F, 1.0F, 0, 0.5F);
 
+		// Part gain: both bump; the feed amount is the settle's charge scaling, not the plan's.
 		assertTrue(full.bump());
-		assertFalse(spam.bump());
-		assertFalse(full.priceOnslaught());
-		assertFalse(spam.priceOnslaught());
+		assertTrue(spam.bump());
+		assertEquals(0.0, full.priceOnslaught(), 1e-9);
+		assertEquals(0.0, spam.priceOnslaught(), 1e-9);
 	}
 
 	@Test
@@ -192,18 +194,18 @@ class MeleePlanTest {
 	}
 
 	@Test
-	void halfSwingNeverRolls() {
+	void aWeakHitRollsAtUnchangedChances() {
 		PlayerRuntime runtime = new PlayerRuntime();
 
 		MeleePlan.HitPlan spam = MeleePlan.planHit(gambler(), runtime, null, null, 0.5F, 1.0F, 0, 0.0F);
 
-		assertEquals(CritRoll.Verdict.NONE, spam.dice().verdict());
-		assertEquals(1.0, spam.dice().mult(), 1e-9);
-		assertEquals(CritRoll.Movement.NONE, spam.dice().movement());
+		assertEquals(CritRoll.Verdict.BETRAYAL, spam.dice().verdict());
+		assertEquals(0.5, spam.dice().mult(), 1e-9);
+		assertEquals(CritRoll.Movement.BUMP, spam.dice().movement());
 	}
 
 	@Test
-	void classlessFullSwingSettlesTheUniversalCritOnly() {
+	void classlessHitSettlesTheUniversalCritOnly() {
 		PlayerRuntime runtime = new PlayerRuntime();
 
 		MeleePlan.HitPlan crit = MeleePlan.planHit(null, runtime, null, null, 1.0F, 1.0F, 0, 0.05F);
@@ -211,10 +213,10 @@ class MeleePlanTest {
 		assertEquals(CritRoll.Verdict.CRIT, crit.dice().verdict());
 		assertEquals(1.25, crit.combined(), 1e-9);
 		assertEquals(CritRoll.Movement.NONE, crit.dice().movement());
-		// Settling a classless hit touches no stacks, no lanes, no Streak.
+		// Settling a classless hit touches no stacks, no lanes, no Hot Hand.
 		MeleePlan.Landed landed = MeleePlan.resolve(null, runtime, null, null, 1.0F, 1.0F, 0, 0.05F);
 		assertEquals(CritRoll.Verdict.CRIT, landed.verdict());
-		assertEquals(0, runtime.state(0).streak());
+		assertEquals(0.0, runtime.state(0).hotHand(), 1e-9);
 	}
 
 	@Test
@@ -233,16 +235,21 @@ class MeleePlanTest {
 
 		MeleePlan.resolve(gambler(), runtime, null, null, 1.0F, 1.0F, 0, 0.5F);
 		MeleePlan.resolve(gambler(), runtime, null, null, 1.0F, 1.0F, 0, 0.5F);
-		assertEquals(2, runtime.state(0).streak());
+		assertEquals(2.0, runtime.state(0).hotHand(), 1e-9);
 
 		MeleePlan.resolve(gambler(), runtime, null, null, 1.0F, 1.0F, 0, 0.1F);
-		assertEquals(0, runtime.state(0).streak());
+		assertEquals(0.0, runtime.state(0).hotHand(), 1e-9);
 
 		// Betrayal counts as a non-crit: the bad roll still loads the pocket.
 		MeleePlan.Landed betrayal = MeleePlan.resolve(gambler(), runtime, null, null, 1.0F, 1.0F, 0, 0.01F);
 		assertEquals(CritRoll.Verdict.BETRAYAL, betrayal.verdict());
 		assertEquals(0.5, betrayal.combined(), 1e-9);
-		assertEquals(1, runtime.state(0).streak());
+		assertEquals(1.0, runtime.state(0).hotHand(), 1e-9);
+
+		// Part gain: a weak non-crit banks points equal to its charge, not a whole point.
+		PlayerRuntime weak = new PlayerRuntime();
+		MeleePlan.resolve(gambler(), weak, null, null, 0.65F, 1.0F, 0, 0.5F);
+		assertEquals(0.65, weak.state(0).hotHand(), 1e-6);
 	}
 
 	@Test
@@ -253,10 +260,10 @@ class MeleePlanTest {
 		MeleePlan.HitPlan plan = MeleePlan.planHit(juggernaut(), runtime, null, null, 1.0F, 1.0F, 0, 0.5F);
 
 		assertFalse(plan.bump(), "no bar feeds while the window is live");
-		assertTrue(plan.priceOnslaught());
+		assertEquals(2.0, plan.priceOnslaught(), 1e-9);
 		assertEquals(Burden.DEAL_MULT * OnslaughtAbility.DEAL_MULT, plan.deal(), 1e-9);
 		MeleePlan.resolve(juggernaut(), runtime, null, null, 1.0F, 1.0F, 0, 0.5F);
-		assertEquals(8, runtime.stacks(momentum()));
+		assertEquals(8.0, runtime.stacks(momentum()), 1e-9);
 		assertTrue(runtime.state(0).lane(Lane.ONSLAUGHT).windowRemainingMs() > 0);
 	}
 
@@ -273,20 +280,21 @@ class MeleePlanTest {
 		assertEquals(Burden.DEAL_MULT * OnslaughtAbility.DEAL_MULT, plan.deal(), 1e-9);
 		MeleePlan.Landed landed = MeleePlan.resolve(juggernaut(), runtime, null, null, 1.0F, 1.0F, 0, 0.05F);
 		assertEquals(Burden.DEAL_MULT * OnslaughtAbility.DEAL_MULT * 1.25, landed.combined(), 1e-9);
-		assertEquals(8, runtime.stacks(momentum()));
+		assertEquals(8.0, runtime.stacks(momentum()), 1e-9);
 	}
 
 	@Test
-	void spamInsideTheWindowPaysTheMultAndSpendsNothing() {
+	void aWeakHitInsideTheWindowPaysTheMultAndPricesByCharge() {
 		PlayerRuntime runtime = loaded(10);
 		OnslaughtAbility.fire(juggernaut(), runtime, 0);
 
 		MeleePlan.HitPlan plan = MeleePlan.planHit(juggernaut(), runtime, null, null, 0.5F, 1.0F, 0, 0.5F);
 		assertEquals(Burden.DEAL_MULT * OnslaughtAbility.DEAL_MULT, plan.deal(), 1e-9);
-		assertFalse(plan.priceOnslaught());
+		// Part gain: a half-charge hit prices half of the full 2.
+		assertEquals(1.0, plan.priceOnslaught(), 1e-9);
 
 		MeleePlan.resolve(juggernaut(), runtime, null, null, 0.5F, 1.0F, 0, 0.5F);
-		assertEquals(10, runtime.stacks(momentum()));
+		assertEquals(9.0, runtime.stacks(momentum()), 1e-9);
 	}
 
 	@Test
@@ -297,26 +305,26 @@ class MeleePlanTest {
 		for (int i = 0; i < 5; i++) {
 			MeleePlan.resolve(juggernaut(), runtime, null, null, 1.0F, 1.0F, 0, 0.5F);
 		}
-		assertEquals(0, runtime.stacks(momentum()));
+		assertEquals(0.0, runtime.stacks(momentum()), 1e-9);
 		assertEquals(0, runtime.state(0).lane(Lane.ONSLAUGHT).windowRemainingMs());
 		assertEquals(Lane.ONSLAUGHT.cooldownMs(), runtime.state(0).laneRemaining(Lane.ONSLAUGHT));
 
 		// The window is over: the next full swing earns again, with no window mult.
 		MeleePlan.Landed after = MeleePlan.resolve(juggernaut(), runtime, null, null, 1.0F, 1.0F, 0, 0.5F);
 		assertEquals(Burden.DEAL_MULT, after.combined(), 1e-9);
-		assertEquals(1, runtime.stacks(momentum()));
+		assertEquals(1.0, runtime.stacks(momentum()), 1e-9);
 	}
 
 	@Test
-	void settleTouchesNothingOnAnEmptyHit() {
+	void aWeakLandedHitRollsAndFeedsByCharge() {
 		PlayerRuntime runtime = new PlayerRuntime();
 
 		MeleePlan.Landed landed = MeleePlan.resolve(juggernaut(), runtime, null, null, 0.5F, 1.0F, 0, 0.5F);
 
-		// The Burden chassis pays on any charge; spam still earns and prices nothing.
-		assertEquals(CritRoll.Verdict.NONE, landed.verdict());
+		// The Burden chassis pays on any charge; the feed is half, not nothing.
+		assertEquals(CritRoll.Verdict.NORMAL, landed.verdict());
 		assertEquals(Burden.DEAL_MULT, landed.combined(), 1e-9);
-		assertEquals(0, runtime.stacks(momentum()));
+		assertEquals(0.5, runtime.stacks(momentum()), 1e-6);
 	}
 
 	@Test
@@ -332,14 +340,14 @@ class MeleePlanTest {
 	}
 
 	@Test
-	void resolveBumpsOnlyWhatFullSwingsEarned() {
+	void resolveBumpsByCharge() {
 		PlayerRuntime runtime = new PlayerRuntime();
 
 		MeleePlan.resolve(juggernaut(), runtime, null, null, 0.5F, 1.0F, 0, 0.5F);
-		assertEquals(0, runtime.stacks(momentum()));
+		assertEquals(0.5, runtime.stacks(momentum()), 1e-6);
 
 		MeleePlan.resolve(juggernaut(), runtime, null, null, 1.0F, 1.0F, 0, 0.5F);
-		assertEquals(1, runtime.stacks(momentum()));
+		assertEquals(1.5, runtime.stacks(momentum()), 1e-6);
 	}
 
 	@Test
@@ -352,7 +360,7 @@ class MeleePlanTest {
 
 		assertFalse(plan.bump());
 		assertFalse(plan.impetusPending());
-		assertFalse(plan.priceOnslaught());
+		assertEquals(0.0, plan.priceOnslaught(), 1e-9);
 		assertEquals(CritRoll.Verdict.NONE, plan.dice().verdict());
 		assertEquals(CritRoll.Movement.NONE, plan.dice().movement());
 		assertEquals(1.0, plan.combined(), 1e-9);
@@ -368,7 +376,7 @@ class MeleePlanTest {
 		// Nothing earned, nothing spent: the bar and the window both wait for a hit that lands.
 		assertEquals(CritRoll.Verdict.NONE, landed.verdict());
 		assertEquals(1.0, landed.combined(), 1e-9);
-		assertEquals(10, runtime.stacks(momentum()));
+		assertEquals(10.0, runtime.stacks(momentum()), 1e-9);
 		assertEquals(OnslaughtAbility.WINDOW_TICKS * 50L,
 				runtime.state(0).lane(Lane.ONSLAUGHT).windowRemainingMs());
 	}
@@ -391,13 +399,13 @@ class MeleePlanTest {
 		OnslaughtAbility.fire(juggernaut(), runtime, 0);
 
 		MeleePlan.resolve(juggernaut(), runtime, null, null, 1.0F, 0.0F, 0, 0.5F);
-		assertEquals(10, runtime.stacks(momentum()));
+		assertEquals(10.0, runtime.stacks(momentum()), 1e-9);
 
 		// The next swing that lands pays normally: the price still takes two.
 		MeleePlan.HitPlan plan = MeleePlan.planHit(juggernaut(), runtime, null, null, 1.0F, 2.0F, 0, 0.5F);
-		assertTrue(plan.priceOnslaught());
+		assertEquals(2.0, plan.priceOnslaught(), 1e-9);
 		MeleePlan.resolve(juggernaut(), runtime, null, null, 1.0F, 2.0F, 0, 0.5F);
-		assertEquals(8, runtime.stacks(momentum()));
+		assertEquals(8.0, runtime.stacks(momentum()), 1e-9);
 	}
 
 	@Test
@@ -413,40 +421,15 @@ class MeleePlanTest {
 	}
 
 	@Test
-	void aTakenHitFeedsTheVictimsBar() {
+	void beingHitLeavesTheVictimsBarAlone() {
+		// No taken feed (ADR-0037): a landed attacker hit moves only the attacker's bar.
+		// The victim's take reads 1.0 for a Juggernaut without touching its runtime.
+		PlayerRuntime attacker = new PlayerRuntime();
 		PlayerRuntime victim = new PlayerRuntime();
 
-		MeleePlan.resolveTaken(juggernaut(), () -> victim, 3.0F, 0);
+		MeleePlan.resolve(juggernaut(), attacker, juggernaut(), () -> victim, 1.0F, 3.0F, 0, 0.5F);
 
-		assertEquals(1, victim.stacks(momentum()));
-	}
-
-	@Test
-	void aTakenHitThatLandedNothingFeedsNothingAndMaterialisesNoRuntime() {
-		Supplier<PlayerRuntime> victim = () -> {
-			throw new AssertionError("victim runtime materialised");
-		};
-
-		MeleePlan.resolveTaken(juggernaut(), victim, 0.0F, 0);
-	}
-
-	@Test
-	void aClasslessOrUnaidedVictimCostsNoRuntime() {
-		Supplier<PlayerRuntime> victim = () -> {
-			throw new AssertionError("victim runtime materialised");
-		};
-
-		MeleePlan.resolveTaken(null, victim, 3.0F, 0);
-		MeleePlan.resolveTaken(legionary(), victim, 3.0F, 0);
-	}
-
-	@Test
-	void noTakenGainWhileTheVictimsOnslaughtWindowIsLive() {
-		PlayerRuntime victim = loaded(10);
-		OnslaughtAbility.fire(juggernaut(), victim, 0);
-
-		MeleePlan.resolveTaken(juggernaut(), () -> victim, 3.0F, 0);
-
-		assertEquals(10, victim.stacks(momentum()));
+		assertEquals(1.0, attacker.stacks(momentum()), 1e-9);
+		assertEquals(0.0, victim.stacks(momentum()), 1e-9);
 	}
 }

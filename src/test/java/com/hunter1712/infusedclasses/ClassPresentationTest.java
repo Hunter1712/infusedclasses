@@ -40,11 +40,11 @@ class ClassPresentationTest {
 
 		assertTrue(texts.contains("Momentum \u2014 " + momentum.rulesDesc()));
 		assertTrue(texts.contains("Steady at 15 \u2014 " + momentum.tierDesc(momentum.tiers().get(0))));
-		assertTrue(texts.stream().anyMatch(t -> t.contains("Max " + momentum.maxStacks() + ".")));
+		assertTrue(texts.stream().anyMatch(t -> t.contains("Max " + ConditionalPassive.amount(momentum.maxStacks()) + ".")));
 		assertTrue(texts.stream().anyMatch(t -> t.startsWith("Offload \u2014 ")
 				&& t.contains("Use your Signature key. Ready again after " + (Lane.OFFLOAD.cooldownMs() / 1000) + "s")));
 		assertTrue(texts.stream().anyMatch(t -> t.startsWith("Onslaught \u2014 ")
-				&& t.contains("full-charge hit") && t.contains("costs 2")));
+				&& t.contains("costs up to 2 Momentum")));
 		assertFalse(texts.stream().anyMatch(t -> t.contains("Roots")));
 	}
 
@@ -93,15 +93,15 @@ class ClassPresentationTest {
 
 		assertFalse(texts.contains("No passive abilities"));
 		assertTrue(texts.contains(CritRule.CROOKED_DICE + " \u2014 " + dice.crookedDiceDesc()));
-		assertTrue(texts.contains(CritRule.STREAK + " \u2014 " + dice.streakDesc()));
+		assertTrue(texts.contains(CritRule.HOT_HAND + " \u2014 " + dice.hotHandDesc()));
 		assertTrue(texts.contains("Roulette \u2014 " + RouletteAbility.desc()));
 		assertTrue(texts.contains("All In \u2014 " + AllInAbility.desc()));
 		// The dice lines are passives, not actives: they render above the Actives header.
 		int activeHeader = texts.indexOf("Abilities (press a key)");
-		assertTrue(texts.indexOf(CritRule.STREAK + " \u2014 " + dice.streakDesc()) < activeHeader);
+		assertTrue(texts.indexOf(CritRule.HOT_HAND + " \u2014 " + dice.hotHandDesc()) < activeHeader);
 		for (ClassPresentation.CardLine line : lines) {
 			if (line.text().startsWith(CritRule.CROOKED_DICE + " \u2014 ")
-					|| line.text().startsWith(CritRule.STREAK + " \u2014 ")) {
+					|| line.text().startsWith(CritRule.HOT_HAND + " \u2014 ")) {
 				assertEquals(ClassPresentation.LineKind.PASSIVE, line.kind());
 			}
 		}

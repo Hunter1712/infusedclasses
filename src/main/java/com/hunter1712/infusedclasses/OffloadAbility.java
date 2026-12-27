@@ -14,7 +14,7 @@ import java.util.List;
 public final class OffloadAbility {
 	public static final String NAME = "Offload";
 	/** What the press spends: a flat price, paid out of the reserve above the last checkpoint. */
-	public static final int COST_STACKS = 5;
+	public static final double COST_STACKS = 5.0;
 	/** Window in ticks: 5 seconds of loosened swings. */
 	public static final int WINDOW_TICKS = 100;
 	/** Attack speed while the window is live: +0.2, the burden easing off the arm. */
@@ -41,7 +41,7 @@ public final class OffloadAbility {
 
 	/** Picker copy, generated from the numbers so it cannot drift from behaviour. */
 	public static String desc() {
-		return "Spend " + COST_STACKS + " Momentum. For " + (WINDOW_TICKS / 20)
+		return "Spend " + ConditionalPassive.amount(COST_STACKS) + " Momentum. For " + (WINDOW_TICKS / 20)
 				+ "s you get +" + ConditionalPassive.amount(HASTE_BONUS) + " attack speed and +"
 				+ ConditionalPassive.amount(SPEED_BONUS) + " move speed. Use your Signature key. Ready again after "
 				+ (Lane.OFFLOAD.cooldownMs() / 1000) + "s.";
@@ -60,7 +60,7 @@ public final class OffloadAbility {
 	 * rejects silently first, then fewer than {@link #COST_STACKS} fizzles. Pure and
 	 * read-only: only {@link #fire} arms the lane and spends.
 	 */
-	static AbilityOutcome trigger(ClassDefinition def, long offloadRemaining, int stacks) {
+	static AbilityOutcome trigger(ClassDefinition def, long offloadRemaining, double stacks) {
 		return AbilityOutcome.gated(def, ClassRegistry.OFFLOAD_ABILITY, offloadRemaining,
 				stacks >= COST_STACKS, new ChatLine(NAME + "!", ChatStyle.YELLOW),
 				new ChatLine("Not enough Momentum", null));
@@ -73,7 +73,7 @@ public final class OffloadAbility {
 	 */
 	public static AbilityOutcome fire(ClassDefinition def, PlayerRuntime runtime, long now) {
 		ConditionalPassive momentum = def == null ? null : def.passiveForTrigger(Trigger.ON_HIT_DEALT);
-		int stacks = momentum == null ? 0 : runtime.stacks(momentum);
+		double stacks = momentum == null ? 0.0 : runtime.stacks(momentum);
 		AbilityOutcome result = trigger(def, runtime.state(now).laneRemaining(Lane.OFFLOAD), stacks);
 		if (result.fired()) {
 			runtime.arm(Lane.OFFLOAD, now, WINDOW_TICKS * 50L);

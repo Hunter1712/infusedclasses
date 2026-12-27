@@ -41,27 +41,27 @@ public final class MeleePlan {
 	}
 
 	/** The attacker's Momentum bar, 0 without an attacker runtime or a bar to read. */
-	private static int momentumStacks(ClassDefinition atkDef, PlayerRuntime atkRuntime) {
+	private static double momentumStacks(ClassDefinition atkDef, PlayerRuntime atkRuntime) {
 		ConditionalPassive momentum = atkDef == null ? null : atkDef.passiveForTrigger(Trigger.ON_HIT_DEALT);
-		return momentum == null || atkRuntime == null ? 0 : atkRuntime.stacks(momentum);
+		return momentum == null || atkRuntime == null ? 0.0 : atkRuntime.stacks(momentum);
 	}
 
 	/**
 	 * What one melee hit earns and settles, decided in field order: the stack bump (bars
-	 * feed only outside an Onslaught window), the Onslaught price (full swings only, 2
-	 * stacks), the Impetus spend, then the chassis, stance, wheel, oath and window mults.
-	 * The Onslaught mult pays on any hit inside its window; its price waits
-	 * for a full swing. Resolving applies the movements in the same order and returns the
-	 * stamped verdict and combined mult to land. One-shot flags are peeked here and
-	 * consumed there, at the same {@code now}. A hit that took no damage (a raised shield
-	 * ate it) earns nothing: it reads no state, materialises no victim runtime and draws
-	 * no verdict, so nothing of it can settle.
+	 * feed only outside an Onslaught window, scaled by charge), the Onslaught price
+	 * (2 stacks scaled by charge), the Impetus spend, then the chassis, stance, wheel,
+	 * oath and window mults. The Onslaught mult pays on any hit inside its window; its
+	 * price scales with the swing. Resolving applies the movements in the same order and
+	 * returns the stamped verdict and combined mult to land. One-shot flags are peeked
+	 * here and consumed there, at the same {@code now}. A hit that took no damage (a
+	 * raised shield ate it) earns nothing: it reads no state, materialises no victim
+	 * runtime and draws no verdict, so nothing of it can settle.
 	 */
-	public record HitPlan(boolean bump, float charge, boolean priceOnslaught, boolean impetusPending,
+	public record HitPlan(boolean bump, float charge, double priceOnslaught, boolean impetusPending,
 			double deal, double take, double combined, CritRoll.Result dice) {
 		/** The plan of a hit that earned nothing: no peek, no verdict, neutral mults. */
 		static HitPlan none(float charge) {
-			return new HitPlan(false, charge, false, false, 1.0, 1.0, 1.0, CritRoll.Result.NONE);
+			return new HitPlan(false, charge, 0.0, false, 1.0, 1.0, 1.0, CritRoll.Result.NONE);
 		}
 	}
 
@@ -74,8 +74,8 @@ public final class MeleePlan {
 	 * caller's roll included. The pure half: peeks only, settles nothing. A taken amount
 	 * of zero — a fully blocked hit — returns the empty plan before any read that costs
 	 * state, so a shield neither earns nor spends. Victim parts are 1.0 without a victim;
-	 * a missing class reads the universal crit rule. Full swings roll for every class,
-	 * classless included. The stamped mults price what the settle lands, not this
+	 * a missing class reads the universal crit rule. Every landed hit rolls for every
+	 * class, classless included. The stamped mults price what the settle lands, not this
 	 * reported amount.
 	 */
 	static HitPlan planHit(ClassDefinition atkDef, PlayerRuntime atkRuntime, ClassDefinition victimDef,
@@ -84,12 +84,13 @@ public final class MeleePlan {
 			return HitPlan.none(charge);
 		}
 		PlayerRuntime.State state = atkRuntime == null ? null : atkRuntime.state(now);
-		int stacks = momentumStacks(atkDef, atkRuntime);
+		double stacks = momentumStacks(atkDef, atkRuntime);
 		boolean onslaughtLive = OnslaughtAbility.windowLive(state);
 		// No bar feeds while the ultimate is live: the hit pays instead of earning.
-		boolean bump = FullSwing.isFull(charge) && !onslaughtLive;
-		// The mult pays any charge; the price waits for a full swing.
-		boolean priceOnslaught = FullSwing.isFull(charge) && OnslaughtAbility.liveFor(state, stacks);
+		boolean bump = !onslaughtLive;
+		// The mult pays any charge; the price scales with the swing's charge (part gain).
+		double priceOnslaught = OnslaughtAbility.liveFor(state, stacks)
+				? OnslaughtAbility.COST_PER_HIT * charge : 0.0;
 		boolean impetus = atkDef != null && atkDef.hasAbility(ClassRegistry.ROTATE_ABILITY)
 				&& state != null && state.impetusPending();
 		double deal = chassisDeal(atkDef) * dealWithImpetus(atkDef, state, impetus)
@@ -98,7 +99,7 @@ public final class MeleePlan {
 		double take = victimDef == null || victimRuntime == null ? 1.0 : takeFor(victimDef, victimRuntime, now);
 		CritRule rule = atkDef == null ? CritRule.universal() : atkDef.critRule();
 		boolean allIn = state != null && state.lane(Lane.ALL_IN).windowRemainingMs() > 0;
-		CritRoll.Result dice = CritRoll.roll(rule, state == null ? 0 : state.streak(), charge, roll, allIn);
+		CritRoll.Result dice = CritRoll.roll(rule, state == null ? 0.0 : state.hotHand(), charge, roll, allIn);
 		return new HitPlan(bump, charge, priceOnslaught, impetus, deal, take,
 				deal * take * dice.mult(), dice);
 	}
@@ -124,55 +125,37 @@ public final class MeleePlan {
 			return;
 		}
 		if (plan.bump()) {
-			// Replays the plan's gated charge through the shared gate, so the settle
+			// Replays the plan's charge through the shared feed, so the settle
 			// cannot bump what the plan did not earn.
 			runtime.onTrigger(def, Trigger.ON_HIT_DEALT, now, plan.charge());
 		}
 		switch (plan.dice().movement()) {
-			case BUMP -> runtime.bumpStreak();
-			case RESET -> runtime.resetStreak();
+			// A non-crit banks points equal to the swing's charge (part gain); a crit resets.
+			case BUMP -> runtime.bumpHotHand(plan.charge(),
+					now, def == null ? 0.0 : def.critRule().hotHandCap());
+			case RESET -> runtime.resetHotHand();
 			case NONE -> {
 			}
 		}
 		if (plan.impetusPending()) {
 			runtime.consumeBonus(Lane.ROTATE, now);
 		}
-		if (plan.priceOnslaught()) {
-			spendOnslaught(runtime, def);
+		if (plan.priceOnslaught() > 0) {
+			spendOnslaught(runtime, def, plan.priceOnslaught());
 		}
 	}
 
 	/**
-	 * The Onslaught price: {@link OnslaughtAbility#COST_PER_HIT} stacks per full-swing hit, and a
-	 * bar reaching empty ends the window there — the ultimate lasts the bar and the window,
+	 * The Onslaught price: the plan's charge-scaled amount per landed hit, and a bar
+	 * reaching empty ends the window there — the ultimate lasts the bar and the window,
 	 * whichever empties first.
 	 */
-	private static void spendOnslaught(PlayerRuntime runtime, ClassDefinition def) {
+	private static void spendOnslaught(PlayerRuntime runtime, ClassDefinition def, double price) {
 		ConditionalPassive momentum = def == null ? null : def.passiveForTrigger(Trigger.ON_HIT_DEALT);
 		if (momentum == null) {
 			return;
 		}
-		runtime.spendStacks(momentum, OnslaughtAbility.COST_PER_HIT);
+		runtime.spendStacks(momentum, price);
 		OnslaughtAbility.endIfDrained(runtime, momentum);
-	}
-
-	/**
-	 * The victim's feed: a melee hit that dealt damage feeds {@code ON_HIT_TAKEN} +1, the
-	 * same as one dealt. Suppressed while the victim's Onslaught window is live — no stack
-	 * gain from any source while it lasts — and classless or unaided victims cost nothing:
-	 * the class check runs before the runtime is materialised, so a victim with no
-	 * ON_HIT_TAKEN bar never pays for one.
-	 */
-	public static void resolveTaken(ClassDefinition victimDef, Supplier<PlayerRuntime> victimRuntime,
-			float damageTaken, long now) {
-		if (damageTaken <= 0 || victimDef == null
-				|| victimDef.passiveForTrigger(Trigger.ON_HIT_TAKEN) == null) {
-			return;
-		}
-		PlayerRuntime runtime = victimRuntime == null ? null : victimRuntime.get();
-		if (runtime == null || OnslaughtAbility.windowLive(runtime.state(now))) {
-			return;
-		}
-		runtime.onTrigger(victimDef, Trigger.ON_HIT_TAKEN, now, 1.0F);
 	}
 }

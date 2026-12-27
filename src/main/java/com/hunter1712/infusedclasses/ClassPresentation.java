@@ -67,7 +67,7 @@ public final class ClassPresentation {
 	 * Lines shown on the focused card: Passives header plus, per passive, its rules line
 	 * then one `TIER` row per checkpoint (e.g. `Steady at 15`, drawn indented so it hangs
 	 * off its bar), one per always-on row, one per flip buff plus the generated Crooked
-	 * Dice and Streak lines for a class carrying dice, then Actives header plus one detail
+	 * Dice and Hot Hand lines for a class carrying dice, then Actives header plus one detail
 	 * line per fired active. Every detail line carries name plus short description, so
 	 * nothing hides behind hover.
 	 */
@@ -82,7 +82,7 @@ public final class ClassPresentation {
 				// Each checkpoint gets its own TIER row: a bar scans tier by tier
 				// instead of running together as one paragraph.
 				for (ConditionalPassive.Tier tier : p.tiers()) {
-					lines.add(new CardLine(tier.name() + " at " + tier.threshold(),
+					lines.add(new CardLine(tier.name() + " at " + ConditionalPassive.amount(tier.threshold()),
 							p.tierDesc(tier), LineKind.TIER, accent));
 				}
 			}
@@ -94,7 +94,7 @@ public final class ClassPresentation {
 			}
 			if (def.critRule().hasDice()) {
 				lines.add(new CardLine(CritRule.CROOKED_DICE, def.critRule().crookedDiceDesc(), LineKind.PASSIVE, accent));
-				lines.add(new CardLine(CritRule.STREAK, def.critRule().streakDesc(), LineKind.PASSIVE, accent));
+				lines.add(new CardLine(CritRule.HOT_HAND, def.critRule().hotHandDesc(), LineKind.PASSIVE, accent));
 			}
 		} else {
 			lines.add(new CardLine("No passive abilities", null, LineKind.PASSIVE, accent));

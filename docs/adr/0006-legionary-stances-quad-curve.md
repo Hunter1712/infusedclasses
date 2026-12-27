@@ -21,6 +21,7 @@ nothing that hits hard but bleeds, or tanks but tickles.
    once per swing (`getAttackStrengthScale(0.0F)`, signature confirmed via
    `javap` against the 1.21.11 merged jar) and feeds conditional triggers only
    at 1.0. `Momentum` grace reads 5s (was 4s) to cover the swing timer.
+   *(removed by ADR-0037: charge now scales the feed linearly instead of gating it)*
 3. **Legionary, two stances on one body.** `R` (`Rotate`, 8s) toggles
    `Gladius` (+2 damage, +0.2 speed, take x1.2) / `Scutum` (+6 armor,
    +1 toughness, about -8% speed, deal x0.8). No build-up, no stacks, no HUD:

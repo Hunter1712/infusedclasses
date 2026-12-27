@@ -14,7 +14,7 @@ class changes how you fight.
   stronger.
 
 Critical hits: a jumping hit no longer gives an automatic critical hit.
-Instead, every full-charge hit (a hit with a fully charged attack) has a
+Instead, every hit that lands has a
 10% chance to be a critical hit for x1.25 damage. This is true for every player, even with no class. The
 Gambler has different chances. See [Classes](docs/guide/classes.md).
 

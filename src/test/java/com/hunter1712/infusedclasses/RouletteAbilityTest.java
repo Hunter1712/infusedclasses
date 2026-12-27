@@ -128,13 +128,13 @@ class RouletteAbilityTest {
 	}
 
 	@Test
-	void theWheelNeverTouchesStreak() {
+	void theWheelNeverTouchesHotHand() {
 		PlayerRuntime runtime = new PlayerRuntime();
 		RouletteAbility.fire(gambler(), runtime, 0, 0.1F);
 		RouletteAbility.fire(gambler(), runtime, 0, 0.5F);
 		RouletteAbility.fire(null, runtime, 0, 0.5F);
 
-		assertEquals(0, runtime.state(0).streak());
+		assertEquals(0.0, runtime.state(0).hotHand(), 1e-9);
 	}
 
 	@Test

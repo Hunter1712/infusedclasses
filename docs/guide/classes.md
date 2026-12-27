@@ -16,9 +16,9 @@ Words used on this page:
   settings; the names stay the same.
 - After you use an ability, you must wait before you can use it again.
   This wait is a **cooldown**. The status display shows the time left.
-- A **full-charge hit** is a hit with a fully charged attack. The attack
-  bar above your hotbar shows the charge; it is full when the bar is
-  complete. Quick repeated clicks are not full-charge hits.
+- The attack bar above your hotbar shows your **swing charge**. A hit at
+  full charge is strongest. A weaker hit earns less, by its charge: a hit
+  at 65% charge earns 0.65 points.
 - A **critical hit** is a stronger hit that deals extra damage.
 
 ## Juggernaut — fights close and hits hard
@@ -30,11 +30,12 @@ turn it off.
 
 ### Passive: Momentum (always active)
 
-Momentum is a points bar. You gain 1 point when your full-charge hit lands,
-and 1 point when you take a hit.
+Momentum is a points bar. You gain points when your hits land, by their
+swing charge: a hit at full swing charge gains 1 point, a hit at 65% charge gains
+0.65 points. Being hit gains nothing.
 
 - Maximum: 60 points.
-- If you do not gain a point for 5 seconds, you lose 1 point per second.
+- If you do not gain a point for 5 seconds, you lose 1.0 points per second.
 - At 15, 30, and 45 points you reach a new level: **Steady**, **Braced**,
   and **Rooted**. Higher levels give more armor and more knockback
   resistance (you are pushed back less), but your movement speed goes
@@ -53,8 +54,8 @@ happens and nothing is spent.
 ### Ability: Onslaught (Ultimate key)
 
 Needs 10 Momentum. For 15 seconds, your hits deal x1.15 damage. Each
-landed full-charge hit costs 2 Momentum. You gain no new Momentum while
-Onslaught is
+hit costs Momentum by its swing charge: up to 2 points at full charge,
+less on weaker hits. You gain no new Momentum while Onslaught is
 active. Onslaught ends after 15 seconds, or when your Momentum runs out —
 whichever comes first. Ready again after 60 seconds.
 
@@ -96,18 +97,18 @@ Ready again after 50 seconds.
 
 ### Passive: Crooked Dice (always active)
 
-On a full-charge hit:
+On a hit:
 
 - 15% chance: a critical hit for x1.5 damage.
 - 5% chance: a weak hit for x0.5 damage.
 
-### Passive: Streak (always active)
+### Passive: Hot Hand (always active)
 
-A full-charge hit that is not a critical hit adds +15% critical chance. A
-weak hit counts too. A critical hit resets it to 15%. It cannot go above
-95%. You reach 95% after 6 full-charge hits in a row that are not
-critical hits. Streak is not saved. It clears when you log out, die, or
-change class.
+A hit that is not a critical hit adds Hot Hand points equal to its swing
+charge. Each point adds +15% critical chance, up to 95%. A weak hit
+counts too. A critical hit resets Hot Hand to 0. After 5 seconds without
+a hit, you lose 1.0 points per second. Hot Hand is not saved. It clears
+when you log out, die, or change class.
 
 ### Ability: Roulette (Signature key)
 
@@ -127,21 +128,20 @@ spin costs nothing. Your health does not change.
 
 For 15 seconds, your critical hits deal x1.75 damage. Ready again after
 75 seconds. Your other dice chances do not change: weak hits stay weak,
-and a critical hit still resets Streak.
+and a critical hit still resets Hot Hand.
 
 ## Rules for every class
 
-- **Your hits must be full-charge.** Only your full-charge hits gain
-  Momentum, roll a critical hit, and cost Momentum during Onslaught.
-  Your quick hits gain nothing and cannot be critical hits. But when
-  another player hits you, a Juggernaut gains Momentum from any damaging
-  hit, at any speed.
+- **Hits earn by their charge.** Every hit that lands gains Momentum,
+  rolls a critical hit, and costs Momentum during Onslaught, by its
+  swing charge. Quick hits earn less, not nothing. Being hit gains
+  nothing.
 - **Bonuses multiply.** When two bonuses apply to the same hit, their
   multipliers multiply together. For example, Gladius damage and Impetus
   extra damage multiply.
 - **Shields block everything.** A hit that a raised shield fully blocks
   gains nothing for either player: no Momentum, no critical hit roll.
   Bonuses you already have stay active.
-- **Critical hits for everyone.** A full-charge hit has a 10% chance to be
-  a critical hit for x1.25 damage, even with no class. The Gambler's
+- **Critical hits for everyone.** Any hit that lands has a 10% chance to
+  be a critical hit for x1.25 damage, even with no class. The Gambler's
   Crooked Dice replaces these chances.

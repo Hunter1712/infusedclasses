@@ -37,11 +37,11 @@ class StatusHudTest {
 		final Set<Lane> spent = EnumSet.noneOf(Lane.class);
 		RotateAbility.Stance flipTarget;
 		RouletteAbility.Outcome outcome;
-		int stacks;
+		double stacks;
 		long grace;
 		long graceStamp;
 		RotateAbility.Stance stance = RotateAbility.Stance.SCUTUM;
-		int streak;
+		double hotHand;
 
 		Snap lane(Lane lane, long remainingMs) {
 			lanes.put(lane, remainingMs);
@@ -67,7 +67,7 @@ class StatusHudTest {
 				reads.put(lane, new LaneRead(lanes.getOrDefault(lane, 0L), windowMs, pending));
 			}
 			return new PlayerStatusPayload(classId,
-					new PlayerRuntime.State(reads, flipTarget, outcome, stance, streak),
+					new PlayerRuntime.State(reads, flipTarget, outcome, stance, hotHand),
 					new PlayerRuntime.BarRead(stacks, grace, graceStamp));
 		}
 	}
@@ -212,9 +212,13 @@ class StatusHudTest {
 		snap.stacks = 12;
 		snap.grace = 4_200;
 
-		assertEquals(new StatusHud.Chip(MOMENTUM, "12 \u00b7 5s", true, false), chip(snap.build(), 2, 0));
-		assertEquals(new StatusHud.Chip(MOMENTUM, "12 \u00b7 4s", true, false),
+		assertEquals(new StatusHud.Chip(MOMENTUM, "12.0 \u00b7 5s", true, false), chip(snap.build(), 2, 0));
+		assertEquals(new StatusHud.Chip(MOMENTUM, "12.0 \u00b7 4s", true, false),
 				rows(snap.build(), 1_000).get(2).chips().get(0));
+
+		// Part stacks show one decimal, so a fractional bar is visible currency.
+		snap.stacks = 12.6;
+		assertEquals(new StatusHud.Chip(MOMENTUM, "12.6 \u00b7 5s", true, false), chip(snap.build(), 2, 0));
 
 		snap.stacks = 0;
 		snap.grace = 0;
@@ -255,19 +259,23 @@ class StatusHudTest {
 		PlayerStatusPayload status = snap.build();
 
 		// The grace spent out while the snapshot still carries stacks: bare stacks, no `0s`.
-		assertEquals(new StatusHud.Chip(MOMENTUM, "12", true, false), rows(status, 4_200).get(2).chips().get(0));
-		assertEquals(new StatusHud.Chip(MOMENTUM, "12", true, false), rows(status, 9_000).get(2).chips().get(0));
+		assertEquals(new StatusHud.Chip(MOMENTUM, "12.0", true, false), rows(status, 4_200).get(2).chips().get(0));
+		assertEquals(new StatusHud.Chip(MOMENTUM, "12.0", true, false), rows(status, 9_000).get(2).chips().get(0));
 	}
 
 	@Test
-	void streakRowOnlyAboveZero() {
+	void hotHandRowOnlyAboveZeroAndOneDecimal() {
 		Snap snap = new Snap();
 		snap.classId = GAMBLER;
-		snap.streak = 3;
+		snap.hotHand = 3.0;
 
-		assertEquals(new StatusHud.Chip(CritRule.STREAK, "3", true, false), chip(snap.build(), 2, 0));
+		assertEquals(new StatusHud.Chip(CritRule.HOT_HAND, "3.0", true, false), chip(snap.build(), 2, 0));
 
-		snap.streak = 0;
+		// Part points show one decimal, like the Momentum counts.
+		snap.hotHand = 2.5;
+		assertEquals(new StatusHud.Chip(CritRule.HOT_HAND, "2.5", true, false), chip(snap.build(), 2, 0));
+
+		snap.hotHand = 0.0;
 		assertEquals(2, rows(snap.build(), 0).size());
 	}
 

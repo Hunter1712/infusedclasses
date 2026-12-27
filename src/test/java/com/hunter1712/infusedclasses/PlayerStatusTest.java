@@ -65,13 +65,13 @@ class PlayerStatusTest {
 
 		PlayerStatusPayload payload = snapshot(juggernaut(), runtime, now);
 
-		assertEquals(3, payload.bar().stacks());
+		assertEquals(3.0, payload.bar().stacks(), 1e-9);
 		assertEquals(5_000, payload.bar().graceRemainingMs());
 		assertEquals(now, payload.bar().graceStampMs());
 
 		// A second later the stacks hold and only the grace remainder moved.
 		PlayerStatusPayload later = snapshot(juggernaut(), runtime, now + 1_000);
-		assertEquals(3, later.bar().stacks());
+		assertEquals(3.0, later.bar().stacks(), 1e-9);
 		assertEquals(4_000, later.bar().graceRemainingMs());
 		assertEquals(now, later.bar().graceStampMs());
 	}
@@ -128,12 +128,12 @@ class PlayerStatusTest {
 	}
 
 	@Test
-	void builderReadsGamblerOutcomeStreakAndAllIn() {
+	void builderReadsGamblerOutcomeHotHandAndAllIn() {
 		PlayerRuntime runtime = new PlayerRuntime();
 		long now = 1_000L;
 		assertTrue(runtime.roulette(now, RouletteAbility.Outcome.JACKPOT));
 		assertTrue(runtime.arm(Lane.ALL_IN, now, AllInAbility.WINDOW_TICKS * 50L));
-		runtime.bumpStreak();
+		runtime.bumpHotHand(1.0, now, CritRule.crookedDice().hotHandCap());
 
 		PlayerStatusPayload payload = snapshot(gambler(), runtime, now);
 
@@ -142,7 +142,7 @@ class PlayerStatusTest {
 		assertEquals(Lane.ROULETTE.cooldownMs(), payload.lane(Lane.ROULETTE).remainingMs());
 		assertEquals(15_000, payload.lane(Lane.ALL_IN).windowRemainingMs());
 		assertEquals(Lane.ALL_IN.cooldownMs(), payload.lane(Lane.ALL_IN).remainingMs());
-		assertEquals(1, payload.state().streak());
+		assertEquals(1.0, payload.state().hotHand(), 1e-9);
 	}
 
 	@Test
@@ -151,7 +151,7 @@ class PlayerStatusTest {
 
 		PlayerStatusPayload classless = snapshot(null, runtime, 0);
 		assertEquals("", classless.classId());
-		assertEquals(0, classless.bar().stacks());
+		assertEquals(0.0, classless.bar().stacks(), 1e-9);
 		assertEquals(0, classless.bar().graceRemainingMs());
 		// The classless factory is the same shape, and reads no state at all.
 		assertEquals(PlayerStatusPayload.classless(), classless);
@@ -203,12 +203,12 @@ class PlayerStatusTest {
 		assertTrue(gladius.movedSince(scutum));
 		assertTrue(gladius.movedSince(snapshot(legionary(), flipping, 5_000)));
 
-		// Outcome set, Streak moved, class switched.
+		// Outcome set, Hot Hand moved, class switched.
 		PlayerRuntime spinning = new PlayerRuntime();
 		PlayerStatusPayload beforeSpin = snapshot(gambler(), spinning, 0);
 		assertTrue(spinning.roulette(0, RouletteAbility.Outcome.WARD));
 		assertTrue(snapshot(gambler(), spinning, 0).movedSince(beforeSpin));
-		spinning.bumpStreak();
+		spinning.bumpHotHand(1.0, 0, CritRule.crookedDice().hotHandCap());
 		assertTrue(snapshot(gambler(), spinning, 0).movedSince(beforeSpin));
 
 		assertTrue(snapshot(gambler(), spinning, 0).movedSince(ready));

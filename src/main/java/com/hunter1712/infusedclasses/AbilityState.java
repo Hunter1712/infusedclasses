@@ -1,16 +1,18 @@
 package com.hunter1712.infusedclasses;
 
 /**
- * Transient stance, flip-record and Streak state: one small read per status path.
+ * Transient stance, flip-record and Hot Hand state: one small read per status path.
  * The Legionary's stance, the last Rotate flip's landing, the live Roulette band and the
- * Gambler's Streak counter all die with the session. No clock, no player, no choice —
- * time and the class arrive as parameters where they are read.
+ * Gambler's Hot Hand points all die with the session. Stance, flip and band hold no clock;
+ * Hot Hand carries its own decay stamps, read and bled by {@link PlayerRuntime} the same
+ * way passive stacks are.
  */
 final class AbilityState {
 	private RotateAbility.Stance stance = RotateAbility.Stance.SCUTUM;
 	private RotateAbility.Stance flippedTo = null;
 	private RouletteAbility.Outcome rouletteOutcome = null;
-	private int streak = 0;
+	private double hotHand = 0.0;
+	private long hotHandNextDecayAt = 0L;
 
 	RotateAbility.Stance stance() {
 		return stance;
@@ -36,22 +38,44 @@ final class AbilityState {
 		this.rouletteOutcome = rouletteOutcome;
 	}
 
-	int streak() {
-		return streak;
+	double hotHand() {
+		return hotHand;
 	}
 
-	void bumpStreak() {
-		streak++;
+	/**
+	 * One non-crit hit banks {@code amount} Hot Hand points (the hit's swing charge, part
+	 * gain), stopping at {@code cap} so no over-bank hides above it, and restarts the quiet
+	 * clock. A zero amount banks nothing and stamps nothing.
+	 */
+	void bumpHotHand(double amount, long now, double cap) {
+		if (amount <= 0) {
+			return;
+		}
+		hotHand = Math.min(cap, hotHand + amount);
+		hotHandNextDecayAt = now + CritRule.HOT_HAND_GRACE_MS;
 	}
 
-	void resetStreak() {
-		streak = 0;
+	/** A landed crit spends the pocket: the points return to zero and the clock stops. */
+	void resetHotHand() {
+		hotHand = 0.0;
+		hotHandNextDecayAt = 0L;
+	}
+
+	/** The tick's Hot Hand bleed: the shared decay rule past the grace, all owed time at once. */
+	void decayHotHand(long now) {
+		PassiveStacks.Decay step = PassiveStacks.nextDecay(hotHand, hotHandNextDecayAt, now);
+		if (step.lost() <= 0) {
+			return;
+		}
+		hotHand = step.stacks();
+		hotHandNextDecayAt = step.stacks() <= 0 ? 0L : step.nextDecayAt();
 	}
 
 	void resetAll() {
 		stance = RotateAbility.Stance.SCUTUM;
 		flippedTo = null;
 		rouletteOutcome = null;
-		streak = 0;
+		hotHand = 0.0;
+		hotHandNextDecayAt = 0L;
 	}
 }

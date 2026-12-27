@@ -114,13 +114,13 @@ _Avoid_: message, notification, cooldown echo
 **Picker copy** (`ConditionalPassive.rulesDesc`, `ConditionalPassive.tierDesc`):
 The decision of what a conditional passive's picker copy says, generated from its own numbers so it
 cannot drift from behaviour. A bar draws as its rules line — name plus the earns, the cap and the
-bleed rate (`Land a hit: +1. Take a hit: +1. Max 60. After 5s without gaining a point, you lose 1 per second.`) — then one card line per
+bleed rate (`Land a hit: +power (up to +1). Max 60. After 5s without gaining a point, you lose 1.0 per second.`) — then one card line per
 checkpoint, named `Steady at 15` with its own numbers (`+1 armor, -0.005 move speed, +0.25 knockback
 resistance.`), so a bar scans row by row instead of as one paragraph.
 Copy stays short on purpose: every active desc holds at most 200 chars, pinned by
 test, so full kits fit the focused card with little scroll.
-Both triggers the mod emits are described as the event they are ("Land a hit" for
-`on_hit_dealt`, "Take a hit" for `on_hit_taken`); a trigger carries its own picker
+The trigger the mod emits is described as the event it is ("Land a hit" for
+`on_hit_dealt`); a trigger carries its own picker
 word (`earn`), so a further trigger cannot be spelled inert. Whole numbers read
 as `1`, not `1.0`.
 _Avoid_: description, lore text
@@ -177,11 +177,13 @@ own numbers — the earns list (a trigger plus its amount each), stack cap, attr
 period, and the attribute rows it writes at a stack count (`barRows`) — and its picker copy is
 generated from those numbers so the copy cannot claim something
 the behaviour does not do. The rows being its own, the applier reconciles every bar through one
-shape instead of a per-bar dispatch. Momentum, the Juggernaut's one bar, is earned by both `on_hit_dealt`
-and `on_hit_taken` (+1 each), caps at 60, bleeds 1/s after 5s quiet, and reads three checkpoints:
-15 Steady (+1 armor, -0.005 speed, +0.25 knockback resistance), 30 Braced (+3/-0.01/+0.5) and
-45 Rooted (+5/-0.015/+1.0); past 45 the bar stays Rooted, and the reserve above 45 is the actives'
-spend headroom.
+shape instead of a per-bar dispatch. Stack counts are fractional (see `Stack`): a dealt hit feeds
+its amount × swing charge (see `Part gain`). Momentum, the Juggernaut's one bar, is earned by dealt hits only
+(`on_hit_dealt`, up to +1 per hit at full charge; being hit earns 0 since ADR-0037), caps at 60.0,
+bleeds 1.0/s after 5s quiet, and reads three checkpoints:
+15.0 Steady (+1 armor, -0.005 speed, +0.25 knockback resistance), 30.0 Braced (+3/-0.01/+0.5) and
+45.0 Rooted (+5/-0.015/+1.0); past 45.0 the bar stays Rooted, and the reserve above 45.0 is the actives'
+spend headroom (Offload spends exactly 5.0 and keeps the remainder).
 _Avoid_: buff, stackable stat
 
 **Burden** (`Burden`):
@@ -193,9 +195,11 @@ _Avoid_: rage, frenzy stacks
 
 **Stack**:
 One earned increment of a conditional passive, counted per player and capped at that passive's
-maximum. Stacks are keyed by the passive definition, never by its name, so a passive is addressed
-by what it is rather than by what it is called. Past the grace the bar bleeds one stack
-per second, and stacks are transient: they do not survive relog or respawn.
+maximum. Counts are fractional since ADR-0037: a hit at 65% charge earns 0.65 of its trigger
+amount, tiers read at their floors (15.0/30.0/45.0), and prices pay exact amounts (Offload 5.0
+keeps a 7.6 remainder). Stacks are keyed by the passive definition, never by its name, so a passive is addressed
+by what it is rather than by what it is called. One decay rule governs every decaying count: past
+the grace the bar bleeds 1.0 per second (all owed time at once), and stacks are transient: they do not survive relog or respawn.
 _Avoid_: charge, level, rank
 
 **Cooldown** (`Lane`, `Cooldowns`):
@@ -237,16 +241,16 @@ Rotate carries no cast sound and announces without fanfare.
 _Avoid_: cast time, wind-up
 
 **Onslaught** (`OnslaughtAbility`):
-The Juggernaut's ultimate on `V`: needs 10 Momentum (`MIN_STACKS`), arms its own 60s lane
+The Juggernaut's ultimate on `V`: needs 10.0 Momentum (`MIN_STACKS`), arms its own 60s lane
 and a 15s window (`WINDOW_TICKS`). Inside it every hit deals x1.15 melee (`DEAL_MULT`)
-and each full-swing hit spends 2 stacks (`COST_PER_HIT`), and nothing feeds the bar — dealt or
-taken. The window lasts the bar and the window, whichever empties first: a spend down to
-zero ends it there, and a bleed does too on the tick that reads the empty bar. Below 10
+and each landed hit spends 2.0 × swing charge stacks (`COST_PER_HIT`), and nothing feeds the bar.
+The window lasts the bar and the window, whichever empties first: a spend down to
+zero ends it there, and a bleed does too on the tick that reads the empty bar. Below 10.0
 stacks the press fizzles with a `No Momentum` line when the lane is ready; a press on
 cooldown rejects silently first, and neither arms anything. Decided in the
-trigger/fire gate-and-arm shape; the melee plan pays the mult on any hit inside the
-window and prices full swings only, so a hit eaten by a shield never pays. Spam inside
-the window pays the mult without a price: the bar drains only on full swings and the bleed.
+trigger/fire gate-and-arm shape; the melee plan pays the mult on any landed hit inside the
+window and prices it by charge (ADR-0037), so a hit eaten by a shield never pays.
+Spam inside the window pays the mult and a part price: the bar drains on charge and the bleed.
 Like every cast, firing plays the shared fanfare (see `Spellcast`).
 _Avoid_: execute, heal button, second ability
 
@@ -310,7 +314,7 @@ _Avoid_: ultimate, finisher
 The third playable class: `infusedclasses:gambler`, display `Gambler`, accent
 gold `0xFFD4AF37`, tagline `Your hits depend on luck`, actives Roulette plus All In,
 and a crit rule (see below) that doubles as its passives: Crooked Dice and
-Streak render as its `Passives` lines, and the wheel is its utility.
+Hot Hand render as its `Passives` lines, and the wheel is its utility.
 _Avoid_: casino class, luck build
 
 **Roulette** (`RouletteAbility`):
@@ -325,7 +329,7 @@ _Avoid_: wheel button, gamble skill
 
 **All In** (`AllInAbility`):
 The Gambler's ultimate on `V`, 75s lane: crits deal ×1.75 instead of ×1.5 for
-15s. The dice rules never bend: betrayal, Streak resets and every band stay as
+15s. The dice rules never bend: betrayal, Hot Hand resets and every band stay as
 they are.
 _Avoid_: double damage, ultimate form
 
@@ -334,29 +338,26 @@ The charge vanilla read for the swing being settled, captured at the one place
 each melee damage route passes: just above the attack-strength ticker reset in
 `onAttack` for normal swings, and at the head of `stabAttack` for spear thrusts
 and mace smashes, which damage inside the stab and reach `onAttack` after the
-damage (spears) or never (mace). The damage hook runs after all of these, so the
-capture is the hook's only source for it.
-_Avoid_: attack cooldown, swing timer
-
-**Full swing** (`FullSwing`):
-The one definition of a full swing, shared by the stack feed, the crit roll and the
-Onslaught price: exact `>= 1.0F`, so overcharge counts, half swings and spam earn
-nothing, roll nothing and price nothing. The timer scale itself is not an ability
-concern: full-charge weapon damage is vanilla's (`baseDamageScaleFactor`, 0.2 + 0.8 x
-charge squared), and the mod never touches it. (The charged bonus curve retired with
-ADR-0028; `bonusFor` had already lost its last caller.)
-_Avoid_: damage falloff, charge multiplier
+damage (spears) or never (mace). Vanilla clamps the charge to [0, 1], so no
+overcharge case exists. The damage hook runs after all of these, so the
+capture is the hook's only source for it. Since ADR-0037 the charge scales every
+per-hit reward linearly (feed, Hot Hand, Onslaught price) instead of gating them;
+the timer scale itself is not an ability concern: weapon damage is vanilla's
+(`baseDamageScaleFactor`, 0.2 + 0.8 x charge squared), and the mod never touches it.
+(The charged bonus curve retired with ADR-0028; `bonusFor` had already lost its last
+caller. The `FullSwing` gate retired with ADR-0037.)
+_Avoid_: attack cooldown, swing timer, damage falloff, charge multiplier
 
 **Melee plan** (`MeleePlan`):
 The decision of what one melee hit earns and settles, taken from definitions,
-transient state and what the hit took: whether the swing earns stacks (full
-swings only, spam earns zero; a hit that took no damage earns nothing and reads
-no state at all), the Onslaught price (full swings only, 2 stacks, inside a live window),
+transient state and what the hit took: how much the swing earns (its trigger amount × swing
+charge since ADR-0037; a hit that took no damage earns nothing and reads
+no state at all), the Onslaught price (2.0 × charge, inside a live window),
 the chassis deal mult (every always-on row's `dealMult`, any charge), the stance deal and take
 mults (1.0 for anyone else), the wheel's live deal mult, the oath window's deal mult and
 the Impetus flip buff (pending only, spent once, any charge). `planHit` is the pure half:
 it decides the whole hit in field order — bump (suppressed while Onslaught is live),
-Onslaught price flag, Impetus spend, dice verdict, combined mult (chassis x stance x
+Onslaught price, Impetus spend, dice verdict, combined mult (chassis x stance x
 wheel x oath x onslaught x take x dice) — peeking
 only. `resolve` plans through it and settles the runtime movements in the same order at the
 same moment, returning `Landed(verdict, combined)` for the entry to land, so the
@@ -364,8 +365,8 @@ pairing the plan saw is the pairing that lands and empty hits never touch a wind
 attacker branch (`settleAttackerHit` in `MeleeHook`) lands exactly what the resolve
 returned (cue, combined mult) so the hook cannot reorder or half-apply it; Gladius plus
 Impetus reads x1.1 deal, Scutum plus Testudo x0.85 take, a crit x1.25 deal, named once in the
-plan rather than emerging in the entry. `resolveTaken` feeds the victim's `on_hit_taken`
-+1, suppressed while its Onslaught window is live and only for a landed hit; the server
+plan rather than emerging in the entry. Since ADR-0037 the victim feed is deleted: being hit
+earns 0 stacks (`ON_HIT_TAKEN` and `resolveTaken` retire); the server
 entry maps, adapters apply; the victim runtime arrives lazily, so a classless victim costs
 no transient state. Owns every ability-id check the hook needs, so the entry never compares
 ability ids to gate rewards.
@@ -431,24 +432,22 @@ The intent receivers wire; `SlotPresses` fires the picked row's own `fire` and a
 the shared path — this decides.
 _Avoid_: key routing, bind table
 
-**Stack gate**:
-The other half of the spam fix: the attacker branch reads `attackStrengthScale`
-once per swing and feeds conditional triggers only at full charge
-(`MeleePlan.planHit` over `FullSwing.isFull`), so spam
-earns zero stacks and timed swings earn one. Onslaught prices on the same gate.
-Crit rolls and Streak movement ride the same gate:
-half swings never roll and never load the pocket.
-`Juggernaut Momentum` grace reads 5s to cover the swing timer
-under the gate.
-_Avoid_: swing check, charge requirement
+**Part gain**:
+The rule that replaced the stack gate (ADR-0037): swing charge scales every per-hit reward
+linearly. A hit at 65% charge feeds 0.65 of its trigger amount, rolls crit and betrayal at the
+rule's unchanged chances, moves Hot Hand by 0.65, and pays 2.0 × 0.65 = 1.3 Onslaught stacks.
+Spam earns slowly instead of zero; `Momentum` grace reads 5s to cover the swing timer.
+_Avoid_: swing check, charge requirement, stack gate, full swing
 
 ### Crits and chance
 
 **Crit roll** (`CritRoll`):
-The decision of one full-charge landed hit's verdict — crit, betrayal or
-normal — from the class's crit rule, the current Streak, the All In window,
-the swing charge and a roll the caller drew. The universal baseline is 10%
-crit at ×1.25, full-charge hits only, no betrayal and no Streak movement; a
+The decision of one landed hit's verdict — crit, betrayal or
+normal — from the class's crit rule, the current Hot Hand, the All In window,
+the swing charge and a roll the caller drew. Every landed hit rolls (ADR-0037: crit chances
+unchanged; Hot Hand movement scales with charge); a hit that took no damage rolls nothing.
+The universal baseline is 10%
+crit at ×1.25, no betrayal and no Hot Hand movement; a
 class override replaces it, and a classless player reads as the baseline.
 Vanilla crits are retired: the mixin cancels `canCriticalAttack` for every
 player, so the verdict, its sound and its particle burst are the mod's own —
@@ -457,29 +456,30 @@ is empty.
 _Avoid_: crit check, damage roll
 
 **Crit rule** (`CritRule`):
-A class's dice data: crit chance and mult, betrayal chance and mult, Streak
+A class's dice data: crit chance and mult, betrayal chance and mult, Hot Hand
 step. One record; a class without one uses the universal baseline. The
-Gambler's `Crooked Dice` and `Streak` card lines are generated from it, so the
-Streak reset target cannot drift from the chance base.
+Gambler's `Crooked Dice` and `Hot Hand` card lines are generated from it, so the
+Hot Hand reset target cannot drift from the chance base.
 _Avoid_: crit config, dice passive
 
 **Crooked Dice**:
 The Gambler's crit rule: 15% crit at ×1.5, 5% betrayal at ×0.5, +15
-percentage points of crit per non-crit full hit. The crit band locks at 95%
-from streak 6; betrayal stays 5% forever.
+percentage points of crit chance per Hot Hand point. The crit band locks at 95%
+from 5.3 points; betrayal stays 5% forever.
 _Avoid_: luck passive
 
 **Betrayal**:
-The fixed band at the foot of the Gambler's crit roll: 5% of full-charge hits
-deal ×0.5. It never grows and is never removable, and it still feeds Streak.
+The fixed band at the foot of the Gambler's crit roll: 5% of landed hits
+deal ×0.5. It never grows and is never removable, and it still feeds Hot Hand.
 _Avoid_: backlash, mishap
 
-**Streak**:
-The Gambler's loaded pocket: +15 percentage points of crit chance per non-crit
-full hit (a betrayal counts as one); any crit resets it to base. The crit band
-stops growing at 95% from streak 6. A transient counter like every earned
-count: wiped by class switch, respawn and relog.
-_Avoid_: charge, counter
+**Hot Hand** (`CritRule`, `AbilityState`):
+The Gambler's ramp, replacing Streak (ADR-0037): +15 percentage points of crit chance per
+point. A non-crit hit adds 1.0 × swing charge points (a betrayal counts as one); any crit
+resets it to base. Points stop at the cap (5.3, where the band locks at 95%) — no over-bank.
+After 5s without a hit the points decay 1.0 per second (the shared decay rule; all owed time
+lost at once), wiped by class switch, respawn and relog. Shown as a part number with one decimal.
+_Avoid_: charge, counter, streak
 
 ### Per-player state
 
@@ -516,7 +516,7 @@ the switch differently.
 _Avoid_: class change, switch handler
 
 **Transient runtime** (`PlayerRuntime`):
-The per-player stacks, cooldowns, ability windows and the Gambler's Streak
+The per-player stacks, cooldowns, ability windows and the Gambler's Hot Hand
 counter that last only as long as the session. It is handed the class they
 belong to and the current time on each call, so it holds neither a clock nor a reference to anyone's
 choice, and it is owned per player by the server entry rather than stored on the player. Stack
@@ -524,8 +524,9 @@ storage (counts, last-feed stamps and the next-loss clock in definition-keyed ma
 `stacks` reads one passive, `bar` reads a bar's count, grace remainder and feed stamp as one value,
 `onTrigger` bumps
 every passive on the class whose trigger matches (unknown triggers, a missing class and trigger-less
-classes are inert, each bump re-stamps grace), `decay` bleeds every passive past its own grace
-and catches up whole seconds in one step, and `spendStacks` pays a price without re-stamping.
+classes are inert, each bump re-stamps grace and pays amount × charge), `decay` bleeds every passive
+past its grace at 1.0 per second and catches up all owed time in one step, and `spendStacks` pays
+a price without re-stamping.
 `clear` drops one class's
 stacks; cooldowns and windows are lane-keyed (`Lane`): the one
 `arm`/`rotate`/`roulette`/`consumeBonus` set arms both together, `endWindow` ends a window
@@ -539,7 +540,7 @@ _Avoid_: player state, live state, runtime (too generic on its own)
 **Runtime state** (`PlayerRuntime.State`):
 The whole transient read at one clock: a `LaneRead` per lane (its cooldown, its window
 remainder, its one-shot flag), the flip target, the stance and the
-Streak, taken in one `PlayerRuntime.state(now)` call. It is the one read every status path
+Hot Hand points, taken in one `PlayerRuntime.state(now)` call. It is the one read every status path
 crosses — the snapshot builder, `/class info`, the melee plan, the ability fires and the
 passive applier — so lane and window semantics cannot be re-stated per caller; the per-window
 read verbs are gone, while arms, consumes, movement verbs and the passive-stack verbs stay
@@ -608,7 +609,7 @@ _Avoid_: format, theme
 The detail lines a focused card shows. A class shows a `Passives` header plus one
 name-plus-description rules line per passive and one indented `TIER` row per checkpoint,
 then one per always-on row, one per flip buff plus
-the generated `Crooked Dice` and `Streak` lines for a class carrying dice,
+the generated `Crooked Dice` and `Hot Hand` lines for a class carrying dice,
 or the
 header plus `No passives yet` when it has none, and an `Actives` header plus one
 name-plus-description line per fired active. Names draw bright, descriptions dimmed.
@@ -700,7 +701,7 @@ _Avoid_: card widget, draw helper
 The one thing on screen that shows class state: a vertical text stack anchored to the left
 screen edge, the block vertically centred. One row per chip family — the Legionary's stance,
 the signature lane, the ultimate lane, then the state rows (Momentum with its checkpoint
-word, Streak) — with the anchored
+word, Hot Hand; counts show one decimal) — with the anchored
 chip's name first and its number after it, and riders after the number as dotted counts. The
 names are the glossary's own nouns in Title Case, never keys. Countdowns are whole seconds,
 rounded up, so a live chip never reads zero; a ready lane draws dim with no number, and the
@@ -724,7 +725,7 @@ _Avoid_: window chip, badge
 **Status snapshot** (`PlayerStatusPayload`):
 The S2C `infusedclasses:player_status` snapshot and wire payload in one: the class id plus the
 two reads the runtime already answers — the `PlayerRuntime.State` (a `LaneRead` per lane, the
-stance, the flip target, Streak and the Roulette outcome) and the bar's `PlayerRuntime.BarRead`
+stance, the flip target, Hot Hand points and the Roulette outcome) and the bar's `PlayerRuntime.BarRead`
 (count, grace remainder and grace stamp). Built from the resolved class
 definition, the tick's one transient state read taken at a `now`, and the runtime the
 bar read comes from, so it can be asserted without a player — the
@@ -836,7 +837,7 @@ one clean ultimate (Aequilibrium on the reused oath lane, morph deleted);
 a hypothetical seam, reopening `0007`) and homes both flip buffs on Rotate with
 one Legionary marker; `0012` retires vanilla crits for every player
 (`canCriticalAttack` cancelled), replaces them with the universal 10% ×1.25
-full-swing crit for classless and classed alike, and makes chance a passed-in
+crit for classless and classed alike (full-swing then; every landed hit since `0037`), and makes chance a passed-in
 value: the entry draws the roll, `CritRoll` decides it, a class's `CritRule`
 gives it dice. `0013` deepens the review's remaining seams: actives carry their
 own ability ids (the parallel id list is gone), one `AbilityOutcome` envelope replaces
@@ -890,18 +891,18 @@ one silent shape: `AbilityOutcome` loses its machine-readable remainder and its
 target names the ability it fires, one walk of the class's own actives answers both the slot
 and the row that draws it, so the rows decision's class-shape pick moves into the shape
 (revising `0009`'s shared-marker keying and `0023`'s ultimate-bind sentence).
-`0027` makes Momentum the Juggernaut's one mechanic: a 60-stack bar fed +1 by both dealt and taken
-full hits, bleeding 1/s after 5s quiet, reading checkpoints at 15/30/45 that each add armor,
+`0027` makes Momentum the Juggernaut's one mechanic: a 60-stack bar fed +1 by dealt full hits
+(and taken ones, removed by `0037`), bleeding 1/s after 5s quiet, reading checkpoints at 15/30/45 that each add armor,
 weight and knockback resistance; Rush and Rend retire for Offload (a flat 5-stack price for a 5s
 haste/speed window) and Onslaught (a 10-stack gate, 15s or until the bar empties, +1 per full hit
 at 2 stacks each, no gain while live); Vigor is cut; Burden (+1 damage, -0.5 attack speed) is the
 always-on chassis; and the charged bonus curve stays, pricing flat ability damage with the
 full-swing gate still blocking spam (the Onslaught pay shape, Burden's damage row and the
-movement weights revised by `0028`). `0028` makes one unit per stat family: damage power becomes a
+movement weights revised by `0028`; the taken feed and the gate removed by `0037`). `0028` makes one unit per stat family: damage power becomes a
 deal mult (Burden, Gladius, Aequilibrium and Onslaught all x1.15 at the iron-sword reference,
 composed in the plan's combined), attribute stats stay flat in their own unit (movement rows on
 one 0.005 grid, copy in the same unit), chances stay percents, the charged bonus curve retires —
-`FullSwing.isFull` keeps the shared gate — and balance gains a target (±10% expected payout at
+`FullSwing.isFull` keeps the shared gate (replaced by part gain in `0037`) — and balance gains a target (±10% expected payout at
 two references) and a sheet (`.scratch/balance-pass/`, revising `0006`'s curve and `0027`'s
 Onslaught price and movement weights). The sheet's tuning round (defense measured per hit on
 the same timeline as offense, band checked around the mean) settled Burden's swing at -0.4,
@@ -920,3 +921,7 @@ and names the tick sequence `TickPass`.
 at a time in a single root module, support moves wholly when a newer version is adopted, and published
 jars stay available as unsupported artifacts; the `common` module and per-version modules retire, and
 decide-then-apply survives as convention (superseding ADR-0033's build points and ADR-0034's support list).
+`0037` replaces the gate with part gain: swing charge scales every per-hit reward linearly, stacks are
+fractional (tiers 15.0/30.0/45.0, exact-amount spends), taken stacks and `ON_HIT_TAKEN` are deleted,
+and the Gambler's Streak becomes Hot Hand — a decaying ramp (5s grace, 1.0/s, cap stops over-bank)
+that crit resets (reversing `0006` point 2; revising `0027`'s taken feed and `0028` points 3-4).

@@ -42,7 +42,7 @@ class OffloadAbilityTest {
 
 		assertFalse(result.fired());
 		assertEquals("Not enough Momentum", result.announcement().text());
-		assertEquals(4, runtime.stacks(momentum()));
+		assertEquals(4.0, runtime.stacks(momentum()), 1e-9);
 		assertEquals(0, runtime.state(0).laneRemaining(Lane.OFFLOAD));
 		assertEquals(0, runtime.state(0).lane(Lane.OFFLOAD).windowRemainingMs());
 	}
@@ -55,7 +55,7 @@ class OffloadAbilityTest {
 
 		assertTrue(result.fired());
 		assertEquals("Offload!", result.announcement().text());
-		assertEquals(0, runtime.stacks(momentum()));
+		assertEquals(0.0, runtime.stacks(momentum()), 1e-9);
 		assertEquals(Lane.OFFLOAD.cooldownMs(), runtime.state(0).laneRemaining(Lane.OFFLOAD));
 		assertEquals(OffloadAbility.WINDOW_TICKS * 50L,
 				runtime.state(0).lane(Lane.OFFLOAD).windowRemainingMs());
@@ -70,7 +70,7 @@ class OffloadAbilityTest {
 
 		assertFalse(second.fired());
 		assertNull(second.announcement());
-		assertEquals(0, runtime.stacks(momentum()));
+		assertEquals(0.0, runtime.stacks(momentum()), 1e-9);
 		assertEquals(Lane.OFFLOAD.cooldownMs() - 1_000,
 				runtime.state(1_000).laneRemaining(Lane.OFFLOAD));
 	}
@@ -84,7 +84,7 @@ class OffloadAbilityTest {
 
 		assertFalse(second.fired());
 		assertNull(second.announcement());
-		assertEquals(5, runtime.stacks(momentum()));
+		assertEquals(5.0, runtime.stacks(momentum()), 1e-9);
 		assertEquals(Lane.OFFLOAD.cooldownMs() - 1_000,
 				runtime.state(1_000).laneRemaining(Lane.OFFLOAD));
 	}
@@ -97,7 +97,7 @@ class OffloadAbilityTest {
 
 		assertFalse(result.fired());
 		assertNull(result.announcement());
-		assertEquals(10, runtime.stacks(momentum()));
+		assertEquals(10.0, runtime.stacks(momentum()), 1e-9);
 		assertEquals(0, runtime.state(0).laneRemaining(Lane.OFFLOAD));
 	}
 

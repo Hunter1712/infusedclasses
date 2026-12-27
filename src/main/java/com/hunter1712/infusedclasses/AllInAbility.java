@@ -5,7 +5,7 @@ package com.hunter1712.infusedclasses;
  * All In decisions: the Gambler's ultimate on {@code V}. Pure gate-and-arm shape on its
  * own 75s lane: fires only for Gamblers, arming the lane and a 15s window together.
  * While the window is live the crit multiplier reads {@link #CRIT_MULT} instead of the
- * rule's own; betrayal, Streak resets and every band stay exactly as they are.
+ * rule's own; betrayal, Hot Hand resets and every band stay exactly as they are.
  */
 public final class AllInAbility {
 	public static final String NAME = "All In";

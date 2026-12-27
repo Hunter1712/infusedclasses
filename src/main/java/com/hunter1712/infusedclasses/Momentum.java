@@ -5,7 +5,8 @@ import java.util.List;
 
 /**
  * The Juggernaut's one mechanic, as a decision: a 60-stack Momentum bar fed by hits
- * dealt and taken and worth a three-checkpoint payoff the world can see. Pure: the
+ * dealt (scaled by swing charge, ADR-0037) and worth a three-checkpoint payoff the
+ * world can see. Pure: the
  * bar's numbers, its rows and the modifiers each row writes live here, so plain JUnit
  * asserts the mapping and the server entry only has to apply it. The row words and the
  * picker copy ride the {@link ConditionalPassive} row itself; this module owns the ids
@@ -18,18 +19,17 @@ import java.util.List;
 public final class Momentum {
 	public static final String NAME = "Momentum";
 	/** The bar's ceiling: the top checkpoint is 45, so 60 leaves a 15-stack reserve above Rooted. */
-	public static final int MAX_STACKS = 60;
-	/** Quiet seconds after a feed before the bar bleeds, then one stack per second. */
+	public static final double MAX_STACKS = 60.0;
+	/** Quiet seconds after a feed before the bar bleeds, then at the shared decay rate. */
 	public static final int GRACE_SECONDS = 5;
-	/** Stacks one landed hit pays, dealt and taken alike. */
-	public static final int PER_HIT_DEALT = 1;
-	public static final int PER_HIT_TAKEN = 1;
+	/** Stacks one landed hit pays at full charge; weaker hits pay by charge (part gain). */
+	public static final double PER_HIT_DEALT = 1.0;
 
 	/** The three checkpoints: armor up, feet slower, a firmer stance against knockback each row. */
 	public static final List<ConditionalPassive.Tier> TIERS = List.of(
-			new ConditionalPassive.Tier(15, "Steady", 1.0, -0.005, 0.25),
-			new ConditionalPassive.Tier(30, "Braced", 3.0, -0.01, 0.5),
-			new ConditionalPassive.Tier(45, "Rooted", 5.0, -0.015, 1.0));
+			new ConditionalPassive.Tier(15.0, "Steady", 1.0, -0.005, 0.25),
+			new ConditionalPassive.Tier(30.0, "Braced", 3.0, -0.01, 0.5),
+			new ConditionalPassive.Tier(45.0, "Rooted", 5.0, -0.015, 1.0));
 
 	/** Armor modifier id, resolved by the applier. */
 	public static final String ARMOR_ID =
@@ -41,12 +41,10 @@ public final class Momentum {
 	public static final String KNOCKBACK_ID =
 			ModIds.MOD_ID + ":momentum_knockback";
 
-	/** The one passive: fed by hits dealt and taken, tiered 15/30/45, quiet 5s then -1/s. Its rows are its own. */
+	/** The one passive: fed by hits dealt only, tiered 15/30/45, quiet 5s then bleeding. Its rows are its own. */
 	public static final ConditionalPassive PASSIVE = new ConditionalPassive(
 			NAME,
-			List.of(
-					new ConditionalPassive.Earn(Trigger.ON_HIT_DEALT, PER_HIT_DEALT),
-					new ConditionalPassive.Earn(Trigger.ON_HIT_TAKEN, PER_HIT_TAKEN)),
+			List.of(new ConditionalPassive.Earn(Trigger.ON_HIT_DEALT, PER_HIT_DEALT)),
 			MAX_STACKS,
 			TIERS,
 			GRACE_SECONDS,
@@ -60,7 +58,7 @@ public final class Momentum {
 	 * knockback entries, empty below the first checkpoint. One list for the whole row,
 	 * so the applier's write and remove sides read the same answer.
 	 */
-	public static List<PassiveEffect.Modifier> forStacks(int stacks) {
+	public static List<PassiveEffect.Modifier> forStacks(double stacks) {
 		ConditionalPassive.Tier row = PASSIVE.tierFor(stacks);
 		if (row == null) {
 			return List.of();

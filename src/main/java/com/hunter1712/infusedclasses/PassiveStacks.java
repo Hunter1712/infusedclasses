@@ -9,52 +9,53 @@ import java.util.Map;
  * in here — time and the class arrive as parameters, so feeding, spending and the
  * per-second bleed are assertable without a game.
  *
- * <p>Past the grace the bar bleeds one stack per second; the step is a pure function of
- * the count, the next-loss stamp and {@code now}, so a catch-up tick loses exactly what
- * the seconds owed it. Spending moves the count only and never re-stamps the clock. Stacks
- * are transient: they do not survive relog or respawn. {@link PlayerRuntime} owns the only
- * instance per player and coordinates this with cooldowns and ability windows.
+ * <p>Counts are fractional (ADR-0037): a dealt hit feeds its trigger amount scaled by swing
+ * charge (part gain). Past the grace the bar bleeds at the shared decay rate; the step is a
+ * pure function of the count, the next-loss stamp and {@code now}, so a catch-up tick loses
+ * exactly what the seconds owed it. Spending moves the count only and never re-stamps the
+ * clock. Stacks are transient: they do not survive relog or respawn. {@link PlayerRuntime}
+ * owns the only instance per player and coordinates this with cooldowns and ability windows.
  */
 final class PassiveStacks {
-	/** One held bar: the count, the last feed stamp and the next moment a stack is owed. */
-	private record Held(int stacks, long lastFeedAt, long nextDecayAt) {
-		static final Held EMPTY = new Held(0, 0L, 0L);
+	/** One held bar: the count, the last feed stamp and the next moment a loss is owed. */
+	private record Held(double stacks, long lastFeedAt, long nextDecayAt) {
+		static final Held EMPTY = new Held(0.0, 0L, 0L);
 	}
 
-	/** One decay step's answer: the count after it, the next-loss stamp, and how many were lost. */
-	record Decay(int stacks, long nextDecayAt, int lost) {
+	/** One decay step's answer: the count after it, the next-loss stamp, and how much was lost. */
+	record Decay(double stacks, long nextDecayAt, double lost) {
 	}
 
 	private final Map<ConditionalPassive, Held> held = new HashMap<>();
 
 	/** Current stacks for a passive, 0 when never triggered. */
-	int stacks(ConditionalPassive passive) {
+	double stacks(ConditionalPassive passive) {
 		return held.getOrDefault(passive, Held.EMPTY).stacks();
 	}
 
 	/**
 	 * Feeds every passive on the given class whose earns name the trigger, each by its own
-	 * amount, capped, and re-stamps the bleed: a feed at any stack count restarts the quiet
-	 * clock. Unknown triggers, a missing class and trigger-less classes are inert. Only a
-	 * full swing ({@code charge == 1.0}) earns; spam earns zero. Callers with no swing
-	 * (taken hits, tests) must pass {@code 1.0F} explicitly.
+	 * amount scaled by {@code charge} (part gain: a 65% hit feeds 65% of the amount), capped,
+	 * and re-stamps the bleed: a feed at any stack count restarts the quiet clock. A zero-charge
+	 * hit feeds nothing and stamps nothing. Unknown triggers, a missing class and trigger-less
+	 * classes are inert, as is a charge of zero or less.
 	 */
 	void onTrigger(ClassDefinition def, Trigger trigger, long now, float charge) {
-		if (!FullSwing.isFull(charge) || def == null) {
+		if (def == null || charge <= 0.0F) {
 			return;
 		}
 		for (ConditionalPassive passive : def.passives()) {
-			int amount = passive.amountFor(trigger);
-			if (amount > 0) {
-				feed(passive, amount, now);
+			double gained = passive.amountFor(trigger) * charge;
+			if (gained > 0) {
+				feed(passive, gained, now);
 			}
 		}
 	}
 
 	/** One feed: bump by the amount, capped, and re-stamp the quiet clock. */
-	private void feed(ConditionalPassive passive, int amount, long now) {
+	private void feed(ConditionalPassive passive, double amount, long now) {
 		Held current = held.getOrDefault(passive, Held.EMPTY);
-		int capped = Math.min(passive.maxStacks(), current.stacks() + amount);
+		double capped = Math.min(passive.maxStacks(), current.stacks() + amount);
 		held.put(passive, new Held(capped, now, now + passive.graceSeconds() * 1000L));
 	}
 
@@ -62,13 +63,13 @@ final class PassiveStacks {
 	 * Spends up to {@code n} stacks: the amount actually spent, 0 when the bar is empty.
 	 * A spend moves the count only; the bleed clock keeps running from the last feed.
 	 */
-	int spend(ConditionalPassive passive, int n) {
+	double spend(ConditionalPassive passive, double n) {
 		Held current = held.getOrDefault(passive, Held.EMPTY);
-		int spent = Math.min(Math.max(0, n), current.stacks());
+		double spent = Math.min(Math.max(0.0, n), current.stacks());
 		if (spent <= 0) {
-			return 0;
+			return 0.0;
 		}
-		int left = current.stacks() - spent;
+		double left = current.stacks() - spent;
 		if (left <= 0) {
 			held.remove(passive);
 		} else {
@@ -78,8 +79,8 @@ final class PassiveStacks {
 	}
 
 	/**
-	 * The tick's bleed for every passive on the class: one stack per whole second past
-	 * the grace, folded through the pure step so a catch-up tick covers every owed second.
+	 * The tick's bleed for every passive on the class: the shared decay rate per whole second
+	 * past the grace, folded through the pure step so a catch-up tick covers every owed second.
 	 */
 	void decay(ClassDefinition def, long now) {
 		if (def == null) {
@@ -104,21 +105,23 @@ final class PassiveStacks {
 
 	/**
 	 * One decay step, pure: the count after the seconds owed at {@code now}, the next
-	 * loss's stamp, and how many were lost. At the grace's own moment nothing is lost
-	 * ({@code >}, never {@code >=}); a millisecond past it one stack goes, and every
-	 * further whole second one more, so a long-quiet bar catches up in one step.
+	 * loss's stamp, and how much was lost. At the grace's own moment nothing is lost
+	 * ({@code >}, never {@code >=}); a millisecond past it one whole second's worth goes,
+	 * and every further whole second the same, so a long-quiet bar catches up in one step.
+	 * A bar holding less than the owed seconds loses only what it holds.
 	 */
-	static Decay nextDecay(int stacks, long nextDecayAt, long now) {
+	static Decay nextDecay(double stacks, long nextDecayAt, long now) {
 		if (stacks <= 0) {
-			return new Decay(0, 0L, 0);
+			return new Decay(0.0, 0L, 0.0);
 		}
 		long overdue = now - nextDecayAt;
 		if (overdue <= 0) {
-			return new Decay(stacks, nextDecayAt, 0);
+			return new Decay(stacks, nextDecayAt, 0.0);
 		}
-		int lost = (int) Math.min(stacks, (overdue + 999L) / 1000L);
-		int left = stacks - lost;
-		return new Decay(left, left <= 0 ? 0L : nextDecayAt + lost * 1000L, lost);
+		long seconds = (overdue + 999L) / 1000L;
+		double lost = Math.min(stacks, seconds * ConditionalPassive.DECAY_PER_SECOND);
+		double left = stacks - lost;
+		return new Decay(left, left <= 0 ? 0L : nextDecayAt + seconds * 1000L, lost);
 	}
 
 	/** Drops stacks for one class's passives: class switch leaves no stale counts behind. */

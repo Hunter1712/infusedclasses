@@ -16,9 +16,9 @@ class PlayerRuntimeDeepeningTest {
 	}
 
 	private static ConditionalPassive swift() {
-		// Fed only by taken hits, on its own shorter grace clock.
-		return new ConditionalPassive("Swift", List.of(new ConditionalPassive.Earn(Trigger.ON_HIT_TAKEN, 1)), 6,
-				List.of(new ConditionalPassive.Tier(2, "Quick", 0.5, -0.001, 0.25)), 2);
+		// Fed by dealt hits like Momentum, on its own shorter grace clock.
+		return new ConditionalPassive("Swift", List.of(new ConditionalPassive.Earn(Trigger.ON_HIT_DEALT, 1.0)), 6.0,
+				List.of(new ConditionalPassive.Tier(2.0, "Quick", 0.5, -0.001, 0.25)), 2);
 	}
 
 	private static ClassDefinition withPassives(ConditionalPassive... passives) {
@@ -32,21 +32,19 @@ class PlayerRuntimeDeepeningTest {
 		ClassDefinition def = withPassives(momentum(), swift);
 		PlayerRuntime runtime = new PlayerRuntime();
 		long base = 1_000_000L;
-		runtime.onTrigger(def, Trigger.ON_HIT_DEALT, base, 1.0F);
-		assertEquals(0, runtime.stacks(swift), "a dealt hit does not feed Swift");
-		for (int i = 0; i < 5; i++) {
-			runtime.onTrigger(def, Trigger.ON_HIT_TAKEN, base, 1.0F);
+		for (int i = 0; i < 6; i++) {
+			runtime.onTrigger(def, Trigger.ON_HIT_DEALT, base, 1.0F);
 		}
 
 		runtime.decay(def, base + 3_000);
 
-		assertEquals(6, runtime.stacks(momentum()), "Momentum's own 5s grace still holds");
-		assertEquals(4, runtime.stacks(swift), "Swift's own 2s grace already bled one");
+		assertEquals(6.0, runtime.stacks(momentum()), 1e-9, "Momentum's own 5s grace still holds");
+		assertEquals(5.0, runtime.stacks(swift), 1e-9, "Swift's own 2s grace already bled one");
 
 		runtime.decay(def, base + 6_000);
 
-		assertEquals(5, runtime.stacks(momentum()));
-		assertEquals(1, runtime.stacks(swift));
+		assertEquals(5.0, runtime.stacks(momentum()), 1e-9);
+		assertEquals(2.0, runtime.stacks(swift), 1e-9);
 	}
 
 	@Test
@@ -56,14 +54,14 @@ class PlayerRuntimeDeepeningTest {
 		PlayerRuntime runtime = new PlayerRuntime();
 		long base = 1_000_000L;
 		runtime.onTrigger(both, Trigger.ON_HIT_DEALT, base, 1.0F);
-		runtime.onTrigger(both, Trigger.ON_HIT_TAKEN, base, 1.0F);
-		assertEquals(2, runtime.stacks(momentum()));
-		assertEquals(1, runtime.stacks(swift));
+		runtime.onTrigger(both, Trigger.ON_HIT_DEALT, base, 1.0F);
+		assertEquals(2.0, runtime.stacks(momentum()), 1e-9);
+		assertEquals(2.0, runtime.stacks(swift), 1e-9);
 
 		runtime.clear(withPassives(momentum()));
 
-		assertEquals(0, runtime.stacks(momentum()));
-		assertEquals(1, runtime.stacks(swift));
+		assertEquals(0.0, runtime.stacks(momentum()), 1e-9);
+		assertEquals(2.0, runtime.stacks(swift), 1e-9);
 	}
 
 	@Test
@@ -79,7 +77,7 @@ class PlayerRuntimeDeepeningTest {
 		assertFalse(state.impetusPending());
 		assertNull(state.rouletteOutcome());
 		assertEquals(RotateAbility.Stance.SCUTUM, state.stance());
-		assertEquals(0, state.streak());
+		assertEquals(0.0, state.hotHand(), 1e-9);
 	}
 
 	@Test
@@ -112,11 +110,11 @@ class PlayerRuntimeDeepeningTest {
 					Trigger.ON_HIT_DEALT, 0, 1.0F);
 		}
 
-		assertEquals(2, runtime.spendStacks(momentum, 2));
-		assertEquals(1, runtime.stacks(momentum));
-		assertEquals(1, runtime.spendStacks(momentum, 5));
-		assertEquals(0, runtime.stacks(momentum));
-		assertEquals(0, runtime.spendStacks(momentum, 5));
+		assertEquals(2.0, runtime.spendStacks(momentum, 2.0), 1e-9);
+		assertEquals(1.0, runtime.stacks(momentum), 1e-9);
+		assertEquals(1.0, runtime.spendStacks(momentum, 5.0), 1e-9);
+		assertEquals(0.0, runtime.stacks(momentum), 1e-9);
+		assertEquals(0.0, runtime.spendStacks(momentum, 5.0), 1e-9);
 	}
 
 	@Test
@@ -131,20 +129,55 @@ class PlayerRuntimeDeepeningTest {
 	}
 
 	@Test
-	void streakBumpsResetsAndWipesWithTheClass() {
+	void hotHandBumpsResetsAndWipesWithTheClass() {
 		PlayerRuntime runtime = new PlayerRuntime();
-		assertEquals(0, runtime.state(0).streak());
+		double cap = CritRule.crookedDice().hotHandCap();
+		assertEquals(0.0, runtime.state(0).hotHand(), 1e-9);
 
-		runtime.bumpStreak();
-		runtime.bumpStreak();
-		assertEquals(2, runtime.state(0).streak());
+		runtime.bumpHotHand(1.0, 0, cap);
+		runtime.bumpHotHand(1.0, 0, cap);
+		assertEquals(2.0, runtime.state(0).hotHand(), 1e-9);
 
-		runtime.resetStreak();
-		assertEquals(0, runtime.state(0).streak());
+		runtime.resetHotHand();
+		assertEquals(0.0, runtime.state(0).hotHand(), 1e-9);
 
-		runtime.bumpStreak();
+		runtime.bumpHotHand(1.0, 0, cap);
 		runtime.resetAll();
-		assertEquals(0, runtime.state(0).streak());
+		assertEquals(0.0, runtime.state(0).hotHand(), 1e-9);
+	}
+
+	@Test
+	void hotHandStopsAtTheCapWithNoOverBank() {
+		PlayerRuntime runtime = new PlayerRuntime();
+		double cap = CritRule.crookedDice().hotHandCap();
+
+		runtime.bumpHotHand(99.0, 0, cap);
+
+		// Points stop where the band locks (the 95% cap), so decay bites at once later.
+		assertEquals(cap, runtime.state(0).hotHand(), 1e-9);
+		assertEquals(0.95, CritRule.crookedDice().critChance()
+				+ CritRule.crookedDice().hotHandStep() * runtime.state(0).hotHand(), 1e-9);
+	}
+
+	@Test
+	void hotHandDecaysAfterFiveSecondsQuietAllOwedAtOnce() {
+		PlayerRuntime runtime = new PlayerRuntime();
+		ClassDefinition gambler = ClassRegistry.byId(ClassRegistry.GAMBLER);
+		long base = 1_000_000L;
+		runtime.bumpHotHand(3.0, base, CritRule.crookedDice().hotHandCap());
+
+		runtime.decay(gambler, base + 5_000);
+		assertEquals(3.0, runtime.state(base + 5_000).hotHand(), 1e-9, "still inside the grace");
+
+		runtime.decay(gambler, base + 5_001);
+		assertEquals(2.0, runtime.state(base + 5_001).hotHand(), 1e-9);
+
+		runtime.decay(gambler, base + 6_001);
+		assertEquals(1.0, runtime.state(base + 6_001).hotHand(), 1e-9);
+
+		// A long quiet catches up every owed second in one step, to the floor.
+		runtime.decay(gambler, base + 60_000);
+		assertEquals(0.0, runtime.state(base + 60_000).hotHand(), 1e-9);
 	}
 
 	@Test

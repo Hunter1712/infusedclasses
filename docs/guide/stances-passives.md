@@ -14,20 +14,22 @@ you spend them, and what is saved when you log out.
 
 Momentum is a points bar, from 0 to 60.
 
-- **Gain 1 point** when your full-charge hit lands on another player.
-- **Gain 1 point** when you take a hit that deals damage.
-- A hit that a raised shield fully blocks gives no points, to either
-  player.
-- If you gain no point for 5 seconds, you lose 1 point per second.
+- **Gain points by swing charge** when your hit lands on another player:
+  up to 1 point at full charge, less on weaker hits (a hit at 65% charge
+  gains 0.65 points).
+- Being hit gains nothing.
+- A hit that a raised shield fully blocks gives no points.
+- If you gain no point for 5 seconds, you lose 1.0 points per second.
 - At 15, 30, and 45 points you reach a level: **Steady**, **Braced**, and
   **Rooted**. A higher level gives more armor and more knockback
   resistance, but less move speed. The card shows the exact amounts.
   Points above 45 keep the Rooted level. You can spend those points with
   your abilities.
 - When your points go below a level, you lose that level's bonus at once.
-- Offload spends 5 points. Onslaught needs 10 points to start, and each
-  landed full-charge hit costs 2 points while it is active. While
-  Onslaught is active, you gain no new points.
+- Offload spends 5 points and keeps any left over. Onslaught needs 10
+  points to start, and each hit costs by its charge (up to 2 points at
+  full charge) while it is active. While Onslaught is active, you gain
+  no new points.
 
 Momentum is **not saved**. It clears when you log out, when you die, and
 when you change class.

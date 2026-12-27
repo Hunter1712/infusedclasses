@@ -1,16 +1,18 @@
 package com.hunter1712.infusedclasses;
 
 import java.util.List;
-import java.util.function.IntFunction;
+import java.util.Locale;
+import java.util.function.DoubleFunction;
 
 /**
  * Conditional passive, the one live shape: a bar fed by earning events and their amounts,
- * a cap, three-checkpoint tiers of attributes, and a grace before the bar bleeds one stack
- * per second. Plain data, no game bootstrap needed, so tests assert on it directly. The
- * picker copy is generated from these numbers, so it can say what the passive does but
- * never an earning event its earns do not carry. The bar also names the attribute rows it
- * writes at a stack count, so the applier reconciles every bar through one shape instead of
- * a per-bar dispatch.
+ * a cap, three-checkpoint tiers of attributes, and a grace before the bar bleeds at the
+ * shared decay rate. Counts are fractional (ADR-0037): a dealt hit feeds its trigger amount
+ * scaled by swing charge. Plain data, no game bootstrap needed, so tests assert on it
+ * directly. The picker copy is generated from these numbers, so it can say what the passive
+ * does but never an earning event its earns do not carry. The bar also names the attribute
+ * rows it writes at a stack count, so the applier reconciles every bar through one shape
+ * instead of a per-bar dispatch.
  *
  * @param name the passive's word, as the stack and the card draw it
  * @param earns the events that feed the bar, each with its own amount and its own copy
@@ -22,17 +24,20 @@ import java.util.function.IntFunction;
 public record ConditionalPassive(
 		String name,
 		List<Earn> earns,
-		int maxStacks,
+		double maxStacks,
 		List<Tier> tiers,
 		int graceSeconds,
-		IntFunction<List<PassiveEffect.Modifier>> barRows
+		DoubleFunction<List<PassiveEffect.Modifier>> barRows
 ) {
+	/** The one decay rate every decaying count bleeds at past its grace (ADR-0037). */
+	public static final double DECAY_PER_SECOND = 1.0;
+
 	/** A bar that writes no attribute rows, for passives that only carry semantics. */
-	public ConditionalPassive(String name, List<Earn> earns, int maxStacks, List<Tier> tiers, int graceSeconds) {
+	public ConditionalPassive(String name, List<Earn> earns, double maxStacks, List<Tier> tiers, int graceSeconds) {
 		this(name, earns, maxStacks, tiers, graceSeconds, stacks -> List.of());
 	}
-	/** One earning event: the trigger plus what it pays, so a double-fed bar stays one mechanism. */
-	public record Earn(Trigger trigger, int stacks) {
+	/** One earning event: the trigger plus what it pays at full charge, scaled by charge on a real hit. */
+	public record Earn(Trigger trigger, double stacks) {
 	}
 
 	/**
@@ -40,7 +45,7 @@ public record ConditionalPassive(
 	 * in armor, move-speed weight (an absolute delta; negative is slower) and knockback
 	 * resistance.
 	 */
-	public record Tier(int threshold, String name, double armor, double weight, double knockback) {
+	public record Tier(double threshold, String name, double armor, double weight, double knockback) {
 	}
 
 	/** Whether any earning event names this trigger. */
@@ -53,8 +58,8 @@ public record ConditionalPassive(
 		return barRows().apply(maxStacks());
 	}
 
-	/** What one feed of this trigger pays, 0 when nothing earns on it. */
-	public int amountFor(Trigger trigger) {
+	/** What one feed of this trigger pays at full charge, 0 when nothing earns on it. */
+	public double amountFor(Trigger trigger) {
 		for (Earn earn : earns) {
 			if (earn.trigger().equals(trigger)) {
 				return earn.stacks();
@@ -64,7 +69,7 @@ public record ConditionalPassive(
 	}
 
 	/** The row the bar has reached, null below the first checkpoint. The last row holds above its floor. */
-	public Tier tierFor(int stacks) {
+	public Tier tierFor(double stacks) {
 		Tier reached = null;
 		for (Tier tier : tiers) {
 			if (stacks >= tier.threshold()) {
@@ -75,7 +80,7 @@ public record ConditionalPassive(
 	}
 
 	/** The reached row's word, empty below the first checkpoint. */
-	public String tierNameFor(int stacks) {
+	public String tierNameFor(double stacks) {
 		Tier tier = tierFor(stacks);
 		return tier == null ? "" : tier.name();
 	}
@@ -84,10 +89,14 @@ public record ConditionalPassive(
 	public String rulesDesc() {
 		StringBuilder copy = new StringBuilder();
 		for (Earn earn : earns) {
-			copy.append(earn.trigger().earn()).append(": +").append(earn.stacks()).append(". ");
+			// Part gain (ADR-0037): the feed is the amount scaled by swing charge.
+			copy.append(earn.trigger().earn()).append(": +power (up to +")
+					.append(amount(earn.stacks())).append("). ");
 		}
-		copy.append("Max ").append(maxStacks).append(". ");
-		copy.append("After ").append(graceSeconds).append("s without gaining a point, you lose 1 per second.");
+		copy.append("Max ").append(amount(maxStacks)).append(". ");
+		copy.append("After ").append(graceSeconds)
+				.append("s without gaining a point, you lose ")
+				.append(String.format(Locale.ROOT, "%.1f", DECAY_PER_SECOND)).append(" per second.");
 		return copy.toString();
 	}
 

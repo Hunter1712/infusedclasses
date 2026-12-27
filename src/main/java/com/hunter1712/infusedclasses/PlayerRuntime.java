@@ -11,7 +11,7 @@ import java.util.Objects;
  *
  * <p>Time arrives as a parameter and the class whose passives these are is passed in too, so this
  * module holds no clock and no reference to anyone's choice. Stack storage lives in
- * {@link PassiveStacks}, ability windows in {@link AbilityWindows}, stance/flip/Streak in
+ * {@link PassiveStacks}, ability windows in {@link AbilityWindows}, stance/flip/Hot Hand in
  * {@link AbilityState}, and cooldowns in {@link Cooldowns}. This module coordinates them and
  * exposes one transient read: {@link #state}.
  *
@@ -37,7 +37,7 @@ public final class PlayerRuntime {
 			RotateAbility.Stance flipTarget,
 			RouletteAbility.Outcome rouletteOutcome,
 			RotateAbility.Stance stance,
-			int streak) {
+			double hotHand) {
 		/** Milliseconds left on a lane, 0 when ready. */
 		public long laneRemaining(Lane lane) {
 			return lanes.get(lane).remainingMs();
@@ -65,7 +65,7 @@ public final class PlayerRuntime {
 			if (!Objects.equals(flipTarget, prev.flipTarget())
 					|| !Objects.equals(rouletteOutcome, prev.rouletteOutcome())
 					|| !Objects.equals(stance, prev.stance())
-					|| streak != prev.streak()) {
+					|| Double.compare(hotHand, prev.hotHand()) != 0) {
 				return true;
 			}
 			for (Lane lane : Lane.values()) {
@@ -99,7 +99,7 @@ public final class PlayerRuntime {
 				windows.isLive(Lane.ROTATE, now) ? abilityState.flippedTo() : null,
 				windows.isLive(Lane.ROULETTE, now) ? abilityState.rouletteOutcome() : null,
 				abilityState.stance(),
-				abilityState.streak());
+				abilityState.hotHand());
 	}
 
 	/**
@@ -164,19 +164,19 @@ public final class PlayerRuntime {
 		windows.clear(lane);
 	}
 
-	/** One non-crit full hit loads the pocket: called by the hit settle with the plan's movement. */
-	public void bumpStreak() {
-		abilityState.bumpStreak();
+	/** One non-crit hit banks Hot Hand points equal to its swing charge, stopping at the rule's cap. */
+	public void bumpHotHand(double amount, long now, double cap) {
+		abilityState.bumpHotHand(amount, now, cap);
 	}
 
 	/** A landed crit spends the pocket: called by the hit settle with the plan's movement. */
-	public void resetStreak() {
-		abilityState.resetStreak();
+	public void resetHotHand() {
+		abilityState.resetHotHand();
 	}
 
 	/**
 	 * Reset for class switch and respawn: every lane, window, landing, the stance and the
-	 * Streak start empty. The adapter calls this, not ability callers.
+	 * Hot Hand start empty. The adapter calls this, not ability callers.
 	 */
 	public void resetAll() {
 		cooldowns.reset();
@@ -185,7 +185,7 @@ public final class PlayerRuntime {
 	}
 
 	/** Current stacks for a passive, 0 when never triggered. */
-	public int stacks(ConditionalPassive passive) {
+	public double stacks(ConditionalPassive passive) {
 		return passiveStacks.stacks(passive);
 	}
 
@@ -201,31 +201,32 @@ public final class PlayerRuntime {
 	}
 
 	/** One bar's whole wire read: the count, the grace remainder and the feed stamp. */
-	public record BarRead(int stacks, long graceRemainingMs, long graceStampMs) {
+	public record BarRead(double stacks, long graceRemainingMs, long graceStampMs) {
 		/** No bar at all, for a classless player. */
-		public static final BarRead NONE = new BarRead(0, 0L, 0L);
+		public static final BarRead NONE = new BarRead(0.0, 0L, 0L);
 	}
 
-	/** Bumps every passive on the given class whose earns name the trigger, each by its own amount.
-	 *  Unknown triggers, a missing class and trigger-less classes are inert.
-	 *  Only a full swing ({@code charge == 1.0}) earns stacks; spam earns zero.
-	 *  Callers with no swing (taken hits, tests) must pass {@code 1.0F} explicitly. */
+	/** Bumps every passive on the given class whose earns name the trigger, each by its own
+	 *  amount scaled by {@code charge} (part gain, ADR-0037): a 65% hit feeds 65% of the amount.
+	 *  Unknown triggers, a missing class, trigger-less classes and a zero charge are inert. */
 	public void onTrigger(ClassDefinition def, Trigger trigger, long now, float charge) {
 		passiveStacks.onTrigger(def, trigger, now, charge);
 	}
 
 	/** Spends up to {@code n} stacks through the passive applier's price: the amount actually spent, 0 when the bar is empty. */
-	public int spendStacks(ConditionalPassive passive, int n) {
+	public double spendStacks(ConditionalPassive passive, double n) {
 		return passiveStacks.spend(passive, n);
 	}
 
 	/**
-	 * The tick's bleed: one stack per whole second past the grace, for every passive on
-	 * the class. The applier runs this before reconciling, so a drained bar reconciles to
-	 * the row it names now and the Onslaught end reads the same count.
+	 * The tick's bleed: the shared decay rate per whole second past the grace, for every
+	 * passive on the class. The applier runs this before reconciling, so a drained bar
+	 * reconciles to the row it names now and the Onslaught end reads the same count.
 	 */
 	public void decay(ClassDefinition def, long now) {
 		passiveStacks.decay(def, now);
+		// Hot Hand bleeds under the same rule, on the classed tick the applier runs.
+		abilityState.decayHotHand(now);
 	}
 
 	/** Drops stacks for one class's passives: class switch leaves no stale counts behind. */

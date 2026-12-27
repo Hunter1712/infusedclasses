@@ -4,17 +4,17 @@ package com.hunter1712.infusedclasses;
 /**
  * Onslaught decisions: the Juggernaut's ultimate on {@code V}. The press needs 10
  * Momentum, arms its own 60s lane and stamps a 15s window; inside it every landed hit
- * deals x1.15 and each full-swing hit spends 2 stacks, and nothing feeds the bar —
- * dealt or taken. The window lasts the bar and the window, whichever empties first: a
- * spend down to zero ends it there and a bleed does too, on the tick that reads the
- * empty bar. Pure gate-and-arm shape on its own lane.
+ * deals x1.15 and pays 2 stacks scaled by swing charge (part gain, ADR-0037), and
+ * nothing feeds the bar. The window lasts the bar and the window, whichever empties
+ * first: a spend down to zero ends it there and a bleed does too, on the tick that
+ * reads the empty bar. Pure gate-and-arm shape on its own lane.
  */
 public final class OnslaughtAbility {
 	public static final String NAME = "Onslaught";
 	/** What arming the window needs: below this the press fizzles. */
-	public static final int MIN_STACKS = 10;
-	/** What each full-swing hit inside the window spends, for {@link #DEAL_MULT}. */
-	public static final int COST_PER_HIT = 2;
+	public static final double MIN_STACKS = 10.0;
+	/** What a full-power hit inside the window spends, for {@link #DEAL_MULT}; weaker hits pay by charge. */
+	public static final double COST_PER_HIT = 2.0;
 	/** Melee dealt mult while the window is live: x1.15, any charge. */
 	public static final double DEAL_MULT = 1.15;
 	/** Window in ticks: 15 seconds, cut short the moment its bar empties. */
@@ -25,9 +25,9 @@ public final class OnslaughtAbility {
 
 	/** Picker copy, generated from the numbers so it cannot drift from behaviour. */
 	public static String desc() {
-		return "Needs " + MIN_STACKS + " Momentum. For " + (WINDOW_TICKS / 20)
+		return "Needs " + ConditionalPassive.amount(MIN_STACKS) + " Momentum. For " + (WINDOW_TICKS / 20)
 				+ "s (or until Momentum runs out), hits deal x" + ConditionalPassive.amount(DEAL_MULT)
-				+ " damage. Each landed full-charge hit costs " + COST_PER_HIT
+				+ " damage. Each hit costs up to " + ConditionalPassive.amount(COST_PER_HIT)
 				+ " Momentum. No new Momentum gained. Use your Ultimate key. Ready again after "
 				+ (Lane.ONSLAUGHT.cooldownMs() / 1000) + "s.";
 	}
@@ -37,7 +37,7 @@ public final class OnslaughtAbility {
 	 * rejects silently first, then fewer than {@link #MIN_STACKS} fizzles. Pure and
 	 * read-only: only {@link #fire} arms the lane.
 	 */
-	static AbilityOutcome trigger(ClassDefinition def, long onslaughtRemaining, int stacks) {
+	static AbilityOutcome trigger(ClassDefinition def, long onslaughtRemaining, double stacks) {
 		return AbilityOutcome.gated(def, ClassRegistry.ONSLAUGHT_ABILITY, onslaughtRemaining,
 				stacks >= MIN_STACKS, new ChatLine(NAME + "!", ChatStyle.RED),
 				new ChatLine("Not enough Momentum", null));
@@ -50,7 +50,7 @@ public final class OnslaughtAbility {
 	 */
 	public static AbilityOutcome fire(ClassDefinition def, PlayerRuntime runtime, long now) {
 		ConditionalPassive momentum = def == null ? null : def.passiveForTrigger(Trigger.ON_HIT_DEALT);
-		int stacks = momentum == null ? 0 : runtime.stacks(momentum);
+		double stacks = momentum == null ? 0.0 : runtime.stacks(momentum);
 		AbilityOutcome result = trigger(def, runtime.state(now).laneRemaining(Lane.ONSLAUGHT), stacks);
 		if (result.fired()) {
 			runtime.arm(Lane.ONSLAUGHT, now, WINDOW_TICKS * 50L);
@@ -68,12 +68,12 @@ public final class OnslaughtAbility {
 	 * The plan reads this so a bar the world drained to zero prices nothing, even before
 	 * the end-if-drained tick lands.
 	 */
-	public static boolean liveFor(PlayerRuntime.State state, int stacks) {
+	public static boolean liveFor(PlayerRuntime.State state, double stacks) {
 		return windowLive(state) && stacks > 0;
 	}
 
 	/** Melee dealt mult while the window is live with a stack left: x1.15 any charge, 1.0 otherwise. */
-	public static double dealMult(PlayerRuntime.State state, int stacks) {
+	public static double dealMult(PlayerRuntime.State state, double stacks) {
 		return liveFor(state, stacks) ? DEAL_MULT : 1.0;
 	}
 

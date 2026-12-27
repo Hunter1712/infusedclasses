@@ -108,11 +108,11 @@ public record PlayerStatusPayload(
 		}
 		writeStance(buf, p.flipTarget());
 		writeOutcome(buf, p.rouletteOutcome());
-		buf.writeInt(p.bar().stacks());
+		buf.writeDouble(p.bar().stacks());
 		buf.writeLong(p.bar().graceRemainingMs());
 		buf.writeLong(p.bar().graceStampMs());
 		writeStance(buf, p.state().stance());
-		buf.writeInt(p.state().streak());
+		buf.writeDouble(p.state().hotHand());
 	}
 
 	/** Reads what {@link #encode} writes, in the same order; ProtocolTest's populated round trip pins the two. */
@@ -124,12 +124,12 @@ public record PlayerStatusPayload(
 		}
 		RotateAbility.Stance flipTarget = readStance(buf);
 		RouletteAbility.Outcome outcome = readOutcome(buf);
-		int momentumStacks = buf.readInt();
+		double momentumStacks = buf.readDouble();
 		long graceRemaining = buf.readLong();
 		long graceStamp = buf.readLong();
 		RotateAbility.Stance stance = readStance(buf);
-		int streak = buf.readInt();
-		PlayerRuntime.State state = new PlayerRuntime.State(lanes, flipTarget, outcome, stance, streak);
+		double hotHand = buf.readDouble();
+		PlayerRuntime.State state = new PlayerRuntime.State(lanes, flipTarget, outcome, stance, hotHand);
 		return new PlayerStatusPayload(classId, state,
 				new PlayerRuntime.BarRead(momentumStacks, graceRemaining, graceStamp));
 	}

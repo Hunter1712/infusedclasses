@@ -41,7 +41,7 @@ class OnslaughtAbilityTest {
 
 		assertFalse(result.fired());
 		assertEquals("Not enough Momentum", result.announcement().text());
-		assertEquals(9, runtime.stacks(momentum()));
+		assertEquals(9.0, runtime.stacks(momentum()), 1e-9);
 		assertEquals(0, runtime.state(0).laneRemaining(Lane.ONSLAUGHT));
 		assertEquals(0, runtime.state(0).lane(Lane.ONSLAUGHT).windowRemainingMs());
 	}
@@ -54,7 +54,7 @@ class OnslaughtAbilityTest {
 
 		assertTrue(result.fired());
 		assertEquals("Onslaught!", result.announcement().text());
-		assertEquals(10, runtime.stacks(momentum()), "the cast arms; each hit pays");
+		assertEquals(10.0, runtime.stacks(momentum()), 1e-9, "the cast arms; each hit pays");
 		assertEquals(Lane.ONSLAUGHT.cooldownMs(), runtime.state(0).laneRemaining(Lane.ONSLAUGHT));
 		assertEquals(OnslaughtAbility.WINDOW_TICKS * 50L,
 				runtime.state(0).lane(Lane.ONSLAUGHT).windowRemainingMs());
@@ -70,7 +70,7 @@ class OnslaughtAbilityTest {
 
 		assertFalse(second.fired());
 		assertNull(second.announcement());
-		assertEquals(1, runtime.stacks(momentum()));
+		assertEquals(1.0, runtime.stacks(momentum()), 1e-9);
 		assertEquals(Lane.ONSLAUGHT.cooldownMs() - 1_000,
 				runtime.state(1_000).laneRemaining(Lane.ONSLAUGHT));
 	}
@@ -84,7 +84,7 @@ class OnslaughtAbilityTest {
 
 		assertFalse(second.fired());
 		assertNull(second.announcement());
-		assertEquals(10, runtime.stacks(momentum()));
+		assertEquals(10.0, runtime.stacks(momentum()), 1e-9);
 		assertEquals(OnslaughtAbility.WINDOW_TICKS * 50L - 1_000,
 				runtime.state(1_000).lane(Lane.ONSLAUGHT).windowRemainingMs());
 	}
@@ -143,7 +143,7 @@ class OnslaughtAbilityTest {
 
 		assertTrue(copy.contains("Needs 10 Momentum"));
 		assertTrue(copy.contains("x1.15 damage"));
-		assertTrue(copy.contains("Each landed full-charge hit costs 2"));
+		assertTrue(copy.contains("Each hit costs up to 2 Momentum"));
 		assertTrue(copy.contains("or until Momentum runs out"));
 		assertTrue(copy.contains("Use your Ultimate key. Ready again after 60s"));
 	}

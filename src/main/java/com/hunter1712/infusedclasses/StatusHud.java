@@ -16,7 +16,8 @@ import java.util.Locale;
  * legend. The words are the owners' own: the {@link AbilityRoster} carries the ability
  * names, the stance its display name, the passive and the crit rule their own. Row order
  * is fixed: the anchored stance (Legionary), the signature row, the ultimate row, then
- * the state rows (Momentum with its checkpoint rider, Streak). The two slot rows are the class's shape —
+ * the state rows (Momentum with its checkpoint rider, Hot Hand; counts show one decimal).
+ * The two slot rows are the class's shape —
  * {@link BindMorph#shape} — the same value the keys fire from, so the stack cannot draw
  * one ultimate while the key fires another. Each lane line is its roster row's: the word,
  * the countdown, and whatever riders the row's rules draw beside them — usually a dotted
@@ -73,8 +74,8 @@ public final class StatusHud {
 			}
 			rows.add(new Row(List.copyOf(chips)));
 		}
-		if (def.critRule().hasDice() && status.state().streak() > 0) {
-			rows.add(new Row(List.of(new Chip(CritRule.STREAK, Integer.toString(status.state().streak()), true, false))));
+		if (def.critRule().hasDice() && status.state().hotHand() > 0) {
+			rows.add(new Row(List.of(new Chip(CritRule.HOT_HAND, oneDecimal(status.state().hotHand()), true, false))));
 		}
 		// A definition whose abilities map to no lane draws no row rather than a blank one.
 		rows.removeIf(row -> row.chips().isEmpty());
@@ -109,8 +110,13 @@ public final class StatusHud {
 	private static String momentumValue(PlayerStatusPayload status, long elapsed) {
 		long grace = status.bar().graceRemainingMs() - elapsed;
 		return grace > 0
-				? status.bar().stacks() + " \u00b7 " + countdown(grace)
-				: Integer.toString(status.bar().stacks());
+				? oneDecimal(status.bar().stacks()) + " \u00b7 " + countdown(grace)
+				: oneDecimal(status.bar().stacks());
+	}
+
+	/** A fractional count as the stack draws it: one decimal, so part stacks are visible (ADR-0037). */
+	static String oneDecimal(double value) {
+		return String.format(Locale.ROOT, "%.1f", value);
 	}
 
 	/** A lane chip: lit with its countdown while cooling, dim with no number the moment it is ready. */

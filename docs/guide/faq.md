@@ -35,20 +35,19 @@ to run `/class set <player> <class>` for you.
 ## Playing the game
 
 **My points are gone after I log out, die, or change class.**
-This is correct. Only your class choice is saved. Momentum points, Streak,
-stances, bonuses, and waits (cooldowns) are not saved. See
+This is correct. Only your class choice is saved. Momentum points, Hot
+Hand points, stances, bonuses, and waits (cooldowns) are not saved. See
 [stances-passives.md](stances-passives.md).
 
-**Quick clicks give me nothing.**
-Correct for your own hits. Only your full-charge hit (a hit with a fully
-charged attack) gains Momentum and can be a critical hit. Wait for the
-attack to charge between hits. But if another player hits you, a
-Juggernaut gains Momentum from any damaging hit, at any speed.
+**Quick clicks give me very little.**
+Hits earn by their swing charge. A hit at 65% charge gains 0.65 points
+and can be a critical hit. Waiting for a full charge earns more, but
+quick hits still earn something. Being hit gains nothing.
 
 **Onslaught did nothing, or said "Not enough Momentum".**
 Onslaught needs at least 10 Momentum. It also has a 60-second wait after
-each use. While Onslaught is active, each landed full-charge hit costs
-2 Momentum, and
+each use. While Onslaught is active, each hit costs Momentum by its
+charge (up to 2 points at full charge), and
 your hits deal x1.15 damage. You gain no new Momentum during this time.
 Onslaught ends after 15 seconds, or when your Momentum runs out.
 

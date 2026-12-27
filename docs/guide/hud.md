@@ -29,15 +29,15 @@ Each line shows a name, then a number.
 | Stance | — | `Gladius` or `Scutum` (no number) | — |
 | Ability 1 (Signature key) | `Offload` | `Rotate` | `Roulette` |
 | Ability 2 (Ultimate key) | `Onslaught` | `Aequilibrium` | `All In` |
-| Points | `Momentum` | — | `Streak` |
+| Points | `Momentum` | — | `Hot Hand` |
 
-Points lines show only when the points are above zero. The Momentum line
-shows your points. While the 5-second timer runs, it also shows that
-time (for example, `12 · 5s`). This number is the time before you start
-losing points. After that time, you lose 1 point per second, and the
-number is gone. At 15 points or more, it also shows your level name, for
-example `22 · 5s · Braced`. The Streak line shows a count of hits, not a
-percent.
+Points lines show only when the points are above zero, and counts show
+one decimal (for example, `12.6`). The Momentum line shows your points.
+While the 5-second timer runs, it also shows that time (for example,
+`12.0 · 5s`). This number is the time before you start losing points.
+After that time, you lose 1.0 points per second, and the number is gone.
+At 15 points or more, it also shows your level name, for example
+`22.0 · 5s · Braced`. The Hot Hand line shows points, not a percent.
 
 Extra numbers by class:
 

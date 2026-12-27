@@ -38,7 +38,7 @@ with the mod.
 
 - **Saved:** only the class choice. It stays after you log out and after
   you die, and it moves with your player data if you back up your world.
-- **Not saved:** points (Momentum, Streak), stances, bonuses, and waits
+- **Not saved:** points (Momentum, Hot Hand), stances, bonuses, and waits
   (cooldowns). They clear when you log out, die, or change class.
 
 It is safe to add this mod to a world you already play. Each player picks

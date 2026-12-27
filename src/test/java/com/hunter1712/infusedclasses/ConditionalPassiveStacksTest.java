@@ -10,19 +10,40 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * Conditional-passive stacks: the transient half of per-player state. Time is passed in rather
  * than read, so the feed, the per-second bleed and the price are asserted without waiting, and
  * the class is passed in rather than looked up, so this module holds no reference to a player's
- * choice. Stacks are addressed by the passive definition, the same way production does.
+ * choice. Stacks are addressed by the passive definition, the same way production does. Counts
+ * are fractional (ADR-0037): a dealt hit feeds its trigger amount scaled by swing charge.
  */
 class ConditionalPassiveStacksTest {
 
 	@Test
-	void hitDealtAndHitTakenEachFeedOne() {
+	void aFullChargeHitFeedsTheWholeAmount() {
 		PlayerRuntime runtime = new PlayerRuntime();
 		long base = 1_000_000L;
 
 		runtime.onTrigger(juggernaut(), Trigger.ON_HIT_DEALT, base, 1.0F);
-		runtime.onTrigger(juggernaut(), Trigger.ON_HIT_TAKEN, base, 1.0F);
 
-		assertEquals(2, runtime.stacks(momentum()));
+		assertEquals(1.0, runtime.stacks(momentum()), 1e-9);
+	}
+
+	@Test
+	void aPartChargeHitFeedsPartOfTheAmount() {
+		PlayerRuntime runtime = new PlayerRuntime();
+		long base = 1_000_000L;
+
+		runtime.onTrigger(juggernaut(), Trigger.ON_HIT_DEALT, base, 0.65F);
+
+		assertEquals(0.65, runtime.stacks(momentum()), 1e-6);
+	}
+
+	@Test
+	void aZeroChargeHitFeedsNothingAndStampsNothing() {
+		PlayerRuntime runtime = new PlayerRuntime();
+		long base = 1_000_000L;
+
+		runtime.onTrigger(juggernaut(), Trigger.ON_HIT_DEALT, base, 0.0F);
+
+		assertEquals(0.0, runtime.stacks(momentum()), 1e-9);
+		assertEquals(0, runtime.bar(momentum(), base).graceStampMs());
 	}
 
 	@Test
@@ -34,35 +55,35 @@ class ConditionalPassiveStacksTest {
 			runtime.onTrigger(juggernaut(), Trigger.ON_HIT_DEALT, base, 1.0F);
 		}
 
-		assertEquals(Momentum.MAX_STACKS, runtime.stacks(momentum()));
+		assertEquals(Momentum.MAX_STACKS, runtime.stacks(momentum()), 1e-9);
 	}
 
 	@Test
-	void spamFeedsNothing() {
+	void weakHitsFeedSlowlyInsteadOfNothing() {
 		PlayerRuntime runtime = new PlayerRuntime();
 
 		runtime.onTrigger(juggernaut(), Trigger.ON_HIT_DEALT, 0, 0.5F);
 
-		assertEquals(0, runtime.stacks(momentum()));
+		assertEquals(0.5, runtime.stacks(momentum()), 1e-6);
 	}
 
 	@Test
-	void unearnedTriggerAndMissingClassAreInert() {
+	void amountsComeFromThePassiveAndAMissingClassIsInert() {
 		PlayerRuntime runtime = new PlayerRuntime();
 		long base = 1_000_000L;
 
-		// Swift earns only dealt hits; a taken trigger earns nothing on it.
+		// Swift pays double per dealt hit, on its own shorter clock.
 		ConditionalPassive swift = new ConditionalPassive("Swift",
-				List.of(new ConditionalPassive.Earn(Trigger.ON_HIT_DEALT, 1)), 4,
-				List.of(new ConditionalPassive.Tier(2, "Quick", 0.5, -0.001, 0.25)), 2);
-		runtime.onTrigger(withPassives(swift), Trigger.ON_HIT_TAKEN, base, 1.0F);
+				List.of(new ConditionalPassive.Earn(Trigger.ON_HIT_DEALT, 2.0)), 4.0,
+				List.of(new ConditionalPassive.Tier(2.0, "Quick", 0.5, -0.001, 0.25)), 2);
+		runtime.onTrigger(withPassives(swift), Trigger.ON_HIT_DEALT, base, 1.0F);
 
-		assertEquals(0, runtime.stacks(swift));
+		assertEquals(2.0, runtime.stacks(swift), 1e-9);
 
 		PlayerRuntime noClass = new PlayerRuntime();
 		noClass.onTrigger(null, Trigger.ON_HIT_DEALT, base, 1.0F);
 
-		assertEquals(0, noClass.stacks(momentum()));
+		assertEquals(0.0, noClass.stacks(momentum()), 1e-9);
 	}
 
 	@Test
@@ -77,7 +98,7 @@ class ConditionalPassiveStacksTest {
 		// Stacks live in the transient half and never reach the saved payload: the whole
 		// persisted content is still the one choice id, however many stacks have been earned.
 		oldRuntime.onTrigger(juggernaut(), Trigger.ON_HIT_DEALT, System.currentTimeMillis(), 1.0F);
-		assertEquals(2, oldRuntime.stacks(momentum()));
+		assertEquals(2.0, oldRuntime.stacks(momentum()), 1e-9);
 		assertEquals(ClassRegistry.JUGGERNAUT.toString(), oldClasses.classId());
 
 		// The respawn copy carries the choice and nothing else, and reads back as the same id.
@@ -96,7 +117,7 @@ class ConditionalPassiveStacksTest {
 
 		runtime.decay(juggernaut(), base + 5_000);
 
-		assertEquals(1, runtime.stacks(momentum()));
+		assertEquals(1.0, runtime.stacks(momentum()), 1e-9);
 	}
 
 	@Test
@@ -108,13 +129,13 @@ class ConditionalPassiveStacksTest {
 		}
 
 		runtime.decay(juggernaut(), base + 5_001);
-		assertEquals(4, runtime.stacks(momentum()));
+		assertEquals(4.0, runtime.stacks(momentum()), 1e-9);
 
 		runtime.decay(juggernaut(), base + 6_000);
-		assertEquals(4, runtime.stacks(momentum()), "the next loss is not owed until its own second");
+		assertEquals(4.0, runtime.stacks(momentum()), 1e-9, "the next loss is not owed until its own second");
 
 		runtime.decay(juggernaut(), base + 6_001);
-		assertEquals(3, runtime.stacks(momentum()));
+		assertEquals(3.0, runtime.stacks(momentum()), 1e-9);
 	}
 
 	@Test
@@ -127,7 +148,22 @@ class ConditionalPassiveStacksTest {
 
 		runtime.decay(juggernaut(), base + 10_000);
 
-		assertEquals(0, runtime.stacks(momentum()));
+		assertEquals(0.0, runtime.stacks(momentum()), 1e-9);
+	}
+
+	@Test
+	void decayStopsAtAFractionalRemainder() {
+		PlayerRuntime runtime = new PlayerRuntime();
+		long base = 1_000_000L;
+		for (int i = 0; i < 7; i++) {
+			runtime.onTrigger(juggernaut(), Trigger.ON_HIT_DEALT, base, 1.0F);
+		}
+		runtime.onTrigger(juggernaut(), Trigger.ON_HIT_DEALT, base, 0.6F);
+
+		// 7.6 held: two owed seconds take 2.0 and keep the part stack.
+		runtime.decay(juggernaut(), base + 7_000);
+
+		assertEquals(5.6, runtime.stacks(momentum()), 1e-6);
 	}
 
 	@Test
@@ -140,10 +176,10 @@ class ConditionalPassiveStacksTest {
 		runtime.onTrigger(juggernaut(), Trigger.ON_HIT_DEALT, base + 4_000, 1.0F);
 		runtime.decay(juggernaut(), base + 8_000);
 
-		assertEquals(2, runtime.stacks(momentum()));
+		assertEquals(2.0, runtime.stacks(momentum()), 1e-9);
 
 		runtime.decay(juggernaut(), base + 9_001);
-		assertEquals(1, runtime.stacks(momentum()));
+		assertEquals(1.0, runtime.stacks(momentum()), 1e-9);
 	}
 
 	@Test
@@ -153,7 +189,7 @@ class ConditionalPassiveStacksTest {
 
 		runtime.decay(juggernaut(), 1_000_000);
 
-		assertEquals(0, runtime.stacks(momentum()));
+		assertEquals(0.0, runtime.stacks(momentum()), 1e-9);
 		assertEquals(0, runtime.bar(momentum(), 1_000_000).graceRemainingMs());
 		assertEquals(0, runtime.bar(momentum(), 1_000_000).graceStampMs());
 	}
@@ -165,13 +201,26 @@ class ConditionalPassiveStacksTest {
 			runtime.onTrigger(juggernaut(), Trigger.ON_HIT_DEALT, 0, 1.0F);
 		}
 
-		assertEquals(5, runtime.spendStacks(momentum(), 5));
-		assertEquals(2, runtime.stacks(momentum()));
+		assertEquals(5.0, runtime.spendStacks(momentum(), 5.0), 1e-9);
+		assertEquals(2.0, runtime.stacks(momentum()), 1e-9);
 
-		assertEquals(2, runtime.spendStacks(momentum(), 5));
-		assertEquals(0, runtime.stacks(momentum()));
+		assertEquals(2.0, runtime.spendStacks(momentum(), 5.0), 1e-9);
+		assertEquals(0.0, runtime.stacks(momentum()), 1e-9);
 
-		assertEquals(0, runtime.spendStacks(momentum(), 5));
+		assertEquals(0.0, runtime.spendStacks(momentum(), 5.0), 1e-9);
+	}
+
+	@Test
+	void aFractionalSpendKeepsTheExactRemainder() {
+		PlayerRuntime runtime = new PlayerRuntime();
+		for (int i = 0; i < 7; i++) {
+			runtime.onTrigger(juggernaut(), Trigger.ON_HIT_DEALT, 0, 1.0F);
+		}
+		runtime.onTrigger(juggernaut(), Trigger.ON_HIT_DEALT, 0, 0.6F);
+
+		// Offload's exact 5.0 spend keeps a 2.6 remainder: part stacks are real currency.
+		assertEquals(5.0, runtime.spendStacks(momentum(), 5.0), 1e-9);
+		assertEquals(2.6, runtime.stacks(momentum()), 1e-6);
 	}
 
 	@Test
@@ -182,51 +231,52 @@ class ConditionalPassiveStacksTest {
 			runtime.onTrigger(juggernaut(), Trigger.ON_HIT_DEALT, base, 1.0F);
 		}
 
-		assertEquals(5, runtime.spendStacks(momentum(), 5));
-		assertEquals(3, runtime.stacks(momentum()));
+		assertEquals(5.0, runtime.spendStacks(momentum(), 5.0), 1e-9);
+		assertEquals(3.0, runtime.stacks(momentum()), 1e-9);
 
 		// The feed stamp still runs from the last hit, not from the spend.
 		runtime.decay(juggernaut(), base + 5_001);
-		assertEquals(2, runtime.stacks(momentum()));
+		assertEquals(2.0, runtime.stacks(momentum()), 1e-9);
 	}
 
 	@Test
 	void theDecayStepIsPureAndCoversWholeSeconds() {
-		assertEquals(new PassiveStacks.Decay(3, 5_000, 0), PassiveStacks.nextDecay(3, 5_000, 4_000));
-		assertEquals(new PassiveStacks.Decay(3, 5_000, 0), PassiveStacks.nextDecay(3, 5_000, 5_000));
-		assertEquals(new PassiveStacks.Decay(2, 6_000, 1), PassiveStacks.nextDecay(3, 5_000, 5_001));
-		assertEquals(new PassiveStacks.Decay(2, 6_000, 1), PassiveStacks.nextDecay(3, 5_000, 6_000));
-		assertEquals(new PassiveStacks.Decay(1, 7_000, 2), PassiveStacks.nextDecay(3, 5_000, 6_001));
-		assertEquals(new PassiveStacks.Decay(0, 0, 3), PassiveStacks.nextDecay(3, 5_000, 7_001));
-		assertEquals(new PassiveStacks.Decay(0, 0, 0), PassiveStacks.nextDecay(0, 5_000, 9_000));
+		assertEquals(new PassiveStacks.Decay(3.0, 5_000, 0.0), PassiveStacks.nextDecay(3.0, 5_000, 4_000));
+		assertEquals(new PassiveStacks.Decay(3.0, 5_000, 0.0), PassiveStacks.nextDecay(3.0, 5_000, 5_000));
+		assertEquals(new PassiveStacks.Decay(2.0, 6_000, 1.0), PassiveStacks.nextDecay(3.0, 5_000, 5_001));
+		assertEquals(new PassiveStacks.Decay(2.0, 6_000, 1.0), PassiveStacks.nextDecay(3.0, 5_000, 6_000));
+		assertEquals(new PassiveStacks.Decay(1.0, 7_000, 2.0), PassiveStacks.nextDecay(3.0, 5_000, 6_001));
+		assertEquals(new PassiveStacks.Decay(0.0, 0, 3.0), PassiveStacks.nextDecay(3.0, 5_000, 7_001));
+		assertEquals(new PassiveStacks.Decay(0.0, 0, 0.0), PassiveStacks.nextDecay(0.0, 5_000, 9_000));
+		assertEquals(new PassiveStacks.Decay(0.0, 0, 0.6), PassiveStacks.nextDecay(0.6, 5_000, 9_000));
 	}
 
 	@Test
 	void capAndGraceComeFromThePassiveNotFromThisModule() {
 		ConditionalPassive swift = new ConditionalPassive("Swift",
-				List.of(new ConditionalPassive.Earn(Trigger.ON_HIT_TAKEN, 1)), 4,
-				List.of(new ConditionalPassive.Tier(2, "Quick", 0.5, -0.001, 0.25)), 2);
+				List.of(new ConditionalPassive.Earn(Trigger.ON_HIT_DEALT, 1.0)), 4.0,
+				List.of(new ConditionalPassive.Tier(2.0, "Quick", 0.5, -0.001, 0.25)), 2);
 		ClassDefinition def = withPassives(swift);
 		PlayerRuntime runtime = new PlayerRuntime();
 		long base = 1_000_000L;
 
 		for (int i = 0; i < 6; i++) {
-			runtime.onTrigger(def, Trigger.ON_HIT_TAKEN, base, 1.0F);
+			runtime.onTrigger(def, Trigger.ON_HIT_DEALT, base, 1.0F);
 		}
-		assertEquals(4, runtime.stacks(swift));
+		assertEquals(4.0, runtime.stacks(swift), 1e-9);
 
 		runtime.decay(def, base + 2_000);
-		assertEquals(4, runtime.stacks(swift), "still inside its own two-second grace");
+		assertEquals(4.0, runtime.stacks(swift), 1e-9, "still inside its own two-second grace");
 
 		runtime.decay(def, base + 2_001);
-		assertEquals(3, runtime.stacks(swift), "past grace, one per second");
+		assertEquals(3.0, runtime.stacks(swift), 1e-9, "past grace, one per second");
 	}
 
 	@Test
-	void eachPassiveIsCountedSeparatelyAndOnlyForItsOwnTrigger() {
+	void eachPassiveIsCountedSeparatelyByItsOwnAmount() {
 		ConditionalPassive swift = new ConditionalPassive("Swift",
-				List.of(new ConditionalPassive.Earn(Trigger.ON_HIT_TAKEN, 1)), 4,
-				List.of(new ConditionalPassive.Tier(2, "Quick", 0.5, -0.001, 0.25)), 2);
+				List.of(new ConditionalPassive.Earn(Trigger.ON_HIT_DEALT, 1.0)), 4.0,
+				List.of(new ConditionalPassive.Tier(2.0, "Quick", 0.5, -0.001, 0.25)), 2);
 		ClassDefinition def = withPassives(momentum(), swift);
 		PlayerRuntime runtime = new PlayerRuntime();
 		long base = 1_000_000L;
@@ -234,12 +284,8 @@ class ConditionalPassiveStacksTest {
 		runtime.onTrigger(def, Trigger.ON_HIT_DEALT, base, 1.0F);
 		runtime.onTrigger(def, Trigger.ON_HIT_DEALT, base, 1.0F);
 
-		assertEquals(2, runtime.stacks(momentum()));
-		assertEquals(0, runtime.stacks(swift));
-
-		runtime.onTrigger(def, Trigger.ON_HIT_TAKEN, base, 1.0F);
-
-		assertEquals(1, runtime.stacks(swift));
+		assertEquals(2.0, runtime.stacks(momentum()), 1e-9);
+		assertEquals(2.0, runtime.stacks(swift), 1e-9);
 	}
 
 	private static ClassDefinition juggernaut() {

@@ -12,7 +12,7 @@ import java.util.Map;
  * always-on heavy chassis) plus one Momentum bar, and the Offload/Onslaught pair that
  * spends it. Legionary carries Rotate plus the Impetus/Testudo flip buffs and the
  * Aequilibrium oath ultimate; its stances are transient auras, not passives. Gambler
- * carries the free Roulette wheel and All In, with Crooked Dice and Streak generated
+ * carries the free Roulette wheel and All In, with Crooked Dice and Hot Hand generated
  * from its crit rule and rendering as its passives.
  */
 public final class ClassRegistry {

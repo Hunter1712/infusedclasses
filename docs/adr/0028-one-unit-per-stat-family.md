@@ -25,9 +25,11 @@ evaluated at `base x 1`. A first-cut budget model (`.scratch/balance-pass/`) put
    from their lanes.
 3. **Onslaught splits pay from price.** The mult pays on any landed hit while the window is live;
    the 2-stack price stays per full-swing hit; the window and bar rules are unchanged.
+   *(revised by ADR-0037: the price is now 2 × charge per hit)*
 4. **The curve retires, the gate moves.** `BonusCurve` is deleted with `bonusFor` and its tests;
    `FullSwing.isFull(charge)` (exact `>= 1.0F`) is the one gate, still shared by the stack feed,
-   the crit roll and the Onslaught price.
+   the crit roll and the Onslaught price. *(revised by ADR-0037: the gate is deleted; charge
+   scales every per-hit reward linearly)*
 5. **Movement speed is flat, and the copy says so.** `Momentum` `-0.005/-0.01/-0.015`, `Scutum`
    `-0.005`, `Offload` `+0.01`, `Haste` `+0.02`; `ConditionalPassive.percent` is deleted, so no
    movement row claims a percentage again.
