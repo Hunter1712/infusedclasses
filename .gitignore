@@ -6,6 +6,7 @@ logs/
 .vscode/
 out/
 run/
+jdk-25.0.5.1/
 *.class
 *.log
 .DS_Store
