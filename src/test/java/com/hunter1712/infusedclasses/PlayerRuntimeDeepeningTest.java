@@ -11,15 +11,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Per-passive bleed, the lane-keyed arms, the bar's spend/end verbs and the one-state read. */
 class PlayerRuntimeDeepeningTest {
-	/** A trigger of our own, so per-passive bleed can be read off a passive the registry never carries. */
-	private static final Trigger ON_LAND = new Trigger("on_land", "Land a swing");
-
 	private static ConditionalPassive momentum() {
 		return ClassRegistry.byId(ClassRegistry.JUGGERNAUT).passives().get(0);
 	}
 
 	private static ConditionalPassive swift() {
-		return new ConditionalPassive("Swift", List.of(new ConditionalPassive.Earn(ON_LAND, 1)), 6,
+		// Fed by the same trigger as Momentum, on its own shorter grace clock.
+		return new ConditionalPassive("Swift", List.of(new ConditionalPassive.Earn(Trigger.ON_HIT_DEALT, 1)), 6,
 				List.of(new ConditionalPassive.Tier(2, "Quick", 0.5, -0.001, 0.25)), 2);
 	}
 
@@ -34,19 +32,18 @@ class PlayerRuntimeDeepeningTest {
 		ClassDefinition def = withPassives(momentum(), swift);
 		PlayerRuntime runtime = new PlayerRuntime();
 		long base = 1_000_000L;
-		runtime.onTrigger(def, Trigger.ON_HIT_DEALT, base, 1.0F);
 		for (int i = 0; i < 5; i++) {
-			runtime.onTrigger(def, ON_LAND, base, 1.0F);
+			runtime.onTrigger(def, Trigger.ON_HIT_DEALT, base, 1.0F);
 		}
 
 		runtime.decay(def, base + 3_000);
 
-		assertEquals(1, runtime.stacks(momentum()), "Momentum's own 5s grace still holds");
+		assertEquals(5, runtime.stacks(momentum()), "Momentum's own 5s grace still holds");
 		assertEquals(4, runtime.stacks(swift), "Swift's own 2s grace already bled one");
 
 		runtime.decay(def, base + 6_000);
 
-		assertEquals(0, runtime.stacks(momentum()));
+		assertEquals(4, runtime.stacks(momentum()));
 		assertEquals(1, runtime.stacks(swift));
 	}
 
@@ -57,8 +54,8 @@ class PlayerRuntimeDeepeningTest {
 		PlayerRuntime runtime = new PlayerRuntime();
 		long base = 1_000_000L;
 		runtime.onTrigger(both, Trigger.ON_HIT_DEALT, base, 1.0F);
-		runtime.onTrigger(both, ON_LAND, base, 1.0F);
 		assertEquals(1, runtime.stacks(momentum()));
+		assertEquals(1, runtime.stacks(swift));
 
 		runtime.clear(withPassives(momentum()));
 

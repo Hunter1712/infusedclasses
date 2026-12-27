@@ -24,7 +24,7 @@ class ClassSwitchCleanupTest {
 	}
 
 	private static List<String> ids(ClassDefinition oldDef, ClassDefinition newDef) {
-		return PassiveApplier.cleanupFor(oldDef, newDef).stream()
+		return PassiveSweep.sweepFor(oldDef, newDef).stream()
 				.map(PassiveEffect.Modifier::modifierId)
 				.map(Object::toString)
 				.map(id -> id.substring(id.indexOf(':') + 1))
@@ -89,7 +89,7 @@ class ClassSwitchCleanupTest {
 	void everyRemovedEntryNamesAnAttributeAndIsListedOnce() {
 		for (ClassDefinition oldDef : ClassRegistry.all()) {
 			for (ClassDefinition newDef : ClassRegistry.all()) {
-				List<PassiveEffect.Modifier> stale = PassiveApplier.cleanupFor(oldDef, newDef);
+				List<PassiveEffect.Modifier> stale = PassiveSweep.sweepFor(oldDef, newDef);
 				for (PassiveEffect.Modifier modifier : stale) {
 					org.junit.jupiter.api.Assertions.assertNotNull(modifier.attribute(), modifier.modifierId().toString());
 				}

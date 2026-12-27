@@ -22,10 +22,6 @@ public final class PlayerClasses {
 		return classId != null;
 	}
 
-	public String writeId() {
-		return classId;
-	}
-
 	public void readId(String id) {
 		ClassDefinition def = id == null ? null : ClassRegistry.byId(id);
 		classId = def == null ? null : def.id();

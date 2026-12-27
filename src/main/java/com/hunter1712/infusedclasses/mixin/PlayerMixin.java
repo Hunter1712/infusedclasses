@@ -42,7 +42,7 @@ public abstract class PlayerMixin implements PlayerClassAccess, SwingChargeAcces
 
 	@Inject(method = "addAdditionalSaveData", at = @At("TAIL"))
 	private void infusedclasses$write(ValueOutput output, CallbackInfo ci) {
-		String id = infusedclasses$classes.writeId();
+		String id = infusedclasses$classes.classId();
 		if (id != null) {
 			output.putString(PlayerClasses.NBT_KEY, id);
 		}

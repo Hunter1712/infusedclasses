@@ -91,24 +91,23 @@ class ClassRegistryTest {
 	@Test
 	void passiveCopyIsGeneratedFromItsOwnNumbersAndItsTriggersOwnWords() {
 		ConditionalPassive swift = new ConditionalPassive("Swift",
-				List.of(new ConditionalPassive.Earn(new Trigger("on_land", "Land a swing"), 1)), 4,
+				List.of(new ConditionalPassive.Earn(Trigger.ON_HIT_TAKEN, 1)), 4,
 				List.of(new ConditionalPassive.Tier(2, "Quick", 0.5, -0.001, 0.25)), 3);
 
-		// The words ride the earns: an on_land passive is described by its own, never as a hit.
-		assertEquals("Land a swing: +1. Max 4. 3s no feed: -1/s.", swift.rulesDesc());
+		// The words ride the earns: a taken-hit passive is described by its own, never as dealt.
+		assertEquals("Take a hit: +1. Max 4. 3s no feed: -1/s.", swift.rulesDesc());
 		assertEquals("+0.5 armor, -0.001 speed, +0.25 knockback resistance.",
 				swift.tierDesc(swift.tiers().get(0)));
-		assertFalse(swift.rulesDesc().contains("hit"));
+		assertFalse(swift.rulesDesc().contains("Land a hit"));
 	}
 
 	@Test
 	void playerClassIdRoundTripsThroughString() {
 		PlayerClasses classes = new PlayerClasses();
 
-		assertNull(classes.writeId());
+		assertNull(classes.classId());
 		classes.readId("infusedclasses:juggernaut");
 		assertEquals(ClassRegistry.JUGGERNAUT, classes.classId());
-		assertEquals("infusedclasses:juggernaut", classes.writeId());
 
 		classes.readId("infusedclasses:bard");
 		assertNull(classes.classId());

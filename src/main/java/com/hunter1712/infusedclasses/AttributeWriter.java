@@ -9,6 +9,9 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
 /**
  * Attribute writer mechanics: the single place modifiers are written and removed.
  * Writes only what the decision names, and only when it differs from what is applied,
@@ -19,6 +22,9 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
  * turns the decision's {@link AttributeRef} into a registry key.
  */
 final class AttributeWriter {
+	/** Parsed ids, cached: the tick writes the same handful of modifier ids every tick. */
+	private static final Map<String, Identifier> IDS = new ConcurrentHashMap<>();
+
 	private AttributeWriter() {
 	}
 
@@ -51,7 +57,7 @@ final class AttributeWriter {
 	}
 
 	private static Identifier modifierId(String id) {
-		return Identifier.parse(id);
+		return IDS.computeIfAbsent(id, Identifier::parse);
 	}
 
 	private static AttributeInstance attribute(ServerPlayer player, AttributeRef ref) {

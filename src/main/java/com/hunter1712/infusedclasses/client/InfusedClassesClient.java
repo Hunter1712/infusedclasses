@@ -1,11 +1,11 @@
 package com.hunter1712.infusedclasses.client;
 
 import com.hunter1712.infusedclasses.ClassConfirmedPayload;
+import com.hunter1712.infusedclasses.InfusedClasses;
 import com.hunter1712.infusedclasses.OpenClassScreenPayload;
 import com.hunter1712.infusedclasses.PlayerStatusPayload;
-import com.hunter1712.infusedclasses.UltimatePayload;
 import com.hunter1712.infusedclasses.SelectClassPayload;
-import com.hunter1712.infusedclasses.SignaturePayload;
+import com.hunter1712.infusedclasses.SlotPayload;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
@@ -40,7 +40,7 @@ public class InfusedClassesClient implements ClientModInitializer {
 
 		ClientPlayNetworking.registerGlobalReceiver(PlayerStatusPayload.TYPE,
 				(PlayerStatusPayload payload, ClientPlayNetworking.Context context) -> context.client()
-						.execute(() -> StatusStore.accept(payload, now())));
+						.execute(() -> StatusStore.accept(payload, InfusedClasses.now())));
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> StatusStore.clear());
 
 		// The stack on screen: one element under its own id; what draws and what hides lives inside it.
@@ -56,20 +56,15 @@ public class InfusedClassesClient implements ClientModInitializer {
 				return;
 			}
 			while (signatureKey.consumeClick()) {
-				ClientPlayNetworking.send(new SignaturePayload());
+				ClientPlayNetworking.send(new SlotPayload(false));
 			}
 			while (ultimateKey.consumeClick()) {
-				ClientPlayNetworking.send(new UltimatePayload());
+				ClientPlayNetworking.send(new SlotPayload(true));
 			}
 		});
 	}
 
 	public static void pickClass(String id) {
 		ClientPlayNetworking.send(new SelectClassPayload(id));
-	}
-
-	/** Monotonic millis for the HUD's local interpolation anchor; no clock crosses the wire. */
-	static long now() {
-		return System.nanoTime() / 1_000_000L;
 	}
 }

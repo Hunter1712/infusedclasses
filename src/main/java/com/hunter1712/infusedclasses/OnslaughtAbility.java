@@ -36,16 +36,9 @@ public final class OnslaughtAbility {
 	 * read-only: only {@link #fire} arms the lane.
 	 */
 	static AbilityOutcome trigger(ClassDefinition def, long onslaughtRemaining, int stacks) {
-		if (def == null || !def.hasAbility(ClassRegistry.ONSLAUGHT_ABILITY)) {
-			return AbilityOutcome.rejected();
-		}
-		if (onslaughtRemaining > 0) {
-			return AbilityOutcome.rejected();
-		}
-		if (stacks < MIN_STACKS) {
-			return AbilityOutcome.fizzled(new ChatLine("No Momentum", null));
-		}
-		return AbilityOutcome.fired(new ChatLine(NAME + "!", ChatStyle.RED));
+		return AbilityOutcome.gated(def, ClassRegistry.ONSLAUGHT_ABILITY, onslaughtRemaining,
+				stacks >= MIN_STACKS, new ChatLine(NAME + "!", ChatStyle.RED),
+				new ChatLine("No Momentum", null));
 	}
 
 	/**

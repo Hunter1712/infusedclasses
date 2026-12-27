@@ -18,20 +18,20 @@ class ProtocolTest {
 		Set<Identifier> ids = new HashSet<>(Set.of(
 				SelectClassPayload.TYPE.id(),
 				OpenClassScreenPayload.TYPE.id(),
-				UltimatePayload.TYPE.id(),
+				SlotPayload.TYPE.id(),
 				ClassConfirmedPayload.TYPE.id(),
 				PlayerStatusPayload.TYPE.id()));
 
 		assertEquals(5, ids.size());
 		for (Identifier id : ids) {
-			assertEquals(InfusedClasses.MOD_ID, id.getNamespace());
+			assertEquals(ModIds.MOD_ID, id.getNamespace());
 		}
 	}
 
 	@Test
 	void rushPayloadHasItsOwnChannel() {
-		assertEquals("infusedclasses:signature", SignaturePayload.TYPE.id().toString());
-		assertEquals(InfusedClasses.MOD_ID, SignaturePayload.TYPE.id().getNamespace());
+		assertEquals("infusedclasses:slot", SlotPayload.TYPE.id().toString());
+		assertEquals(ModIds.MOD_ID, SlotPayload.TYPE.id().getNamespace());
 	}
 
 	@Test
@@ -98,14 +98,12 @@ class ProtocolTest {
 			assertEquals(new ClassConfirmedPayload(), decoded3);
 
 			buf.clear();
-			UltimatePayload.STREAM_CODEC.encode(buf, new UltimatePayload());
-			UltimatePayload ultimateDecoded = UltimatePayload.STREAM_CODEC.decode(buf);
-			assertEquals(new UltimatePayload(), ultimateDecoded);
+			SlotPayload.STREAM_CODEC.encode(buf, new SlotPayload(true));
+			assertEquals(new SlotPayload(true), SlotPayload.STREAM_CODEC.decode(buf));
 
 			buf.clear();
-			SignaturePayload.STREAM_CODEC.encode(buf, new SignaturePayload());
-			SignaturePayload signatureDecoded = SignaturePayload.STREAM_CODEC.decode(buf);
-			assertEquals(new SignaturePayload(), signatureDecoded);
+			SlotPayload.STREAM_CODEC.encode(buf, new SlotPayload(false));
+			assertEquals(new SlotPayload(false), SlotPayload.STREAM_CODEC.decode(buf));
 		} finally {
 			buf.release();
 		}

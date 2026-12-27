@@ -1,6 +1,7 @@
 package com.hunter1712.infusedclasses.client;
 
 import com.hunter1712.infusedclasses.InfusedClasses;
+import com.hunter1712.infusedclasses.ModIds;
 import com.hunter1712.infusedclasses.PlayerStatusPayload;
 import com.hunter1712.infusedclasses.StatusHud;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
@@ -30,7 +31,7 @@ import java.util.List;
  */
 public final class StatusHudElement implements HudElement {
 	/** This element's own id in the fabric HUD registry. */
-	static final Identifier ID = Identifier.fromNamespaceAndPath(InfusedClasses.MOD_ID, "status");
+	static final Identifier ID = Identifier.fromNamespaceAndPath(ModIds.MOD_ID, "status");
 
 	/** The pad between the stack and the left screen edge. */
 	private static final int EDGE_PAD = 4;
@@ -53,7 +54,7 @@ public final class StatusHudElement implements HudElement {
 			return;
 		}
 		draw(graphics, minecraft.font,
-				StatusHud.rows(status, StatusStore.elapsed(InfusedClassesClient.now())));
+				StatusHud.rows(status, StatusStore.elapsed(InfusedClasses.now())));
 	}
 
 	/** The whole stack: rows top-down, the block centred on the screen's left edge. */

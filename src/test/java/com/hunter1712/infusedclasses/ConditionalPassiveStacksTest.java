@@ -13,10 +13,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * choice. Stacks are addressed by the passive definition, the same way production does.
  */
 class ConditionalPassiveStacksTest {
-	/** A trigger of our own, so per-passive counting can be read off a passive the registry never carries. */
-	private static final Trigger ON_LAND = new Trigger("on_land", "Land a swing");
-	/** A trigger nothing in the mod emits: feeding it must earn nothing. */
-	private static final Trigger NEVER_EMITTED = new Trigger("on_death", "Die");
+	/** The second earner, so per-passive counting can be read off a passive the registry never carries. */
+	private static final Trigger ON_LAND = Trigger.ON_HIT_TAKEN;
 
 	@Test
 	void hitDealtAndHitTakenEachFeedOne() {
@@ -51,13 +49,17 @@ class ConditionalPassiveStacksTest {
 	}
 
 	@Test
-	void unknownTriggerAndMissingClassAreInert() {
+	void unearnedTriggerAndMissingClassAreInert() {
 		PlayerRuntime runtime = new PlayerRuntime();
 		long base = 1_000_000L;
 
-		runtime.onTrigger(juggernaut(), NEVER_EMITTED, base, 1.0F);
+		// Swift earns only dealt hits; a taken trigger earns nothing on it.
+		ConditionalPassive swift = new ConditionalPassive("Swift",
+				List.of(new ConditionalPassive.Earn(Trigger.ON_HIT_DEALT, 1)), 4,
+				List.of(new ConditionalPassive.Tier(2, "Quick", 0.5, -0.001, 0.25)), 2);
+		runtime.onTrigger(withPassives(swift), Trigger.ON_HIT_TAKEN, base, 1.0F);
 
-		assertEquals(0, runtime.stacks(momentum()));
+		assertEquals(0, runtime.stacks(swift));
 
 		PlayerRuntime noClass = new PlayerRuntime();
 		noClass.onTrigger(null, Trigger.ON_HIT_DEALT, base, 1.0F);
@@ -72,19 +74,19 @@ class ConditionalPassiveStacksTest {
 		PlayerRuntime oldRuntime = new PlayerRuntime();
 		oldRuntime.onTrigger(juggernaut(), Trigger.ON_HIT_DEALT, System.currentTimeMillis(), 1.0F);
 
-		assertEquals(ClassRegistry.JUGGERNAUT.toString(), oldClasses.writeId());
+		assertEquals(ClassRegistry.JUGGERNAUT.toString(), oldClasses.classId());
 
 		// Stacks live in the transient half and never reach the saved payload: the whole
 		// persisted content is still the one choice id, however many stacks have been earned.
 		oldRuntime.onTrigger(juggernaut(), Trigger.ON_HIT_DEALT, System.currentTimeMillis(), 1.0F);
 		assertEquals(2, oldRuntime.stacks(momentum()));
-		assertEquals(ClassRegistry.JUGGERNAUT.toString(), oldClasses.writeId());
+		assertEquals(ClassRegistry.JUGGERNAUT.toString(), oldClasses.classId());
 
 		// The respawn copy carries the choice and nothing else, and reads back as the same id.
 		PlayerClasses newClasses = new PlayerClasses();
 		newClasses.copyFrom(oldClasses);
 
-		assertEquals(ClassRegistry.JUGGERNAUT.toString(), newClasses.writeId());
+		assertEquals(ClassRegistry.JUGGERNAUT.toString(), newClasses.classId());
 		assertEquals(ClassRegistry.JUGGERNAUT, newClasses.currentDefinition().id());
 	}
 

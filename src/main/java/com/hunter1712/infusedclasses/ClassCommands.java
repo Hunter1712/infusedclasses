@@ -81,7 +81,7 @@ public final class ClassCommands {
 	/** The picker signal: the player's current class id, empty when none. One grant per open. */
 	static void openPicker(ServerPlayer player) {
 		PickerGrants.grant(player.getUUID());
-		String current = PlayerClassAccess.of(player).writeId();
+		String current = PlayerClassAccess.of(player).classId();
 		ServerPlayNetworking.send(player, new OpenClassScreenPayload(current == null ? "" : current));
 	}
 

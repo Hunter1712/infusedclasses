@@ -72,17 +72,6 @@ public final class RouletteAbility {
 		}
 	}
 
-	/** What firing should do. {@code band} is the landed outcome on fire, null on rejects. */
-	public record Result(AbilityOutcome outcome, Outcome band) {
-		public static Result fired(Outcome band) {
-			return new Result(AbilityOutcome.fired(new ChatLine(band.label() + "!", null)), band);
-		}
-
-		public static Result rejected() {
-			return new Result(AbilityOutcome.rejected(), null);
-		}
-	}
-
 	private static final PassiveEffect.Modifier WARD_PLATE =
 			new PassiveEffect.Modifier(ClassRegistry.ARMOR, WARD_ID, WARD_ARMOR);
 	private static final PassiveEffect.Modifier HASTE_ALACRITY =
@@ -141,28 +130,24 @@ public final class RouletteAbility {
 	 * Decides spinning for Gamblers off cooldown: the outcome is already cut from the
 	 * caller's roll. Pure and read-only: only {@link #fire} arms the lane and window.
 	 */
-	static Result trigger(ClassDefinition def, long rouletteRemaining, float roll) {
-		if (def == null || !def.hasAbility(ClassRegistry.ROULETTE_ABILITY)) {
-			return Result.rejected();
-		}
-		if (rouletteRemaining > 0) {
-			return Result.rejected();
-		}
-		return Result.fired(outcomeFor(roll));
+	static AbilityOutcome trigger(ClassDefinition def, long rouletteRemaining, float roll) {
+		Outcome band = outcomeFor(roll);
+		return AbilityOutcome.gated(def, ClassRegistry.ROULETTE_ABILITY, rouletteRemaining, true,
+				new ChatLine(band.label() + "!", null), null);
 	}
 
 	/**
 	 * Arms the lane and stamps the outcome window together on a fired press; rejected
 	 * presses leave both untouched. The arm reads the same lane and now the trigger
 	 * just checked, so it cannot fail. Free: no HP is spent, checked or touched anywhere.
-	 * Returns the shared outcome envelope; the landed band is the runtime's read.
+	 * The landed band is the roll's own cut, recomputed from the same roll.
 	 */
 	public static AbilityOutcome fire(ClassDefinition def, PlayerRuntime runtime, long now, float roll) {
-		Result result = trigger(def, runtime.state(now).laneRemaining(Lane.ROULETTE), roll);
-		if (result.outcome().fired()) {
-			runtime.roulette(now, result.band());
+		AbilityOutcome result = trigger(def, runtime.state(now).laneRemaining(Lane.ROULETTE), roll);
+		if (result.fired()) {
+			runtime.roulette(now, outcomeFor(roll));
 		}
-		return result.outcome();
+		return result;
 	}
 
 	/** Melee dealt mult of the live spin, 1.0 when no outcome window is live. Read by the melee plan. */

@@ -88,10 +88,13 @@ final class ServerEvents {
 					context.responseSender().sendPacket(new ClassConfirmedPayload());
 				}));
 
-		ServerPlayNetworking.registerGlobalReceiver(SignaturePayload.TYPE, (payload, context) -> context.server()
-				.execute(() -> SlotPresses.pressSignature(context.player())));
-
-		ServerPlayNetworking.registerGlobalReceiver(UltimatePayload.TYPE, (payload, context) -> context.server()
-				.execute(() -> SlotPresses.pressUltimate(context.player())));
+		ServerPlayNetworking.registerGlobalReceiver(SlotPayload.TYPE, (payload, context) -> context.server()
+				.execute(() -> {
+					if (payload.ultimate()) {
+						SlotPresses.pressUltimate(context.player());
+					} else {
+						SlotPresses.pressSignature(context.player());
+					}
+				}));
 	}
 }

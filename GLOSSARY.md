@@ -34,7 +34,7 @@ write every wanted row, then remove every id in the family's full set that the w
 not name. Each tick runs the bleed (`PlayerRuntime.decay`), each bar's own rows for its
 current count (`ConditionalPassive.barRows`), each always-on chassis row (`Burden`), then the
 window-aura families. A class switch removes what the old class wrote but the
-new one does not carry — the pure `cleanupFor(oldDef, newDef)` answers every modifier of that
+new one does not carry — the pure `PassiveSweep.sweepFor(oldDef, newDef)` answers every modifier of that
 list, keyed by id, and `onClassChanged` only removes what it answered — then drops the old
 stacks and resets the lanes. The hit settle belongs to the melee plan (see `Melee plan`).
 _Avoid_: passive system, stat updater
@@ -415,7 +415,7 @@ bar passes. Aequilibrium's plate is its own family on the shared oath window
 and Offload's loosened pair are theirs (`RouletteAbility.windowFamily`,
 `OffloadAbility.windowFamily`). Each family carries its full modifier set, so the write and
 remove sides cannot drift. Leaving the class
-takes them all off through `onClassChanged`, which removes exactly `cleanupFor`'s answer.
+takes them all off through `onClassChanged`, which removes exactly `PassiveSweep.sweepFor`'s answer.
 _Avoid_: stance system, aura updater
 
 **Bind morph** (`BindMorph`):
@@ -492,7 +492,7 @@ _Avoid_: selection (ambiguous with the picker's selection), equipped class
 **Class choice module** (`PlayerClasses`):
 The module that owns the class choice and nothing else: the id, validation, and the round-trip that
 saves it to player data under `InfusedClass`. It reads no clock and holds no transient state, so what
-it does is assertable without a game: `writeId`/`readId` for the save string, `trySetClass` for
+it does is assertable without a game: `classId`/`readId` for the save string, `trySetClass` for
 validated picks (unknown and missing ids yield null), `currentDefinition` for the pure
 current class, `copyFrom` for the respawn copy, which copies the choice and nothing else.
 _Avoid_: player classes, player state (both still suggest transient state; that is the transient
@@ -507,7 +507,7 @@ _Avoid_: player hook, mixin state
 
 **Class switch** (`ClassSwitch`):
 The one adapter path behind both switch entries: validate the pick in the choice module,
-clean what the old class earned (`PassiveApplier.cleanupFor`'s answer, removed by
+clean what the old class earned (`PassiveSweep.sweepFor`'s answer, removed by
 `onClassChanged`), announce the outcome,
 rejection included, and consume the picker grant; it returns the new definition, or null
 when the pick was rejected. Callers keep only their own extra — the picker's confirm
@@ -570,10 +570,9 @@ Which attribute a modifier lands on, as a registry id string rather than a live 
 registry key. A decision names the attribute without a registry; the writer resolves the key
 at its one use site.
 
-**Status view** (`StatusView`):
+**Status view** (`PlayerStatusPayload`):
 The reads a status rider makes of a snapshot — one lane, the live flip target, the wheel's
-band. Defined as the seam the decision side needs, so a rider rule is assertable without a
-packet on the wire; the wire snapshot implements it in the root module's `src/`.
+band. Rider rules read the wire snapshot value itself; there is no second shape for them.
 
 **Passive sweep** (`PassiveSweep`):
 What a class switch must take off: every modifier the old class's kit could write minus every

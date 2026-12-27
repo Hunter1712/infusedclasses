@@ -28,8 +28,8 @@ public final class StatusSync {
 		if (!snapshot.movedSince(prev)) {
 			return;
 		}
-		lastSent.put(player.getUUID(), snapshot);
 		ServerPlayNetworking.send(player, snapshot);
+		lastSent.put(player.getUUID(), snapshot);
 	}
 
 	/** Join and respawn: one snapshot unconditionally, so the client starts from a known state. */
@@ -38,8 +38,8 @@ public final class StatusSync {
 		// A classless player materialises no runtime: the empty shape is the truth.
 		PlayerRuntime runtime = def == null ? null : InfusedClasses.runtime(player);
 		PlayerStatusPayload snapshot = snapshot(def, runtime, runtime == null ? null : runtime.state(now), now);
-		lastSent.put(player.getUUID(), snapshot);
 		ServerPlayNetworking.send(player, snapshot);
+		lastSent.put(player.getUUID(), snapshot);
 	}
 
 	/** Logout, and the stale half of a respawn: the shared UUID's last-sent snapshot goes. */

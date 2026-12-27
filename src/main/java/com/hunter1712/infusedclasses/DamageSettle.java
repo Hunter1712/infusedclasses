@@ -32,7 +32,7 @@ public final class DamageSettle {
 	 * mitigation a second time.
 	 */
 	private static final ResourceKey<DamageType> SETTLE_KEY = ResourceKey.create(Registries.DAMAGE_TYPE,
-			Identifier.fromNamespaceAndPath(InfusedClasses.MOD_ID, "settle"));
+			Identifier.fromNamespaceAndPath(ModIds.MOD_ID, "settle"));
 
 	private static boolean resolving;
 
@@ -105,9 +105,9 @@ public final class DamageSettle {
 	 * and the memory is put back by what the bonus actually took off — a rejected or fully
 	 * eaten bonus adds nothing — so it reads as a single hit of base plus bonus.
 	 */
-	private static boolean hurtGuarded(Entity target, DamageSource source, float amount) {
+	private static void hurtGuarded(Entity target, DamageSource source, float amount) {
 		if (resolving) {
-			return false;
+			return;
 		}
 		resolving = true;
 		try {
@@ -132,7 +132,6 @@ public final class DamageSettle {
 		} finally {
 			resolving = false;
 		}
-		return true;
 	}
 
 	/**

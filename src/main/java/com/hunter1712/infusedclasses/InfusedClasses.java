@@ -6,8 +6,6 @@ import net.minecraft.server.level.ServerPlayer;
 
 /** Server side. Authoritative: client sends intents, every decision happens here. */
 public class InfusedClasses implements ModInitializer {
-	/** Mod namespace, owned here: the one field every id, payload type and modifier id builds on. */
-	public static final String MOD_ID = "infusedclasses";
 	/** The transient half of per-player state, held here because it is not reachable from the player. */
 	private static final PlayerRuntimes RUNTIMES = new PlayerRuntimes();
 
@@ -24,14 +22,13 @@ public class InfusedClasses implements ModInitializer {
 	 * wall-clock step — a VM snapshot restore, an NTP correction — can neither expire a
 	 * cooldown early nor freeze one. Callers inject it down the chain as {@code now}.
 	 */
-	static long now() {
+	public static long now() {
 		return System.nanoTime() / 1_000_000L;
 	}
 
 	private static void registerPayloads() {
 		PayloadTypeRegistry.serverboundPlay().register(SelectClassPayload.TYPE, SelectClassPayload.STREAM_CODEC);
-		PayloadTypeRegistry.serverboundPlay().register(SignaturePayload.TYPE, SignaturePayload.STREAM_CODEC);
-		PayloadTypeRegistry.serverboundPlay().register(UltimatePayload.TYPE, UltimatePayload.STREAM_CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(SlotPayload.TYPE, SlotPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(OpenClassScreenPayload.TYPE, OpenClassScreenPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(ClassConfirmedPayload.TYPE, ClassConfirmedPayload.STREAM_CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(PlayerStatusPayload.TYPE, PlayerStatusPayload.STREAM_CODEC);

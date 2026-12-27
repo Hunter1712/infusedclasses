@@ -34,9 +34,9 @@ public record PlayerStatusPayload(
 		String classId,
 		PlayerRuntime.State state,
 		PlayerRuntime.BarRead bar
-) implements CustomPacketPayload, StatusView {
+) implements CustomPacketPayload {
 	public static final CustomPacketPayload.Type<PlayerStatusPayload> TYPE =
-			new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath(InfusedClasses.MOD_ID, "player_status"));
+			new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath(ModIds.MOD_ID, "player_status"));
 
 	/**
 	 * Hand-rolled rather than a composite: the snapshot is wider than the composite

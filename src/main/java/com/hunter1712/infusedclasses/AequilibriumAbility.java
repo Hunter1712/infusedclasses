@@ -58,13 +58,8 @@ public final class AequilibriumAbility {
 	 * fired line gold. Pure and read-only: only {@link #fire} arms the lane and the window.
 	 */
 	static AbilityOutcome trigger(ClassDefinition def, long oathRemaining) {
-		if (def == null || !def.hasAbility(ClassRegistry.AEQUILIBRIUM_ABILITY)) {
-			return AbilityOutcome.rejected();
-		}
-		if (oathRemaining > 0) {
-			return AbilityOutcome.rejected();
-		}
-		return AbilityOutcome.fired(new ChatLine(NAME + "!", ChatStyle.GOLD));
+		return AbilityOutcome.gated(def, ClassRegistry.AEQUILIBRIUM_ABILITY, oathRemaining, true,
+				new ChatLine(NAME + "!", ChatStyle.GOLD), null);
 	}
 
 	/**

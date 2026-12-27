@@ -14,8 +14,8 @@ public final class PassiveApplier {
 	 * One tick for one player: the single reconcile home. Bleed, then the tiered bars,
 	 * then the always-on chassis, then the window-aura families
 	 * (the stance, Aequilibrium's oath window, the wheel's live spin, Offload's loosened
-	 * window), in that order; the switch's cleanup takes off what {@link #cleanupFor}
-	 * decides is stale. The tick order and the write-only-on-change discipline are
+	 * window), in that order; the switch's cleanup takes off what
+	 * {@link PassiveSweep#sweepFor} decides is stale. The tick order and the write-only-on-change discipline are
 	 * decided once. The caller owns the tick's one state read and passes it: the bleed
 	 * touches no window or lane, so the read is the same before or after it. Idempotent:
 	 * an attribute is only written when what is applied differs from what should be, so
@@ -79,24 +79,19 @@ public final class PassiveApplier {
 
 	/**
 	 * Class switch: the new class's tick never visits the old passives, so their modifiers
-	 * would orphan. Removes every modifier {@link #cleanupFor} says is stale, drops the old
-	 * stacks, and resets the runtime: a new class starts empty. The rule is a decision, so
-	 * what a switch takes off is assertable without a player.
+	 * would orphan. Removes every modifier {@link PassiveSweep#sweepFor} says is stale, drops
+	 * the old stacks, and resets the runtime: a new class starts empty. The rule is a
+	 * decision, so what a switch takes off is assertable without a player.
 	 */
 	public static void onClassChanged(ServerPlayer player, PlayerRuntime runtime,
 			ClassDefinition oldDef, ClassDefinition newDef) {
 		if (oldDef == newDef) {
 			return;
 		}
-		for (PassiveEffect.Modifier stale : cleanupFor(oldDef, newDef)) {
+		for (PassiveEffect.Modifier stale : PassiveSweep.sweepFor(oldDef, newDef)) {
 			AttributeWriter.remove(player, stale.attribute(), stale.modifierId());
 		}
 		runtime.clear(oldDef);
 		runtime.resetAll();
-	}
-
-	/** What a switch takes off. {@link PassiveSweep#sweepFor} is the decision; this only removes. */
-	static List<PassiveEffect.Modifier> cleanupFor(ClassDefinition oldDef, ClassDefinition newDef) {
-		return PassiveSweep.sweepFor(oldDef, newDef);
 	}
 }

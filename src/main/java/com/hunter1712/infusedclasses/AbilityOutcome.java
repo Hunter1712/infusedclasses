@@ -22,4 +22,17 @@ public record AbilityOutcome(boolean fired, ChatLine announcement) {
 	public static AbilityOutcome fizzled(ChatLine line) {
 		return new AbilityOutcome(false, line);
 	}
+
+	/**
+	 * The one press gate every ability shares: wrong class or a cooling lane rejects
+	 * silently first; then an unaffordable press fizzles with its line; else fired.
+	 * Abilities with no price pass {@code affordable} true and a null fizzle line.
+	 */
+	public static AbilityOutcome gated(ClassDefinition def, String ability, long remainingMs,
+			boolean affordable, ChatLine firedLine, ChatLine fizzleLine) {
+		if (def == null || !def.hasAbility(ability) || remainingMs > 0) {
+			return rejected();
+		}
+		return affordable ? fired(firedLine) : fizzled(fizzleLine);
+	}
 }

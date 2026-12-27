@@ -8,14 +8,12 @@ import java.util.EnumMap;
  * (the melee plan prices Onslaught off the live window). Pure logic, no Minecraft types.
  */
 final class AbilityWindows {
-	private final EnumMap<Lane, Window> windows = freshWindows();
+	private final EnumMap<Lane, Window> windows = new EnumMap<>(Lane.class);
 
-	static EnumMap<Lane, Window> freshWindows() {
-		EnumMap<Lane, Window> map = new EnumMap<>(Lane.class);
+	AbilityWindows() {
 		for (Lane lane : Lane.values()) {
-			map.put(lane, new Window());
+			windows.put(lane, new Window());
 		}
-		return map;
 	}
 
 	/** Stamps the lane's window at {@code now} for {@code durationMs}. */

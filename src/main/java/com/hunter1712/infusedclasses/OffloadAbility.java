@@ -60,16 +60,9 @@ public final class OffloadAbility {
 	 * read-only: only {@link #fire} arms the lane and spends.
 	 */
 	static AbilityOutcome trigger(ClassDefinition def, long offloadRemaining, int stacks) {
-		if (def == null || !def.hasAbility(ClassRegistry.OFFLOAD_ABILITY)) {
-			return AbilityOutcome.rejected();
-		}
-		if (offloadRemaining > 0) {
-			return AbilityOutcome.rejected();
-		}
-		if (stacks < COST_STACKS) {
-			return AbilityOutcome.fizzled(new ChatLine("No Momentum", null));
-		}
-		return AbilityOutcome.fired(new ChatLine(NAME + "!", ChatStyle.YELLOW));
+		return AbilityOutcome.gated(def, ClassRegistry.OFFLOAD_ABILITY, offloadRemaining,
+				stacks >= COST_STACKS, new ChatLine(NAME + "!", ChatStyle.YELLOW),
+				new ChatLine("No Momentum", null));
 	}
 
 	/**

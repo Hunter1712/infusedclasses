@@ -43,7 +43,7 @@ public final class AbilityRoster {
 		}
 
 		/** The lane read over the wire snapshot: the client's half of the stack's view. */
-		public long laneRemaining(StatusView status) {
+		public long laneRemaining(PlayerStatusPayload status) {
 			return status.lane(lane).remainingMs();
 		}
 	}
@@ -53,18 +53,18 @@ public final class AbilityRoster {
 	 * reads, and what it says — usually nothing, since the lane's word tells the story.
 	 */
 	public record Rider(
-			Predicate<StatusView> wanted,
-			ToLongFunction<StatusView> remaining,
-			Function<StatusView, String> label) {
+			Predicate<PlayerStatusPayload> wanted,
+			ToLongFunction<PlayerStatusPayload> remaining,
+			Function<PlayerStatusPayload, String> label) {
 	}
 
 	/** A rider's window remainder: the lane's own window, so a rider cannot read another lane's. */
-	private static ToLongFunction<StatusView> windowRemaining(Lane lane) {
+	private static ToLongFunction<PlayerStatusPayload> windowRemaining(Lane lane) {
 		return status -> status.lane(lane).windowRemainingMs();
 	}
 
 	/** Whether the lane's window still carries its one-shot. */
-	private static Predicate<StatusView> pending(Lane lane) {
+	private static Predicate<PlayerStatusPayload> pending(Lane lane) {
 		return status -> status.lane(lane).windowPending();
 	}
 

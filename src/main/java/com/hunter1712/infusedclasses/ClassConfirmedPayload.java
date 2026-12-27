@@ -8,7 +8,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 /** Server confirms the pick. Client closes the picker only on this, so rejected picks stay for retry. */
 public record ClassConfirmedPayload() implements CustomPacketPayload {
 	public static final CustomPacketPayload.Type<ClassConfirmedPayload> TYPE =
-			new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath(InfusedClasses.MOD_ID, "class_confirmed"));
+			new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath(ModIds.MOD_ID, "class_confirmed"));
 
 	public static final StreamCodec<ByteBuf, ClassConfirmedPayload> STREAM_CODEC =
 			StreamCodec.unit(new ClassConfirmedPayload());

@@ -29,7 +29,6 @@ public final class ClassRegistry {
 	public static final String ALL_IN_ABILITY = ModIds.MOD_ID + ":all_in";
 	/** ponytail: attribute ids rather than vanilla holders, so the passive stays bootstrap-free. */
 	public static final AttributeRef ARMOR = new AttributeRef("minecraft:armor");
-	public static final AttributeRef ATTACK_DAMAGE = new AttributeRef("minecraft:attack_damage");
 	public static final AttributeRef ATTACK_SPEED = new AttributeRef("minecraft:attack_speed");
 	public static final AttributeRef MOVEMENT_SPEED = new AttributeRef("minecraft:movement_speed");
 	public static final AttributeRef ARMOR_TOUGHNESS = new AttributeRef("minecraft:armor_toughness");

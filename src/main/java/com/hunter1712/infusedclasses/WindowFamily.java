@@ -29,12 +29,15 @@ public record WindowFamily(
 	 * Every window family in the game, each row owned by the ability whose window it spells.
 	 * Adding a window ability adds its family there, on the ability itself, so the tick,
 	 * the sweep and the roster all read one list and no adapter names an ability id or a lane.
+	 * Built once: the rows are immutable, so the per-tick walk reuses this one list.
 	 */
+	private static final List<WindowFamily> ALL_FAMILIES = List.of(
+			RotateAbility.windowFamily(),
+			AequilibriumAbility.windowFamily(),
+			RouletteAbility.windowFamily(),
+			OffloadAbility.windowFamily());
+
 	public static List<WindowFamily> allFamilies() {
-		return List.of(
-				RotateAbility.windowFamily(),
-				AequilibriumAbility.windowFamily(),
-				RouletteAbility.windowFamily(),
-				OffloadAbility.windowFamily());
+		return ALL_FAMILIES;
 	}
 }

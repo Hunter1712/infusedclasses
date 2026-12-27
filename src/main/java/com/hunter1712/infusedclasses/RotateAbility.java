@@ -69,21 +69,6 @@ public final class RotateAbility {
 	/** Flip buff window in millis: 1.5s after the flip, then the catch closes. */
 	public static final long SWITCH_TAKE_MS = 1_500L;
 
-	/**
-	 * What firing should do. {@code stance} is the new stance on fire, null on
-	 * rejects; the announcement names it verbatim.
-	 */
-	public record Result(AbilityOutcome outcome, Stance stance) {
-		public static Result fired(Stance stance) {
-			ChatStyle style = stance == Stance.GLADIUS ? ChatStyle.RED : ChatStyle.GRAY;
-			return new Result(AbilityOutcome.fired(new ChatLine(stance.displayName() + "!", style)), stance);
-		}
-
-		public static Result rejected() {
-			return new Result(AbilityOutcome.rejected(), null);
-		}
-	}
-
 	private RotateAbility() {
 	}
 
@@ -165,28 +150,25 @@ public final class RotateAbility {
 	}
 
 	/** Decides flipping for Legionaries off the rotate lock. Never fizzles on stance. Pure and read-only: only {@link #fire} arms the lane and flips. */
-	static Result trigger(ClassDefinition def, long rotateRemaining, Stance current) {
-		if (def == null || !def.hasAbility(ClassRegistry.ROTATE_ABILITY)) {
-			return Result.rejected();
-		}
-		if (rotateRemaining > 0) {
-			return Result.rejected();
-		}
-		return Result.fired(flipped(current));
+	static AbilityOutcome trigger(ClassDefinition def, long rotateRemaining, Stance current) {
+		Stance landing = flipped(current);
+		ChatStyle style = landing == Stance.GLADIUS ? ChatStyle.RED : ChatStyle.GRAY;
+		return AbilityOutcome.gated(def, ClassRegistry.ROTATE_ABILITY, rotateRemaining, true,
+				new ChatLine(landing.displayName() + "!", style), null);
 	}
 
 	/**
 	 * Arms the transient runtime's rotate lane and flips the stance together on a fired
 	 * press; rejected presses leave both untouched. The arm reads the same lane and now
-	 * the trigger just checked, so it cannot fail. Returns the shared outcome envelope:
-	 * the landing itself is the runtime's read, not a second answer shape.
+	 * the trigger just checked, so it cannot fail. The landing is the flip of the read
+	 * stance, recomputed here from the same state the trigger decided on.
 	 */
 	public static AbilityOutcome fire(ClassDefinition def, PlayerRuntime runtime, long now) {
 		PlayerRuntime.State state = runtime.state(now);
-		Result result = trigger(def, state.laneRemaining(Lane.ROTATE), state.stance());
-		if (result.outcome().fired()) {
-			runtime.rotate(now, result.stance());
+		AbilityOutcome result = trigger(def, state.laneRemaining(Lane.ROTATE), state.stance());
+		if (result.fired()) {
+			runtime.rotate(now, flipped(state.stance()));
 		}
-		return result.outcome();
+		return result;
 	}
 }
