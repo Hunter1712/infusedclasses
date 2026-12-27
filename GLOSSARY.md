@@ -54,11 +54,11 @@ _Avoid_: aura group, modifier set, buff family
 The shared envelope every ability decision returns: whether the press fired and the
 announcement that goes with it. `fired`, `rejected` (silent — a wrong class and a lane
 still cooling down are the same shape) and `fizzled` (says its line, no cast) are the
-three factories. Rotate and Roulette still cut their landings into `trigger`'s own `Result`
-record (the landed stance, the landed band); their `fire` returns the shared envelope, and the
-landing itself is the runtime's read. `trigger` gates read-only; `fire` gates and arms the
-transient runtime's cooldown together, so no caller can fire without arming, and rejected presses
-leave the cooldown untouched.
+three factories, plus the shared `gated` press gate (priceless, and the priced shape whose
+fizzle waits behind the silent reject). Rotate and Roulette derive their landing (the flip, the
+roll's band) once inside `fire` and arm it on a fired press; there is no per-ability result
+record. `fire` gates and arms the transient runtime's cooldown together, so no caller can fire
+without arming, and rejected presses leave the cooldown untouched.
 _Avoid_: applied outcome, ability result
 
 **Ability applier** (`AbilityApplier`):
@@ -771,27 +771,16 @@ with no grant is ignored, and a rejected pick leaves the picker open for retry. 
 clears what the old class earned and resets the cooldown, so no stale modifier survives.
 _Avoid_: select packet
 
-**Signature intent** (`RushPayload`):
-The client's `infusedclasses:rush` intent, the signature slot's: "I pressed the
-signature key", sent while the `R` key (`key.infusedclasses.signature`) is
-consumed each client tick. The payload class and channel keep their old `rush`
-names on purpose — the wire is not the player surface, so the protocol and the
-player vocabulary diverge by design (ADR-0027). The server validates class and cooldown;
-rejected presses leave the lane and the window untouched.
-For a Juggernaut the press fires Offload; for a Legionary the same bind arrives as the rotate
-intent and for a Gambler as the Roulette spin, so binds survive the class.
-_Avoid_: shout packet, key packet, Rush intent
-
-**Ultimate intent** (`RendPayload`):
-The client's `infusedclasses:rend` intent, the ultimate slot's: "I pressed the
-ultimate key", sent while the `V` key (`key.infusedclasses.ultimate`) is
-consumed each client tick. The payload class and channel keep their old `rend`
-names on purpose — the wire is not the player surface, so the protocol and the
-player vocabulary diverge by design (ADR-0027). The server validates class, stacks and
-cooldown; rejected presses leave the lane and the window untouched.
-For a Juggernaut the press fires Onslaught; for a Legionary the same bind arrives as the oath
-intent (Aequilibrium in any stance) and for a Gambler as All In, so binds survive the class.
-_Avoid_: heal packet, key packet, Rend intent
+**Slot intent** (`SlotPayload`):
+The client's one `infusedclasses:slot` intent for both reused binds, carrying the slot it
+pressed. The signature key (`key.infusedclasses.signature`, consumed each client tick as `R`)
+sends `SIGNATURE`; the ultimate key (`V`) sends `ULTIMATE`. One payload, one receiver — the
+slot, not a second packet type, says which bind fired. The server validates class, stacks and
+cooldown; rejected presses leave the lane and the window untouched. For a Juggernaut the
+signature press fires Offload and the ultimate Onslaught; for a Legionary they arrive as the
+rotate intent and the oath intent (Aequilibrium in any stance); for a Gambler as the Roulette
+spin and All In, so binds survive the class.
+_Avoid_: key packet, Rush intent, Rend intent
 
 **Picker grant** (`PickerGrants`):
 The transient, per-player permission that lets one `select_class` intent through the server's

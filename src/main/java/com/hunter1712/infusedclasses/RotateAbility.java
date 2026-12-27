@@ -149,25 +149,19 @@ public final class RotateAbility {
 				+ " for " + ConditionalPassive.amount(SWITCH_TAKE_MS / 1000.0) + "s.";
 	}
 
-	/** Decides flipping for Legionaries off the rotate lock. Never fizzles on stance. Pure and read-only: only {@link #fire} arms the lane and flips. */
-	static AbilityOutcome trigger(ClassDefinition def, long rotateRemaining, Stance current) {
-		Stance landing = flipped(current);
-		ChatStyle style = landing == Stance.GLADIUS ? ChatStyle.RED : ChatStyle.GRAY;
-		return AbilityOutcome.gated(def, ClassRegistry.ROTATE_ABILITY, rotateRemaining, true,
-				new ChatLine(landing.displayName() + "!", style), null);
-	}
-
 	/**
-	 * Arms the transient runtime's rotate lane and flips the stance together on a fired
-	 * press; rejected presses leave both untouched. The arm reads the same lane and now
-	 * the trigger just checked, so it cannot fail. The landing is the flip of the read
-	 * stance, recomputed here from the same state the trigger decided on.
+	 * Flips for Legionaries off the rotate lock, never fizzling on stance: the gate
+	 * decides and, on a fired press, arms the lane and flips the stance together.
+	 * Rejected presses leave both untouched. The landing is derived once, here.
 	 */
 	public static AbilityOutcome fire(ClassDefinition def, PlayerRuntime runtime, long now) {
 		PlayerRuntime.State state = runtime.state(now);
-		AbilityOutcome result = trigger(def, state.laneRemaining(Lane.ROTATE), state.stance());
+		Stance landing = flipped(state.stance());
+		ChatStyle style = landing == Stance.GLADIUS ? ChatStyle.RED : ChatStyle.GRAY;
+		AbilityOutcome result = AbilityOutcome.gated(def, ClassRegistry.ROTATE_ABILITY,
+				state.laneRemaining(Lane.ROTATE), new ChatLine(landing.displayName() + "!", style));
 		if (result.fired()) {
-			runtime.rotate(now, flipped(state.stance()));
+			runtime.rotate(now, landing);
 		}
 		return result;
 	}

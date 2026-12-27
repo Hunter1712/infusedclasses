@@ -10,6 +10,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -24,6 +25,8 @@ import java.util.concurrent.ConcurrentHashMap;
 final class AttributeWriter {
 	/** Parsed ids, cached: the tick writes the same handful of modifier ids every tick. */
 	private static final Map<String, Identifier> IDS = new ConcurrentHashMap<>();
+	/** Resolved attribute holders, cached by id: vanilla attribute holders are one static set. */
+	private static final Map<String, Optional<Holder.Reference<Attribute>>> HOLDERS = new ConcurrentHashMap<>();
 
 	private AttributeWriter() {
 	}
@@ -61,10 +64,9 @@ final class AttributeWriter {
 	}
 
 	private static AttributeInstance attribute(ServerPlayer player, AttributeRef ref) {
-		Holder<Attribute> holder = player.registryAccess().lookupOrThrow(Registries.ATTRIBUTE)
-				.get(key(ref))
-				.orElse(null);
-		return holder == null ? null : player.getAttribute(holder);
+		Optional<Holder.Reference<Attribute>> holder = HOLDERS.computeIfAbsent(ref.id(), id ->
+				player.registryAccess().lookupOrThrow(Registries.ATTRIBUTE).get(key(ref)));
+		return holder.isEmpty() ? null : player.getAttribute(holder.get());
 	}
 
 	private static ResourceKey<Attribute> key(AttributeRef ref) {

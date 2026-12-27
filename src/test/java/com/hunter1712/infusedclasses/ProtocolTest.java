@@ -98,12 +98,12 @@ class ProtocolTest {
 			assertEquals(new ClassConfirmedPayload(), decoded3);
 
 			buf.clear();
-			SlotPayload.STREAM_CODEC.encode(buf, new SlotPayload(true));
-			assertEquals(new SlotPayload(true), SlotPayload.STREAM_CODEC.decode(buf));
+			SlotPayload.STREAM_CODEC.encode(buf, new SlotPayload(AbilityRoster.Slot.ULTIMATE));
+			assertEquals(new SlotPayload(AbilityRoster.Slot.ULTIMATE), SlotPayload.STREAM_CODEC.decode(buf));
 
 			buf.clear();
-			SlotPayload.STREAM_CODEC.encode(buf, new SlotPayload(false));
-			assertEquals(new SlotPayload(false), SlotPayload.STREAM_CODEC.decode(buf));
+			SlotPayload.STREAM_CODEC.encode(buf, new SlotPayload(AbilityRoster.Slot.SIGNATURE));
+			assertEquals(new SlotPayload(AbilityRoster.Slot.SIGNATURE), SlotPayload.STREAM_CODEC.decode(buf));
 		} finally {
 			buf.release();
 		}

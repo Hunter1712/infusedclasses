@@ -28,8 +28,8 @@ public final class AllInAbility {
 	 * read-only: only {@link #fire} arms the lane and the window.
 	 */
 	static AbilityOutcome trigger(ClassDefinition def, long allInRemaining) {
-		return AbilityOutcome.gated(def, ClassRegistry.ALL_IN_ABILITY, allInRemaining, true,
-				new ChatLine(NAME + "!", ChatStyle.GOLD), null);
+		return AbilityOutcome.gated(def, ClassRegistry.ALL_IN_ABILITY, allInRemaining,
+				new ChatLine(NAME + "!", ChatStyle.GOLD));
 	}
 
 	/**

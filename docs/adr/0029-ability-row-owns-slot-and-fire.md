@@ -28,6 +28,9 @@ outcome, play the one fanfare.
 4. **Every fire returns `AbilityOutcome`.** Rotate's and Roulette's `fire` keep their `Result`
    records inside `trigger` (the landing is the runtime state's read, not an answer shape) and
    return the shared envelope, so the row's `Fire` has one return type.
+   *(amended 2026-12-27: the `Result` records are gone; Rotate and Roulette derive their
+   landing once inside `fire` and answer with the shared envelope directly — the landing is
+   still the runtime's read, now without a second answer shape.)*
 
 ## Consequences
 

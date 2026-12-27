@@ -17,15 +17,6 @@ public class InfusedClasses implements ModInitializer {
 		ClassCommands.register();
 	}
 
-	/**
-	 * The one clock for every cooldown, window and grace read: monotonic millis, so a
-	 * wall-clock step — a VM snapshot restore, an NTP correction — can neither expire a
-	 * cooldown early nor freeze one. Callers inject it down the chain as {@code now}.
-	 */
-	public static long now() {
-		return System.nanoTime() / 1_000_000L;
-	}
-
 	private static void registerPayloads() {
 		PayloadTypeRegistry.serverboundPlay().register(SelectClassPayload.TYPE, SelectClassPayload.STREAM_CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(SlotPayload.TYPE, SlotPayload.STREAM_CODEC);

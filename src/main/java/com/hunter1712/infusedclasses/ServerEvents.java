@@ -26,7 +26,7 @@ final class ServerEvents {
 			}
 			// One forced snapshot on join, classless included: the client starts from a
 			// known state instead of guessing until the first change point.
-			StatusSync.sendNow(player, InfusedClasses.now());
+			StatusSync.sendNow(player, ModIds.now());
 		});
 
 		ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
@@ -37,7 +37,7 @@ final class ServerEvents {
 			InfusedClasses.runtimes().respawn(newPlayer.getUUID());
 			StatusSync.forget(newPlayer.getUUID());
 			PickerGrants.clear(newPlayer.getUUID());
-			StatusSync.sendNow(newPlayer, InfusedClasses.now());
+			StatusSync.sendNow(newPlayer, ModIds.now());
 		});
 
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
@@ -54,7 +54,7 @@ final class ServerEvents {
 		// Server tick: the passive pass, the drained-window end and the snapshot are one
 		// named sequence; this only loops the players and sends.
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
-			long now = InfusedClasses.now();
+			long now = ModIds.now();
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 				ClassDefinition def = PlayerClassAccess.of(player).currentDefinition();
 				if (def == null) {
@@ -90,7 +90,7 @@ final class ServerEvents {
 
 		ServerPlayNetworking.registerGlobalReceiver(SlotPayload.TYPE, (payload, context) -> context.server()
 				.execute(() -> {
-					if (payload.ultimate()) {
+					if (payload.slot() == AbilityRoster.Slot.ULTIMATE) {
 						SlotPresses.pressUltimate(context.player());
 					} else {
 						SlotPresses.pressSignature(context.player());

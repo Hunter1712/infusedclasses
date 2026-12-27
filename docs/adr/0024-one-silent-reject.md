@@ -20,6 +20,9 @@ A rejected press is one shape: `AbilityOutcome.rejected()` — nothing said, not
 nothing armed. The envelope is `AbilityOutcome(fired, announcement)` with `fired` /
 `rejected` / `fizzled` factories; abilities with a payload keep wrapping it, and their
 `Result` rows carry one `rejected()`.
+*(amended 2026-12-27: no ability wraps a payload any more; all six answer with the shared
+envelope through the `gated` press gate, which keeps this decision's reject-before-fizzle
+order. The `Result` rows are deleted.)*
 
 ## Consequences
 

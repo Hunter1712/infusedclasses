@@ -37,6 +37,8 @@ Signature and Ultimate, and the UI letters are slot names only.
    *(superseded 2026-10-31: the payloads were renamed `SignaturePayload`/`UltimatePayload`
    and their channels `infusedclasses:signature`/`infusedclasses:ultimate`, because the old
    names were retired-ability vocabulary that read as live code — see ADR-0033's round.)*
+   *(superseded again 2026-12-27: the two payloads merged into one `SlotPayload(slot)` on
+   `infusedclasses:slot`; the slot enum, not a second packet type, says which bind fired.)*
 
 ## Consequences
 

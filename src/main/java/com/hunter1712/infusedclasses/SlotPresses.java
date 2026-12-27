@@ -32,7 +32,7 @@ final class SlotPresses {
 		// One roll per press: only the wheel reads it, and every press draws it so the
 		// row's fire keeps one shape.
 		AbilityOutcome result = row.fire().fire(def, InfusedClasses.runtime(player),
-				InfusedClasses.now(), player.getRandom().nextFloat());
+				ModIds.now(), player.getRandom().nextFloat());
 		// The row decides the fanfare: Rotate announces without one on purpose, every
 		// other ability plays the cast sound when it fired.
 		AbilityApplier.announceAndCast(player, result.announcement(), result.fired() && row.fans(), true);

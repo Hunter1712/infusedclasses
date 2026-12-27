@@ -38,6 +38,8 @@ curve existed only to price Rush's bonus hit and Rend's payout.
    *(superseded 2026-10-31: the payloads are now `SignaturePayload`/`UltimatePayload` and the
    channels `infusedclasses:signature`/`infusedclasses:ultimate`; the lanes and ability ids
    this point names are unchanged.)*
+   *(superseded again 2026-12-27: both payloads merged into one `SlotPayload(slot)` on
+   `infusedclasses:slot`; the lanes and ability ids are unchanged.)*
 
 ## Consequences
 

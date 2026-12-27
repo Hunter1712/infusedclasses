@@ -127,25 +127,17 @@ public final class RouletteAbility {
 	}
 
 	/**
-	 * Decides spinning for Gamblers off cooldown: the outcome is already cut from the
-	 * caller's roll. Pure and read-only: only {@link #fire} arms the lane and window.
-	 */
-	static AbilityOutcome trigger(ClassDefinition def, long rouletteRemaining, float roll) {
-		Outcome band = outcomeFor(roll);
-		return AbilityOutcome.gated(def, ClassRegistry.ROULETTE_ABILITY, rouletteRemaining, true,
-				new ChatLine(band.label() + "!", null), null);
-	}
-
-	/**
-	 * Arms the lane and stamps the outcome window together on a fired press; rejected
-	 * presses leave both untouched. The arm reads the same lane and now the trigger
-	 * just checked, so it cannot fail. Free: no HP is spent, checked or touched anywhere.
-	 * The landed band is the roll's own cut, recomputed from the same roll.
+	 * Spins for Gamblers off cooldown: the gate decides on the caller's roll, and a
+	 * fired press arms the lane and stamps the outcome window together. Rejected
+	 * presses leave both untouched. Free: no HP is spent, checked or touched anywhere.
+	 * The landed band is cut once, here.
 	 */
 	public static AbilityOutcome fire(ClassDefinition def, PlayerRuntime runtime, long now, float roll) {
-		AbilityOutcome result = trigger(def, runtime.state(now).laneRemaining(Lane.ROULETTE), roll);
+		Outcome band = outcomeFor(roll);
+		AbilityOutcome result = AbilityOutcome.gated(def, ClassRegistry.ROULETTE_ABILITY,
+				runtime.state(now).laneRemaining(Lane.ROULETTE), new ChatLine(band.label() + "!", null));
 		if (result.fired()) {
-			runtime.roulette(now, outcomeFor(roll));
+			runtime.roulette(now, band);
 		}
 		return result;
 	}

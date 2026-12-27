@@ -23,10 +23,15 @@ public record AbilityOutcome(boolean fired, ChatLine announcement) {
 		return new AbilityOutcome(false, line);
 	}
 
+	/** The priceless press gate: wrong class or a cooling lane rejects silently, else fired. */
+	public static AbilityOutcome gated(ClassDefinition def, String ability, long remainingMs,
+			ChatLine firedLine) {
+		return gated(def, ability, remainingMs, true, firedLine, null);
+	}
+
 	/**
-	 * The one press gate every ability shares: wrong class or a cooling lane rejects
-	 * silently first; then an unaffordable press fizzles with its line; else fired.
-	 * Abilities with no price pass {@code affordable} true and a null fizzle line.
+	 * The priced press gate every priced ability shares: wrong class or a cooling lane
+	 * rejects silently first; then an unaffordable press fizzles with its line; else fired.
 	 */
 	public static AbilityOutcome gated(ClassDefinition def, String ability, long remainingMs,
 			boolean affordable, ChatLine firedLine, ChatLine fizzleLine) {

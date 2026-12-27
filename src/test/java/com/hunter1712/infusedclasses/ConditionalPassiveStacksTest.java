@@ -13,8 +13,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * choice. Stacks are addressed by the passive definition, the same way production does.
  */
 class ConditionalPassiveStacksTest {
-	/** The second earner, so per-passive counting can be read off a passive the registry never carries. */
-	private static final Trigger ON_LAND = Trigger.ON_HIT_TAKEN;
 
 	@Test
 	void hitDealtAndHitTakenEachFeedOne() {
@@ -206,14 +204,14 @@ class ConditionalPassiveStacksTest {
 	@Test
 	void capAndGraceComeFromThePassiveNotFromThisModule() {
 		ConditionalPassive swift = new ConditionalPassive("Swift",
-				List.of(new ConditionalPassive.Earn(ON_LAND, 1)), 4,
+				List.of(new ConditionalPassive.Earn(Trigger.ON_HIT_TAKEN, 1)), 4,
 				List.of(new ConditionalPassive.Tier(2, "Quick", 0.5, -0.001, 0.25)), 2);
 		ClassDefinition def = withPassives(swift);
 		PlayerRuntime runtime = new PlayerRuntime();
 		long base = 1_000_000L;
 
 		for (int i = 0; i < 6; i++) {
-			runtime.onTrigger(def, ON_LAND, base, 1.0F);
+			runtime.onTrigger(def, Trigger.ON_HIT_TAKEN, base, 1.0F);
 		}
 		assertEquals(4, runtime.stacks(swift));
 
@@ -227,7 +225,7 @@ class ConditionalPassiveStacksTest {
 	@Test
 	void eachPassiveIsCountedSeparatelyAndOnlyForItsOwnTrigger() {
 		ConditionalPassive swift = new ConditionalPassive("Swift",
-				List.of(new ConditionalPassive.Earn(ON_LAND, 1)), 4,
+				List.of(new ConditionalPassive.Earn(Trigger.ON_HIT_TAKEN, 1)), 4,
 				List.of(new ConditionalPassive.Tier(2, "Quick", 0.5, -0.001, 0.25)), 2);
 		ClassDefinition def = withPassives(momentum(), swift);
 		PlayerRuntime runtime = new PlayerRuntime();
@@ -239,7 +237,7 @@ class ConditionalPassiveStacksTest {
 		assertEquals(2, runtime.stacks(momentum()));
 		assertEquals(0, runtime.stacks(swift));
 
-		runtime.onTrigger(def, ON_LAND, base, 1.0F);
+		runtime.onTrigger(def, Trigger.ON_HIT_TAKEN, base, 1.0F);
 
 		assertEquals(1, runtime.stacks(swift));
 	}

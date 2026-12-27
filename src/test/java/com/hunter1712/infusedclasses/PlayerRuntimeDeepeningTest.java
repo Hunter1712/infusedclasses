@@ -16,8 +16,8 @@ class PlayerRuntimeDeepeningTest {
 	}
 
 	private static ConditionalPassive swift() {
-		// Fed by the same trigger as Momentum, on its own shorter grace clock.
-		return new ConditionalPassive("Swift", List.of(new ConditionalPassive.Earn(Trigger.ON_HIT_DEALT, 1)), 6,
+		// Fed only by taken hits, on its own shorter grace clock.
+		return new ConditionalPassive("Swift", List.of(new ConditionalPassive.Earn(Trigger.ON_HIT_TAKEN, 1)), 6,
 				List.of(new ConditionalPassive.Tier(2, "Quick", 0.5, -0.001, 0.25)), 2);
 	}
 
@@ -32,18 +32,20 @@ class PlayerRuntimeDeepeningTest {
 		ClassDefinition def = withPassives(momentum(), swift);
 		PlayerRuntime runtime = new PlayerRuntime();
 		long base = 1_000_000L;
+		runtime.onTrigger(def, Trigger.ON_HIT_DEALT, base, 1.0F);
+		assertEquals(0, runtime.stacks(swift), "a dealt hit does not feed Swift");
 		for (int i = 0; i < 5; i++) {
-			runtime.onTrigger(def, Trigger.ON_HIT_DEALT, base, 1.0F);
+			runtime.onTrigger(def, Trigger.ON_HIT_TAKEN, base, 1.0F);
 		}
 
 		runtime.decay(def, base + 3_000);
 
-		assertEquals(5, runtime.stacks(momentum()), "Momentum's own 5s grace still holds");
+		assertEquals(6, runtime.stacks(momentum()), "Momentum's own 5s grace still holds");
 		assertEquals(4, runtime.stacks(swift), "Swift's own 2s grace already bled one");
 
 		runtime.decay(def, base + 6_000);
 
-		assertEquals(4, runtime.stacks(momentum()));
+		assertEquals(5, runtime.stacks(momentum()));
 		assertEquals(1, runtime.stacks(swift));
 	}
 
@@ -54,7 +56,8 @@ class PlayerRuntimeDeepeningTest {
 		PlayerRuntime runtime = new PlayerRuntime();
 		long base = 1_000_000L;
 		runtime.onTrigger(both, Trigger.ON_HIT_DEALT, base, 1.0F);
-		assertEquals(1, runtime.stacks(momentum()));
+		runtime.onTrigger(both, Trigger.ON_HIT_TAKEN, base, 1.0F);
+		assertEquals(2, runtime.stacks(momentum()));
 		assertEquals(1, runtime.stacks(swift));
 
 		runtime.clear(withPassives(momentum()));

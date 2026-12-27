@@ -8,13 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
-- Internal cleanup (no player-visible change; client and server still ship
-  the same jar): the signature/ultimate packets merge into one `slot`
-  payload, `Trigger` is now an enum, the duplicate mod-id constant, dead
-  build file, and assorted one-line wrappers are gone, the window-family
-  list and attribute ids are built once instead of per tick, and status
-  snapshots are recorded only after a successful send. CI paths point at
-  the single root module again.
+- Internal cleanup: the signature/ultimate packets merge into one `slot`
+  payload (the channel is renamed, so client and server must run the same
+  jar — a mixed pair loses slot presses), `Trigger` is now an enum, the
+  duplicate mod-id constant, dead build file, and assorted one-line
+  wrappers are gone, the window-family list and attribute ids are built
+  once instead of per tick, and status snapshots are recorded only after
+  a successful send. CI paths point at the single root module again.
 - One supported Minecraft version at a time (ADR-0035): support is now exactly
   **26.4.1** (`0.170.1+26.4.1`, Java 25). Minecraft 1.21.1 and 26.3 are
   superseded — published jars for them stay available as unsupported

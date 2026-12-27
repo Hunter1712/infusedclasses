@@ -1,6 +1,5 @@
 package com.hunter1712.infusedclasses.client;
 
-import com.hunter1712.infusedclasses.InfusedClasses;
 import com.hunter1712.infusedclasses.ModIds;
 import com.hunter1712.infusedclasses.PlayerStatusPayload;
 import com.hunter1712.infusedclasses.StatusHud;
@@ -54,7 +53,7 @@ public final class StatusHudElement implements HudElement {
 			return;
 		}
 		draw(graphics, minecraft.font,
-				StatusHud.rows(status, StatusStore.elapsed(InfusedClasses.now())));
+				StatusHud.rows(status, StatusStore.elapsed(ModIds.now())));
 	}
 
 	/** The whole stack: rows top-down, the block centred on the screen's left edge. */

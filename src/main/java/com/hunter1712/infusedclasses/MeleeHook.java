@@ -23,7 +23,7 @@ final class MeleeHook {
 
 	static void afterDamage(LivingEntity entity, DamageSource source, float baseDamageTaken,
 			float damageTaken, boolean blocked) {
-		long now = InfusedClasses.now();
+		long now = ModIds.now();
 		// Melee hook, three jobs: stacks, bonuses, stance mults. The plan decides,
 		// adapters apply; this only routes. Settled hurts re-enter this hook
 		// on the same thread, guarded so they grant nothing twice. `damageTaken`
@@ -66,7 +66,7 @@ final class MeleeHook {
 		}
 		ServerPlayer attacker = playerMeleeAttacker(entity, source);
 		if (attacker != null) {
-			resolveAttackerHit(attacker, entity, LETHAL_DAMAGE, InfusedClasses.now(), true);
+			resolveAttackerHit(attacker, entity, LETHAL_DAMAGE, ModIds.now(), true);
 		}
 	}
 
