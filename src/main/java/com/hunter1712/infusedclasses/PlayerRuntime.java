@@ -164,7 +164,7 @@ public final class PlayerRuntime {
 		windows.clear(lane);
 	}
 
-	/** One non-crit hit banks Hot Hand points equal to its swing charge, stopping at the rule's cap. */
+	/** One non-crit hit banks the given Hot Hand points, stopping at the rule's cap. */
 	public void bumpHotHand(double amount, long now, double cap) {
 		abilityState.bumpHotHand(amount, now, cap);
 	}
@@ -206,11 +206,9 @@ public final class PlayerRuntime {
 		public static final BarRead NONE = new BarRead(0.0, 0L, 0L);
 	}
 
-	/** Bumps every passive on the given class whose earns name the trigger, each by its own
-	 *  amount scaled by {@code charge} (part gain, ADR-0037): a 65% hit feeds 65% of the amount.
-	 *  Unknown triggers, a missing class, trigger-less classes and a zero charge are inert. */
-	public void onTrigger(ClassDefinition def, Trigger trigger, long now, float charge) {
-		passiveStacks.onTrigger(def, trigger, now, charge);
+	/** Feeds one bar by an exact amount (ADR-0038): capped, and a positive feed re-stamps the bleed. */
+	public void feedStacks(ConditionalPassive passive, double amount, long now) {
+		passiveStacks.feed(passive, amount, now);
 	}
 
 	/** Spends up to {@code n} stacks through the passive applier's price: the amount actually spent, 0 when the bar is empty. */

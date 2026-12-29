@@ -14,6 +14,8 @@ public record CritRule(double critChance, double critMult, double betrayalChance
 	public static final String HOT_HAND = "Hot Hand";
 	/** Quiet millis after a hit before Hot Hand points start decaying (the shared grace, ADR-0037). */
 	public static final long HOT_HAND_GRACE_MS = 5_000L;
+	/** Damage dealt per Hot Hand point banked by a non-crit hit (ADR-0038). */
+	public static final double DAMAGE_PER_POINT = 10.0;
 
 	private static final CritRule UNIVERSAL = new CritRule(0.10, 1.25, 0.0, 1.0, 0.0);
 	private static final CritRule CROOKED_DICE_RULE = new CritRule(0.15, 1.5, 0.05, 0.5, 0.15);
@@ -50,9 +52,9 @@ public record CritRule(double critChance, double critMult, double betrayalChance
 
 	/** Hot Hand card line, generated from the step, the cap and the shared decay rate. */
 	public String hotHandDesc() {
-		return "A non-critical hit adds Hot Hand equal to its power (+" + percent(hotHandStep)
-				+ " critical chance per point, up to " + percent(CritRoll.CRIT_CAP) + "). "
-				+ "A weak hit counts too. A critical hit resets it to 0. "
+		return "A non-critical hit adds 1 Hot Hand per " + ConditionalPassive.amount(DAMAGE_PER_POINT)
+				+ " damage dealt (+" + percent(hotHandStep) + " crit per point, up to "
+				+ percent(CritRoll.CRIT_CAP) + "). Weak hits count too. A crit resets it. "
 				+ "After " + (HOT_HAND_GRACE_MS / 1000) + "s without a hit, you lose "
 				+ ConditionalPassive.oneDecimal(ConditionalPassive.DECAY_PER_SECOND) + " per second.";
 	}

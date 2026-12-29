@@ -60,7 +60,7 @@ class PlayerStatusTest {
 		PlayerRuntime runtime = new PlayerRuntime();
 		long now = 1_000L;
 		for (int i = 0; i < 3; i++) {
-			runtime.onTrigger(juggernaut(), Trigger.ON_HIT_DEALT, now, 1.0F);
+			runtime.feedStacks(juggernaut().passiveForTrigger(Trigger.ON_HIT_DEALT), 1.0, now);
 		}
 
 		PlayerStatusPayload payload = snapshot(juggernaut(), runtime, now);
@@ -80,7 +80,7 @@ class PlayerStatusTest {
 	void snapshotComposesTheRuntimeReads() {
 		PlayerRuntime runtime = new PlayerRuntime();
 		long now = 1_000L;
-		runtime.onTrigger(juggernaut(), Trigger.ON_HIT_DEALT, now, 1.0F);
+		runtime.feedStacks(juggernaut().passiveForTrigger(Trigger.ON_HIT_DEALT), 1.0, now);
 		ConditionalPassive momentum = juggernaut().passiveForTrigger(Trigger.ON_HIT_DEALT);
 
 		PlayerRuntime.State state = runtime.state(now);
@@ -95,13 +95,13 @@ class PlayerStatusTest {
 	void movedSinceCatchesAGraceRestampAtTheStackCap() {
 		PlayerRuntime runtime = new PlayerRuntime();
 		for (int i = 0; i < Momentum.MAX_STACKS; i++) {
-			runtime.onTrigger(juggernaut(), Trigger.ON_HIT_DEALT, 0, 1.0F);
+			runtime.feedStacks(juggernaut().passiveForTrigger(Trigger.ON_HIT_DEALT), 1.0, 0);
 		}
 		PlayerStatusPayload capped = snapshot(juggernaut(), runtime, 0);
 		assertEquals(Momentum.MAX_STACKS, capped.bar().stacks());
 
 		// A hit at the cap moves neither count nor any armed flag: only the grace stamp.
-		runtime.onTrigger(juggernaut(), Trigger.ON_HIT_DEALT, 4_000, 1.0F);
+		runtime.feedStacks(juggernaut().passiveForTrigger(Trigger.ON_HIT_DEALT), 1.0, 4_000);
 		PlayerStatusPayload restamped = snapshot(juggernaut(), runtime, 4_000);
 
 		assertEquals(Momentum.MAX_STACKS, restamped.bar().stacks());
@@ -192,7 +192,7 @@ class PlayerStatusTest {
 		// Momentum stack moved.
 		PlayerRuntime stacking = new PlayerRuntime();
 		PlayerStatusPayload noStacks = snapshot(juggernaut(), stacking, 0);
-		stacking.onTrigger(juggernaut(), Trigger.ON_HIT_DEALT, 0, 1.0F);
+		stacking.feedStacks(juggernaut().passiveForTrigger(Trigger.ON_HIT_DEALT), 1.0, 0);
 		assertTrue(snapshot(juggernaut(), stacking, 0).movedSince(noStacks));
 
 		// Stance flip and Impetus load.
@@ -228,7 +228,7 @@ class PlayerStatusTest {
 		assertEquals(0, runtime.state(6_000).lane(Lane.OFFLOAD).windowRemainingMs());
 		assertEquals(0, runtime.state(1_000).lane(Lane.ROTATE).windowRemainingMs());
 
-		runtime.onTrigger(juggernaut(), Trigger.ON_HIT_DEALT, 1_000, 1.0F);
+		runtime.feedStacks(juggernaut().passiveForTrigger(Trigger.ON_HIT_DEALT), 1.0, 1_000);
 		ConditionalPassive momentum = juggernaut().passiveForTrigger(Trigger.ON_HIT_DEALT);
 		assertEquals(5_000, runtime.bar(momentum, 1_000).graceRemainingMs());
 		assertEquals(1, runtime.bar(momentum, 5_999).graceRemainingMs());

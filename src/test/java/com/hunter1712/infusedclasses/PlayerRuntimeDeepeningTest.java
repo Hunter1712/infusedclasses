@@ -33,7 +33,8 @@ class PlayerRuntimeDeepeningTest {
 		PlayerRuntime runtime = new PlayerRuntime();
 		long base = 1_000_000L;
 		for (int i = 0; i < 6; i++) {
-			runtime.onTrigger(def, Trigger.ON_HIT_DEALT, base, 1.0F);
+			runtime.feedStacks(momentum(), 1.0, base);
+			runtime.feedStacks(swift, 1.0, base);
 		}
 
 		runtime.decay(def, base + 3_000);
@@ -53,8 +54,10 @@ class PlayerRuntimeDeepeningTest {
 		ClassDefinition both = withPassives(momentum(), swift);
 		PlayerRuntime runtime = new PlayerRuntime();
 		long base = 1_000_000L;
-		runtime.onTrigger(both, Trigger.ON_HIT_DEALT, base, 1.0F);
-		runtime.onTrigger(both, Trigger.ON_HIT_DEALT, base, 1.0F);
+		runtime.feedStacks(momentum(), 1.0, base);
+		runtime.feedStacks(swift, 1.0, base);
+		runtime.feedStacks(momentum(), 1.0, base);
+		runtime.feedStacks(swift, 1.0, base);
 		assertEquals(2.0, runtime.stacks(momentum()), 1e-9);
 		assertEquals(2.0, runtime.stacks(swift), 1e-9);
 
@@ -106,8 +109,7 @@ class PlayerRuntimeDeepeningTest {
 		PlayerRuntime runtime = new PlayerRuntime();
 		ConditionalPassive momentum = momentum();
 		for (int i = 0; i < 3; i++) {
-			runtime.onTrigger(ClassRegistry.byId(ClassRegistry.JUGGERNAUT),
-					Trigger.ON_HIT_DEALT, 0, 1.0F);
+			runtime.feedStacks(momentum, 1.0, 0);
 		}
 
 		assertEquals(2.0, runtime.spendStacks(momentum, 2.0), 1e-9);

@@ -51,6 +51,15 @@ final class ServerEvents {
 		ServerLivingEntityEvents.AFTER_DAMAGE.register(MeleeHook::afterDamage);
 		ServerLivingEntityEvents.AFTER_DEATH.register(MeleeHook::afterDeath);
 
+		// The killing-blow pool: saved pre-hit on every route (ADR-0038), ignored for
+		// the nested settle bonus, and consumed by the hook on both damage exits.
+		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
+			if (!DamageSettle.isResolving()) {
+				DamagePool.save(entity);
+			}
+			return true;
+		});
+
 		// Server tick: the passive pass, the drained-window end and the snapshot are one
 		// named sequence; this only loops the players and sends.
 		ServerTickEvents.END_SERVER_TICK.register(server -> {

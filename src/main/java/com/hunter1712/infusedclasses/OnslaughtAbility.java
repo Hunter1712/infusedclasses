@@ -4,7 +4,7 @@ package com.hunter1712.infusedclasses;
 /**
  * Onslaught decisions: the Juggernaut's ultimate on {@code V}. The press needs 10
  * Momentum, arms its own 60s lane and stamps a 15s window; inside it every landed hit
- * deals x1.15 and pays 2 stacks scaled by swing charge (part gain, ADR-0037), and
+ * deals x1.15 and pays 1 stack per 5 damage dealt (ADR-0038), and
  * nothing feeds the bar. The window lasts the bar and the window, whichever empties
  * first: a spend down to zero ends it there and a bleed does too, on the tick that
  * reads the empty bar. Pure gate-and-arm shape on its own lane.
@@ -13,9 +13,9 @@ public final class OnslaughtAbility {
 	public static final String NAME = "Onslaught";
 	/** What arming the window needs: below this the press fizzles. */
 	public static final double MIN_STACKS = 10.0;
-	/** What a full-power hit inside the window spends, for {@link #DEAL_MULT}; weaker hits pay by charge. */
-	public static final double COST_PER_HIT = 2.0;
-	/** Melee dealt mult while the window is live: x1.15, any charge. */
+	/** Damage dealt per stack the window prices: a hit pays the damage it dealt divided by this. */
+	public static final double DAMAGE_PER_STACK = 5.0;
+	/** Melee dealt mult while the window is live: x1.15, on any hit. */
 	public static final double DEAL_MULT = 1.15;
 	/** Window in ticks: 15 seconds, cut short the moment its bar empties. */
 	public static final int WINDOW_TICKS = 300;
@@ -27,8 +27,8 @@ public final class OnslaughtAbility {
 	public static String desc() {
 		return "Needs " + ConditionalPassive.amount(MIN_STACKS) + " Momentum. For " + (WINDOW_TICKS / 20)
 				+ "s (or until Momentum runs out), hits deal x" + ConditionalPassive.amount(DEAL_MULT)
-				+ " damage. Each hit costs up to " + ConditionalPassive.amount(COST_PER_HIT)
-				+ " Momentum. No new Momentum gained. Use your Ultimate key. Ready again after "
+				+ " damage. Each hit costs 1 Momentum per " + ConditionalPassive.amount(DAMAGE_PER_STACK)
+				+ " damage dealt. No new Momentum gained. Use your Ultimate key. Ready again after "
 				+ (Lane.ONSLAUGHT.cooldownMs() / 1000) + "s.";
 	}
 
@@ -72,7 +72,7 @@ public final class OnslaughtAbility {
 		return windowLive(state) && stacks > 0;
 	}
 
-	/** Melee dealt mult while the window is live with a stack left: x1.15 any charge, 1.0 otherwise. */
+	/** Melee dealt mult while the window is live with a stack left: x1.15 on any hit, 1.0 otherwise. */
 	public static double dealMult(PlayerRuntime.State state, double stacks) {
 		return liveFor(state, stacks) ? DEAL_MULT : 1.0;
 	}

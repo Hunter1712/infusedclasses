@@ -78,9 +78,10 @@ class MomentumTest {
 		ConditionalPassive momentum = Momentum.PASSIVE;
 
 		assertEquals("Momentum", momentum.name());
+		assertEquals(10.0, Momentum.DAMAGE_PER_STACK, 1e-9);
 		assertEquals(1, momentum.earns().size());
 		assertEquals(Trigger.ON_HIT_DEALT, momentum.earns().get(0).trigger());
-		assertEquals(1.0, momentum.earns().get(0).stacks(), 1e-9);
+		assertEquals(0.1, momentum.earns().get(0).stacks(), 1e-9);
 		assertEquals(60.0, momentum.maxStacks(), 1e-9);
 		assertEquals(5, momentum.graceSeconds());
 	}
@@ -89,7 +90,7 @@ class MomentumTest {
 	void copySpellsTheEarnsTheRowsAndTheRate() {
 		ConditionalPassive momentum = Momentum.PASSIVE;
 
-		assertEquals("Land a hit: +power (up to +1). Max 60. "
+		assertEquals("Land a hit: +0.1 per damage dealt. Max 60. "
 				+ "After 5s without gaining a point, you lose 1.0 per second.",
 				momentum.rulesDesc());
 		assertEquals("+1 armor, -0.005 move speed, +0.25 knockback resistance.",

@@ -28,7 +28,7 @@ class OnslaughtAbilityTest {
 	private static PlayerRuntime loaded(int stacks) {
 		PlayerRuntime runtime = new PlayerRuntime();
 		for (int i = 0; i < stacks; i++) {
-			runtime.onTrigger(juggernaut(), Trigger.ON_HIT_DEALT, 0, 1.0F);
+			runtime.feedStacks(momentum(), 1.0, 0);
 		}
 		return runtime;
 	}
@@ -129,7 +129,7 @@ class OnslaughtAbilityTest {
 	void aBarWithStacksKeepsTheWindow() {
 		PlayerRuntime runtime = loaded(10);
 		OnslaughtAbility.fire(juggernaut(), runtime, 0);
-		runtime.spendStacks(momentum(), OnslaughtAbility.COST_PER_HIT);
+		runtime.spendStacks(momentum(), 2.0);
 
 		OnslaughtAbility.endIfDrained(juggernaut(), runtime, runtime.state(0));
 
@@ -143,7 +143,7 @@ class OnslaughtAbilityTest {
 
 		assertTrue(copy.contains("Needs 10 Momentum"));
 		assertTrue(copy.contains("x1.15 damage"));
-		assertTrue(copy.contains("Each hit costs up to 2 Momentum"));
+		assertTrue(copy.contains("Each hit costs 1 Momentum per 5 damage dealt"));
 		assertTrue(copy.contains("or until Momentum runs out"));
 		assertTrue(copy.contains("Use your Ultimate key. Ready again after 60s"));
 	}

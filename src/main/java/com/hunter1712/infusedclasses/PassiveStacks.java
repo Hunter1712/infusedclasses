@@ -9,8 +9,8 @@ import java.util.Map;
  * in here — time and the class arrive as parameters, so feeding, spending and the
  * per-second bleed are assertable without a game.
  *
- * <p>Counts are fractional (ADR-0037): a dealt hit feeds its trigger amount scaled by swing
- * charge (part gain). Past the grace the bar bleeds at the shared decay rate; the step is a
+ * <p>Counts are fractional: a dealt hit feeds by the damage it dealt (ADR-0038). Past the
+ * grace the bar bleeds at the shared decay rate; the step is a
  * pure function of the count, the next-loss stamp and {@code now}, so a catch-up tick loses
  * exactly what the seconds owed it. Spending moves the count only and never re-stamps the
  * clock. Stacks are transient: they do not survive relog or respawn. {@link PlayerRuntime}
@@ -34,26 +34,14 @@ final class PassiveStacks {
 	}
 
 	/**
-	 * Feeds every passive on the given class whose earns name the trigger, each by its own
-	 * amount scaled by {@code charge} (part gain: a 65% hit feeds 65% of the amount), capped,
-	 * and re-stamps the bleed: a feed at any stack count restarts the quiet clock. A zero-charge
-	 * hit feeds nothing and stamps nothing. Unknown triggers, a missing class and trigger-less
-	 * classes are inert, as is a charge of zero or less.
+	 * One feed: bump by the exact amount, capped, and re-stamp the quiet clock, so a feed
+	 * at any stack count restarts the bleed. A zero or negative amount feeds nothing and
+	 * stamps nothing.
 	 */
-	void onTrigger(ClassDefinition def, Trigger trigger, long now, float charge) {
-		if (def == null || charge <= 0.0F) {
+	void feed(ConditionalPassive passive, double amount, long now) {
+		if (amount <= 0) {
 			return;
 		}
-		for (ConditionalPassive passive : def.passives()) {
-			double gained = passive.amountFor(trigger) * charge;
-			if (gained > 0) {
-				feed(passive, gained, now);
-			}
-		}
-	}
-
-	/** One feed: bump by the amount, capped, and re-stamp the quiet clock. */
-	private void feed(ConditionalPassive passive, double amount, long now) {
 		Held current = held.getOrDefault(passive, Held.EMPTY);
 		double capped = Math.min(passive.maxStacks(), current.stacks() + amount);
 		held.put(passive, new Held(capped, now, now + passive.graceSeconds() * 1000L));

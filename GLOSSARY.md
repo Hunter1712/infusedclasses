@@ -178,8 +178,8 @@ period, and the attribute rows it writes at a stack count (`barRows`) — and it
 generated from those numbers so the copy cannot claim something
 the behaviour does not do. The rows being its own, the applier reconciles every bar through one
 shape instead of a per-bar dispatch. Stack counts are fractional (see `Stack`): a dealt hit feeds
-its amount × swing charge (see `Part gain`). Momentum, the Juggernaut's one bar, is earned by dealt hits only
-(`on_hit_dealt`, up to +1 per hit at full charge; being hit earns 0 since ADR-0037), caps at 60.0,
+by the damage it dealt (ADR-0038). Momentum, the Juggernaut's one bar, is earned by dealt hits only
+(`on_hit_dealt`, +0.1 per point of damage dealt — 1 stack per 10 damage, a killing blow by pool lost; being hit earns 0 since ADR-0037), caps at 60.0,
 bleeds 1.0/s after 5s quiet, and reads three checkpoints:
 15.0 Steady (+1 armor, -0.005 speed, +0.25 knockback resistance), 30.0 Braced (+3/-0.01/+0.5) and
 45.0 Rooted (+5/-0.015/+1.0); past 45.0 the bar stays Rooted, and the reserve above 45.0 is the actives'
@@ -195,8 +195,8 @@ _Avoid_: rage, frenzy stacks
 
 **Stack**:
 One earned increment of a conditional passive, counted per player and capped at that passive's
-maximum. Counts are fractional since ADR-0037: a hit at 65% charge earns 0.65 of its trigger
-amount, tiers read at their floors (15.0/30.0/45.0), and prices pay exact amounts (Offload 5.0
+maximum. Counts are fractional since ADR-0037: a hit earns by the damage it dealt (ADR-0038;
+Momentum 1 stack per 10 damage), tiers read at their floors (15.0/30.0/45.0), and prices pay exact amounts (Offload 5.0
 keeps a 7.6 remainder). Stacks are keyed by the passive definition, never by its name, so a passive is addressed
 by what it is rather than by what it is called. One decay rule governs every decaying count: past
 the grace the bar bleeds 1.0 per second (all owed time at once), and stacks are transient: they do not survive relog or respawn.
@@ -243,14 +243,14 @@ _Avoid_: cast time, wind-up
 **Onslaught** (`OnslaughtAbility`):
 The Juggernaut's ultimate on `V`: needs 10.0 Momentum (`MIN_STACKS`), arms its own 60s lane
 and a 15s window (`WINDOW_TICKS`). Inside it every hit deals x1.15 melee (`DEAL_MULT`)
-and each landed hit spends 2.0 × swing charge stacks (`COST_PER_HIT`), and nothing feeds the bar.
+and each landed hit spends 1 stack per 5 damage dealt (`DAMAGE_PER_STACK`), and nothing feeds the bar.
 The window lasts the bar and the window, whichever empties first: a spend down to
 zero ends it there, and a bleed does too on the tick that reads the empty bar. Below 10.0
 stacks the press fizzles with a `No Momentum` line when the lane is ready; a press on
 cooldown rejects silently first, and neither arms anything. Decided in the
 trigger/fire gate-and-arm shape; the melee plan pays the mult on any landed hit inside the
-window and prices it by charge (ADR-0037), so a hit eaten by a shield never pays.
-Spam inside the window pays the mult and a part price: the bar drains on charge and the bleed.
+window and prices it by damage dealt (ADR-0038), so a hit eaten by a shield never pays.
+Fast weak hits inside the window pay the mult and a small price: the bar drains on damage dealt and the bleed.
 Like every cast, firing plays the shared fanfare (see `Spellcast`).
 _Avoid_: execute, heal button, second ability
 
@@ -333,27 +333,12 @@ The Gambler's ultimate on `V`, 75s lane: crits deal ×1.75 instead of ×1.5 for
 they are.
 _Avoid_: double damage, ultimate form
 
-**Swing charge** (`SwingChargeAccess`):
-The charge vanilla read for the swing being settled, captured at the one place
-each melee damage route passes: just above the attack-strength ticker reset in
-`onAttack` for normal swings, and at the head of `stabAttack` for spear thrusts
-and mace smashes, which damage inside the stab and reach `onAttack` after the
-damage (spears) or never (mace). Vanilla clamps the charge to [0, 1], so no
-overcharge case exists. The damage hook runs after all of these, so the
-capture is the hook's only source for it. Since ADR-0037 the charge scales every
-per-hit reward linearly (feed, Hot Hand, Onslaught price) instead of gating them;
-the timer scale itself is not an ability concern: weapon damage is vanilla's
-(`baseDamageScaleFactor`, 0.2 + 0.8 x charge squared), and the mod never touches it.
-(The charged bonus curve retired with ADR-0028; `bonusFor` had already lost its last
-caller. The `FullSwing` gate retired with ADR-0037.)
-_Avoid_: attack cooldown, swing timer, damage falloff, charge multiplier
-
 **Melee plan** (`MeleePlan`):
 The decision of what one melee hit earns and settles, taken from definitions,
-transient state and what the hit took: how much the swing earns (its trigger amount × swing
-charge since ADR-0037; a hit that took no damage earns nothing and reads
-no state at all), the Onslaught price (2.0 × charge, inside a live window),
-the chassis deal mult (every always-on row's `dealMult`, any charge), the stance deal and take
+transient state and what the hit took: how much the swing earns (by the damage it dealt
+since ADR-0038; a hit that dealt no damage earns nothing and reads
+no state at all), the Onslaught price (1 stack per 5 damage dealt, inside a live window),
+the chassis deal mult (every always-on row's `dealMult`, on any hit), the stance deal and take
 mults (1.0 for anyone else), the wheel's live deal mult, the oath window's deal mult and
 the Impetus flip buff (pending only, spent once, any charge). `planHit` is the pure half:
 it decides the whole hit in field order — bump (suppressed while Onslaught is live),
@@ -433,9 +418,10 @@ the shared path — this decides.
 _Avoid_: key routing, bind table
 
 **Part gain**:
-The rule that replaced the stack gate (ADR-0037): swing charge scales every per-hit reward
-linearly. A hit at 65% charge feeds 0.65 of its trigger amount, rolls crit and betrayal at the
-rule's unchanged chances, moves Hot Hand by 0.65, and pays 2.0 × 0.65 = 1.3 Onslaught stacks.
+The rule that replaced the stack gate (ADR-0037): every landed hit counts, whatever its swing
+charge — a weak swing rolls crit and betrayal at the rule's unchanged chances. Since ADR-0038
+the earnings themselves follow damage dealt, not charge: a weak swing dealing 4 damage feeds
+0.4 Momentum stacks, banks 0.4 Hot Hand points and pays 0.8 Onslaught stacks.
 Spam earns slowly instead of zero; `Momentum` grace reads 5s to cover the swing timer.
 _Avoid_: swing check, charge requirement, stack gate, full swing
 
@@ -445,7 +431,7 @@ _Avoid_: swing check, charge requirement, stack gate, full swing
 The decision of one landed hit's verdict — crit, betrayal or
 normal — from the class's crit rule, the current Hot Hand, the All In window
 and a roll the caller drew. Every landed hit rolls (ADR-0037: crit chances
-unchanged; Hot Hand movement scales with charge); a hit that took no damage rolls nothing.
+unchanged; Hot Hand movement follows damage dealt, ADR-0038); a hit that took no damage rolls nothing.
 The universal baseline is 10%
 crit at ×1.25, no betrayal and no Hot Hand movement; a
 class override replaces it, and a classless player reads as the baseline.
@@ -475,7 +461,7 @@ _Avoid_: backlash, mishap
 
 **Hot Hand** (`CritRule`, `AbilityState`):
 The Gambler's ramp, replacing Streak (ADR-0037): +15 percentage points of crit chance per
-point. A non-crit hit adds 1.0 × swing charge points (a betrayal counts as one); any crit
+point. A non-crit hit adds 1 point per 10 damage dealt (a betrayal counts as one, by the damage it dealt; a killing blow banks by pool lost); any crit
 resets it to 0. Points stop at the cap (5.3, where the band locks at 95%) — no over-bank.
 After 5s without a hit the points decay 1.0 per second (the shared decay rule; all owed time
 lost at once), wiped by class switch, respawn and relog. Shown as a part number with one decimal.
@@ -522,9 +508,8 @@ belong to and the current time on each call, so it holds neither a clock nor a r
 choice, and it is owned per player by the server entry rather than stored on the player. Stack
 storage (counts, last-feed stamps and the next-loss clock in definition-keyed maps) lives in `PassiveStacks`:
 `stacks` reads one passive, `bar` reads a bar's count, grace remainder and feed stamp as one value,
-`onTrigger` bumps
-every passive on the class whose trigger matches (unknown triggers, a missing class and trigger-less
-classes are inert, each bump re-stamps grace and pays amount × charge), `decay` bleeds every passive
+`feedStacks` bumps
+one passive by an exact amount (each positive feed re-stamps grace), `decay` bleeds every passive
 past its grace at 1.0 per second (and the Hot Hand points past theirs) and catches up all owed time in one step, and `spendStacks` pays
 a price without re-stamping.
 `clear` drops one class's
@@ -925,3 +910,7 @@ decide-then-apply survives as convention (superseding ADR-0033's build points an
 fractional (tiers 15.0/30.0/45.0, exact-amount spends), taken stacks and `ON_HIT_TAKEN` are deleted,
 and the Gambler's Streak becomes Hot Hand — a decaying ramp (5s grace, 1.0/s, cap stops over-bank)
 that crit resets (reversing `0006` point 2; revising `0027`'s taken feed and `0028` points 3-4).
+`0038` moves earnings from charge to damage dealt: Momentum, the Onslaught price and Hot Hand
+banking follow damage dealt (1 per 10 damage, price 1 per 5), killing blows earn by pool lost
+(health + absorption saved pre-hit), and the swing-charge capture is deleted (superseding `0037`
+points 1 and 4).

@@ -115,9 +115,9 @@ class CritRollTest {
 	void generatedDiceCopyMatchesTheRuleNumbers() {
 		assertEquals("On a hit: 15% chance of a critical hit for x1.5 damage. "
 				+ "5% chance of a weak hit for x0.5 damage.", DICE.crookedDiceDesc());
-		assertEquals("A non-critical hit adds Hot Hand equal to its power "
-				+ "(+15% critical chance per point, up to 95%). "
-				+ "A weak hit counts too. A critical hit resets it to 0. "
+		assertEquals("A non-critical hit adds 1 Hot Hand per 10 damage dealt "
+				+ "(+15% crit per point, up to 95%). "
+				+ "Weak hits count too. A crit resets it. "
 				+ "After 5s without a hit, you lose 1.0 per second.",
 				DICE.hotHandDesc());
 		assertTrue(DICE.hasDice());

@@ -12,12 +12,11 @@ import java.util.function.Supplier;
  * settle, plus the AFTER_DEATH body for a killing blow (AFTER_DAMAGE does not fire for
  * one). The entry wires the events; this routes the hit — attacker or victim — and lands
  * exactly what {@link MeleePlan} returned. Decisions stay in the plan and the settle;
- * this holds the branch order and the guard read.
+ * this holds the branch order and the guard read. Earnings follow damage dealt
+ * (ADR-0038): a normal hit's basis is the landed estimate computed here, a killing
+ * blow's basis is the pool {@link DamagePool} saved before the hit.
  */
 final class MeleeHook {
-	/** A kill always took positive damage; the plan only gates on that sign, not the amount. */
-	private static final float LETHAL_DAMAGE = 1.0F;
-
 	private MeleeHook() {
 	}
 
@@ -33,10 +32,15 @@ final class MeleeHook {
 		if (DamageSettle.isResolving()) {
 			return;
 		}
+		// A normal hit spends nothing of the saved pool: its basis is the landed
+		// estimate below, so the snapshot is consumed and discarded here (blocked
+		// hits and totem saves land here too, as normal hits).
+		DamagePool.take(entity);
 		// Attacker and victim melee settle below in field order; this only routes.
 		ServerPlayer attacker = playerMeleeAttacker(entity, source);
 		if (attacker != null) {
-			resolveAttackerHit(attacker, entity, damageTaken, now, false);
+			float landed = HitMitigation.landedOn(entity, source, damageTaken);
+			resolveAttackerHit(attacker, entity, landed, damageTaken, now, false);
 		} else if (entity instanceof ServerPlayer victim
 				&& source.getEntity() instanceof LivingEntity mobAttacker
 				&& !(mobAttacker instanceof ServerPlayer)
@@ -55,18 +59,20 @@ final class MeleeHook {
 
 	/**
 	 * A killing blow: AFTER_DAMAGE never fires for it, so this is the same attacker-side
-	 * plan with a positive amount and no victim. The state moves and the crit cue land;
-	 * the settle does not, because the target is already dead and ADR-0012 keeps the
-	 * extra damage off a kill. The resolve guard covers a bonus settle that itself
-	 * kills: the base hit already moved the same state.
+	 * plan with the saved pool as its basis and no victim. The state moves and the crit
+	 * cue land; the settle does not, because the target is already dead and ADR-0012
+	 * keeps the extra damage off a kill. No saved pool means a basis of zero: the kill
+	 * gains, pays and banks nothing. The resolve guard covers a bonus settle that
+	 * itself kills: the base hit already moved the same state.
 	 */
 	static void afterDeath(LivingEntity entity, DamageSource source) {
 		if (DamageSettle.isResolving()) {
 			return;
 		}
+		double pool = DamagePool.take(entity);
 		ServerPlayer attacker = playerMeleeAttacker(entity, source);
 		if (attacker != null) {
-			resolveAttackerHit(attacker, entity, LETHAL_DAMAGE, ModIds.now(), true);
+			resolveAttackerHit(attacker, entity, pool, 0.0F, ModIds.now(), true);
 		}
 	}
 
@@ -82,29 +88,25 @@ final class MeleeHook {
 
 	/**
 	 * One attacker melee hit: the plan resolves the whole hit in field order (deciding,
-	 * then settling the bump, dice movement, Impetus spend and Onslaught price on the
+	 * then settling the gain, dice movement, Impetus spend and Onslaught price on the
 	 * runtime), and this entry lands exactly what the resolve returned — the verdict's
 	 * cue and the combined mult (chassis, stance, wheel, oath, window and dice). The
 	 * sequence lives behind the seam so the hook cannot reorder or half-apply it. A
-	 * direct melee hit builds stacks for any class carrying an on-hit-dealt bar, scaled
-	 * by swing charge (part gain), and a hit that took no damage earns and spends
+	 * direct melee hit builds stacks for any class carrying an on-hit-dealt bar, by the
+	 * damage it dealt (ADR-0038), and a hit that dealt no damage earns and spends
 	 * nothing — and a hit inside a live Onslaught window pays the ultimate's mult
-	 * instead of feeding, its price scaled by charge. Classless players settle the
+	 * instead of feeding, its price by damage dealt. Classless players settle the
 	 * universal crit and nothing else: the entry draws one roll per landed hit for
 	 * every player, classless included, and sweeps draw per swept target. Self-damage
 	 * excluded by the attacker check, projectiles and spells by the direct check. A
 	 * lethal hit skips only the settle.
 	 */
-	private static void resolveAttackerHit(ServerPlayer attacker, Entity entity, float damageTaken, long now,
-			boolean lethal) {
+	private static void resolveAttackerHit(ServerPlayer attacker, Entity entity, double basis,
+			float damageTaken, long now, boolean lethal) {
 		ClassDefinition atkDef = PlayerClassAccess.of(attacker).currentDefinition();
 		// Classless hits settle the universal dice and cost no transient state (ADR-0005):
 		// the plan and the settle both read a null runtime as "no abilities to move".
 		PlayerRuntime atkRuntime = atkDef == null ? null : InfusedClasses.runtime(attacker);
-		// Captured at swing time, not read here: vanilla zeroes the attack-strength
-		// ticker in onAttack() before the hit lands, so a read from this hook is always
-		// zero and every charge read below it was dead until the capture landed.
-		float charge = SwingChargeAccess.of(attacker);
 		// The dice are the mod's, not the class's: every landed hit draws its own roll.
 		float roll = attacker.getRandom().nextFloat();
 		ClassDefinition victimDef = !lethal && entity instanceof ServerPlayer v
@@ -113,7 +115,7 @@ final class MeleeHook {
 				? () -> InfusedClasses.runtime(v2) : null;
 		// The plan resolves the whole hit: it decides in field order and settles the
 		// runtime movements in the same order, returning exactly what this entry lands.
-		MeleePlan.Landed landed = MeleePlan.resolve(atkDef, atkRuntime, victimDef, victimRt, charge, damageTaken, now, roll);
+		MeleePlan.Landed landed = MeleePlan.resolve(atkDef, atkRuntime, victimDef, victimRt, basis, lethal, now, roll);
 		// The verdict's cue lands once per hit, classless included: a crit replays the
 		// vanilla cue, a betrayal gets its own crack.
 		CritCue.apply(attacker, entity, landed.verdict());

@@ -47,21 +47,21 @@ public final class MeleePlan {
 	}
 
 	/**
-	 * What one melee hit earns and settles, decided in field order: the stack bump (bars
-	 * feed only outside an Onslaught window, scaled by charge), the Onslaught price
-	 * (2 stacks scaled by charge), the Impetus spend, then the chassis, stance, wheel,
-	 * oath and window mults. The Onslaught mult pays on any hit inside its window; its
-	 * price scales with the swing. Resolving applies the movements in the same order and
+	 * What one melee hit earns and settles, decided in field order: the stack gain (bars
+	 * feed only outside an Onslaught window, by damage dealt), the Onslaught price
+	 * (by damage dealt), the Hot Hand bank (by damage dealt), the Impetus spend, then
+	 * the chassis, stance, wheel, oath and window mults. The Onslaught mult pays on any
+	 * hit inside its window. Resolving applies the movements in the same order and
 	 * returns the stamped verdict and combined mult to land. One-shot flags are peeked
-	 * here and consumed there, at the same {@code now}. A hit that took no damage (a
-	 * raised shield ate it) earns nothing: it reads no state, materialises no victim
-	 * runtime and draws no verdict, so nothing of it can settle.
+	 * here and consumed there, at the same {@code now}. A hit that dealt no damage (a
+	 * raised shield ate it, or a kill with no saved pool) earns nothing: it reads no
+	 * state, materialises no victim runtime and draws no verdict, so nothing settles.
 	 */
-	public record HitPlan(boolean bump, float charge, double priceOnslaught, boolean impetusPending,
-			double deal, double take, double combined, CritRoll.Result dice) {
+	public record HitPlan(boolean bump, double gain, double priceOnslaught, double bank,
+			boolean impetusPending, double deal, double take, double combined, CritRoll.Result dice) {
 		/** The plan of a hit that earned nothing: no peek, no verdict, neutral mults. */
-		static HitPlan none(float charge) {
-			return new HitPlan(false, charge, 0.0, false, 1.0, 1.0, 1.0, CritRoll.Result.NONE);
+		static HitPlan none() {
+			return new HitPlan(false, 0.0, 0.0, 0.0, false, 1.0, 1.0, 1.0, CritRoll.Result.NONE);
 		}
 	}
 
@@ -70,27 +70,25 @@ public final class MeleePlan {
 	}
 
 	/**
-	 * Full hit decision from definitions, transient state and what the hit took, the
-	 * caller's roll included. The pure half: peeks only, settles nothing. A taken amount
-	 * of zero — a fully blocked hit — returns the empty plan before any read that costs
-	 * state, so a shield neither earns nor spends. Victim parts are 1.0 without a victim;
-	 * a missing class reads the universal crit rule. Every landed hit rolls for every
-	 * class, classless included. The stamped mults price what the settle lands, not this
-	 * reported amount.
+	 * Full hit decision from definitions, transient state and the hit's damage basis, the
+	 * caller's roll included. The pure half: peeks only, settles nothing. The basis is
+	 * the adapter's landed estimate on a normal hit, or the saved pool on a killing
+	 * blow; a basis of zero — a fully blocked hit, or a kill with no saved pool —
+	 * returns the empty plan before any read that costs state, so a shield neither
+	 * earns nor spends. Victim parts are 1.0 without a victim; a missing class reads
+	 * the universal crit rule. Every landed hit rolls for every class, classless
+	 * included. The stamped mults price what the settle lands, not this reported basis.
 	 */
 	static HitPlan planHit(ClassDefinition atkDef, PlayerRuntime atkRuntime, ClassDefinition victimDef,
-			Supplier<PlayerRuntime> victimRuntime, float charge, float damageTaken, long now, float roll) {
-		if (damageTaken <= 0) {
-			return HitPlan.none(charge);
+			Supplier<PlayerRuntime> victimRuntime, double basis, boolean lethal, long now, float roll) {
+		if (basis <= 0) {
+			return HitPlan.none();
 		}
 		PlayerRuntime.State state = atkRuntime == null ? null : atkRuntime.state(now);
 		double stacks = momentumStacks(atkDef, atkRuntime);
 		boolean onslaughtLive = OnslaughtAbility.windowLive(state);
 		// No bar feeds while the ultimate is live: the hit pays instead of earning.
 		boolean bump = !onslaughtLive;
-		// The mult pays any charge; the price scales with the swing's charge (part gain).
-		double priceOnslaught = OnslaughtAbility.liveFor(state, stacks)
-				? OnslaughtAbility.COST_PER_HIT * charge : 0.0;
 		boolean impetus = atkDef != null && atkDef.hasAbility(ClassRegistry.ROTATE_ABILITY)
 				&& state != null && state.impetusPending();
 		double deal = chassisDeal(atkDef) * dealWithImpetus(atkDef, state, impetus)
@@ -100,8 +98,14 @@ public final class MeleePlan {
 		CritRule rule = atkDef == null ? CritRule.universal() : atkDef.critRule();
 		boolean allIn = state != null && state.lane(Lane.ALL_IN).windowRemainingMs() > 0;
 		CritRoll.Result dice = CritRoll.roll(rule, state == null ? 0.0 : state.hotHand(), roll, allIn);
-		return new HitPlan(bump, charge, priceOnslaught, impetus, deal, take,
-				deal * take * dice.mult(), dice);
+		double combined = deal * take * dice.mult();
+		// Earnings follow damage dealt: a normal hit scales its landed estimate by the
+		// combined mult so bonus damage counts; a killing blow earns by its pool lost.
+		double dealt = lethal ? basis : basis * combined;
+		double priceOnslaught = OnslaughtAbility.liveFor(state, stacks)
+				? dealt / OnslaughtAbility.DAMAGE_PER_STACK : 0.0;
+		return new HitPlan(bump, dealt / Momentum.DAMAGE_PER_STACK, priceOnslaught,
+				dealt / CritRule.DAMAGE_PER_POINT, impetus, deal, take, combined, dice);
 	}
 
 	/**
@@ -113,8 +117,8 @@ public final class MeleePlan {
 	 * resolved. A hit that took no damage resolves the empty plan and moves nothing.
 	 */
 	public static Landed resolve(ClassDefinition atkDef, PlayerRuntime atkRuntime, ClassDefinition victimDef,
-			Supplier<PlayerRuntime> victimRuntime, float charge, float damageTaken, long now, float roll) {
-		HitPlan plan = planHit(atkDef, atkRuntime, victimDef, victimRuntime, charge, damageTaken, now, roll);
+			Supplier<PlayerRuntime> victimRuntime, double basis, boolean lethal, long now, float roll) {
+		HitPlan plan = planHit(atkDef, atkRuntime, victimDef, victimRuntime, basis, lethal, now, roll);
 		settle(atkRuntime, atkDef, plan, now);
 		return new Landed(plan.dice().verdict(), plan.combined());
 	}
@@ -125,13 +129,13 @@ public final class MeleePlan {
 			return;
 		}
 		if (plan.bump()) {
-			// Replays the plan's charge through the shared feed, so the settle
-			// cannot bump what the plan did not earn.
-			runtime.onTrigger(def, Trigger.ON_HIT_DEALT, now, plan.charge());
+			// Feeds the plan's damage-based gain exactly, so the settle cannot
+			// bump what the plan did not earn.
+			feedMomentum(runtime, def, plan.gain(), now);
 		}
 		switch (plan.dice().movement()) {
-			// A non-crit banks points equal to the swing's charge (part gain); a crit resets.
-			case BUMP -> runtime.bumpHotHand(plan.charge(),
+			// A non-crit banks Hot Hand points by damage dealt; a crit resets.
+			case BUMP -> runtime.bumpHotHand(plan.bank(),
 					now, def == null ? 0.0 : def.critRule().hotHandCap());
 			case RESET -> runtime.resetHotHand();
 			case NONE -> {
@@ -145,8 +149,16 @@ public final class MeleePlan {
 		}
 	}
 
+	/** The bar's gain: the plan's damage-based amount fed exactly to the on-hit-dealt bar. */
+	private static void feedMomentum(PlayerRuntime runtime, ClassDefinition def, double gain, long now) {
+		ConditionalPassive momentum = def == null ? null : def.passiveForTrigger(Trigger.ON_HIT_DEALT);
+		if (momentum != null) {
+			runtime.feedStacks(momentum, gain, now);
+		}
+	}
+
 	/**
-	 * The Onslaught price: the plan's charge-scaled amount per landed hit, and a bar
+	 * The Onslaught price: the plan's damage-based amount per landed hit, and a bar
 	 * reaching empty ends the window there — the ultimate lasts the bar and the window,
 	 * whichever empties first.
 	 */

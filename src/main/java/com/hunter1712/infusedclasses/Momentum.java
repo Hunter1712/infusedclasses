@@ -4,8 +4,8 @@ package com.hunter1712.infusedclasses;
 import java.util.List;
 
 /**
- * The Juggernaut's one mechanic, as a decision: a 60-stack Momentum bar fed by hits
- * dealt (scaled by swing charge, ADR-0037) and worth a three-checkpoint payoff the
+ * The Juggernaut's one mechanic, as a decision: a 60-stack Momentum bar fed by damage
+ * dealt (ADR-0038) and worth a three-checkpoint payoff the
  * world can see. Pure: the
  * bar's numbers, its rows and the modifiers each row writes live here, so plain JUnit
  * asserts the mapping and the server entry only has to apply it. The row words and the
@@ -22,8 +22,8 @@ public final class Momentum {
 	public static final double MAX_STACKS = 60.0;
 	/** Quiet seconds after a feed before the bar bleeds, then at the shared decay rate. */
 	public static final int GRACE_SECONDS = 5;
-	/** Stacks one landed hit pays at full charge; weaker hits pay by charge (part gain). */
-	public static final double PER_HIT_DEALT = 1.0;
+	/** Damage dealt per Momentum stack: a hit feeds the damage it dealt divided by this. */
+	public static final double DAMAGE_PER_STACK = 10.0;
 
 	/** The three checkpoints: armor up, feet slower, a firmer stance against knockback each row. */
 	public static final List<ConditionalPassive.Tier> TIERS = List.of(
@@ -44,7 +44,7 @@ public final class Momentum {
 	/** The one passive: fed by hits dealt only, tiered 15/30/45, quiet 5s then bleeding. Its rows are its own. */
 	public static final ConditionalPassive PASSIVE = new ConditionalPassive(
 			NAME,
-			List.of(new ConditionalPassive.Earn(Trigger.ON_HIT_DEALT, PER_HIT_DEALT)),
+			List.of(new ConditionalPassive.Earn(Trigger.ON_HIT_DEALT, 1.0 / DAMAGE_PER_STACK)),
 			MAX_STACKS,
 			TIERS,
 			GRACE_SECONDS,

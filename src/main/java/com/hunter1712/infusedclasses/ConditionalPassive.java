@@ -7,8 +7,8 @@ import java.util.function.DoubleFunction;
 /**
  * Conditional passive, the one live shape: a bar fed by earning events and their amounts,
  * a cap, three-checkpoint tiers of attributes, and a grace before the bar bleeds at the
- * shared decay rate. Counts are fractional (ADR-0037): a dealt hit feeds its trigger amount
- * scaled by swing charge. Plain data, no game bootstrap needed, so tests assert on it
+ * shared decay rate. Counts are fractional: a dealt hit feeds by the damage it dealt
+ * (ADR-0038). Plain data, no game bootstrap needed, so tests assert on it
  * directly. The picker copy is generated from these numbers, so it can say what the passive
  * does but never an earning event its earns do not carry. The bar also names the attribute
  * rows it writes at a stack count, so the applier reconciles every bar through one shape
@@ -36,7 +36,7 @@ public record ConditionalPassive(
 	public ConditionalPassive(String name, List<Earn> earns, double maxStacks, List<Tier> tiers, int graceSeconds) {
 		this(name, earns, maxStacks, tiers, graceSeconds, stacks -> List.of());
 	}
-	/** One earning event: the trigger plus what it pays at full charge, scaled by charge on a real hit. */
+	/** One earning event: the trigger plus the stacks it pays per point of damage dealt. */
 	public record Earn(Trigger trigger, double stacks) {
 	}
 
@@ -58,7 +58,7 @@ public record ConditionalPassive(
 		return barRows().apply(maxStacks());
 	}
 
-	/** What one feed of this trigger pays at full charge, 0 when nothing earns on it. */
+	/** What one point of damage dealt pays on this trigger, 0 when nothing earns on it. */
 	public double amountFor(Trigger trigger) {
 		for (Earn earn : earns) {
 			if (earn.trigger().equals(trigger)) {
@@ -89,9 +89,9 @@ public record ConditionalPassive(
 	public String rulesDesc() {
 		StringBuilder copy = new StringBuilder();
 		for (Earn earn : earns) {
-			// Part gain (ADR-0037): the feed is the amount scaled by swing charge.
-			copy.append(earn.trigger().earn()).append(": +power (up to +")
-					.append(amount(earn.stacks())).append("). ");
+			// Gain by damage dealt (ADR-0038): the earn amount is stacks per point of damage.
+			copy.append(earn.trigger().earn()).append(": +")
+					.append(amount(earn.stacks())).append(" per damage dealt. ");
 		}
 		copy.append("Max ").append(amount(maxStacks)).append(". ");
 		copy.append("After ").append(graceSeconds)

@@ -23,7 +23,7 @@ class PlayerRuntimesTest {
 		PlayerRuntimes store = new PlayerRuntimes();
 		UUID id = UUID.randomUUID();
 		PlayerRuntime first = store.runtime(id);
-		first.onTrigger(ClassRegistry.byId(ClassRegistry.JUGGERNAUT), Trigger.ON_HIT_DEALT, 0, 1.0F);
+		first.feedStacks(ClassRegistry.byId(ClassRegistry.JUGGERNAUT).passives().get(0), 1.0, 0);
 
 		store.remove(id);
 
@@ -37,7 +37,7 @@ class PlayerRuntimesTest {
 		PlayerRuntimes store = new PlayerRuntimes();
 		UUID id = UUID.randomUUID();
 		PlayerRuntime old = store.runtime(id);
-		old.onTrigger(ClassRegistry.byId(ClassRegistry.JUGGERNAUT), Trigger.ON_HIT_DEALT, 0, 1.0F);
+		old.feedStacks(ClassRegistry.byId(ClassRegistry.JUGGERNAUT).passives().get(0), 1.0, 0);
 
 		store.respawn(id);
 

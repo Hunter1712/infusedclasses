@@ -29,11 +29,11 @@ class MeleePlanTest {
 		return juggernaut().passiveForTrigger(Trigger.ON_HIT_DEALT);
 	}
 
-	/** A Juggernaut with the given full-swing hits already fed, at the given clock. */
+	/** A Juggernaut with the given stacks already fed, at the given clock. */
 	private static PlayerRuntime loaded(int stacks) {
 		PlayerRuntime runtime = new PlayerRuntime();
 		for (int i = 0; i < stacks; i++) {
-			runtime.onTrigger(juggernaut(), Trigger.ON_HIT_DEALT, 0, 1.0F);
+			runtime.feedStacks(momentum(), 1.0, 0);
 		}
 		return runtime;
 	}
@@ -44,9 +44,9 @@ class MeleePlanTest {
 		return runtime;
 	}
 
-	/** The plan's deal mult at full charge with a normal roll: the read production actually uses. */
+	/** The plan's deal mult on a landed hit with a normal roll: the read production actually uses. */
 	private static double dealOf(ClassDefinition def, PlayerRuntime runtime, long now) {
-		return MeleePlan.planHit(def, runtime, null, null, 1.0F, 1.0F, now, 0.5F).deal();
+		return MeleePlan.planHit(def, runtime, null, null, 1.0, false, now, 0.5F).deal();
 	}
 
 	@Test
@@ -61,29 +61,29 @@ class MeleePlanTest {
 	}
 
 	@Test
-	void burdenDealsItsMultOnAnyCharge() {
+	void burdenDealsItsMultOnAnyHit() {
 		PlayerRuntime runtime = new PlayerRuntime();
 
-		MeleePlan.HitPlan spam = MeleePlan.planHit(juggernaut(), runtime, null, null, 0.5F, 1.0F, 0, 0.5F);
+		MeleePlan.HitPlan spam = MeleePlan.planHit(juggernaut(), runtime, null, null, 1.0, false, 0, 0.5F);
 
 		assertEquals(Burden.DEAL_MULT, spam.deal(), 1e-9);
 		assertEquals(Burden.DEAL_MULT, spam.combined(), 1e-9);
 	}
 
 	@Test
-	void impetusFlipMultipliesDealAtAnyChargeAndSpendsOnce() {
+	void impetusFlipMultipliesDealOnAnyHitAndSpendsOnce() {
 		PlayerRuntime gladius = inStance(RotateAbility.Stance.GLADIUS);
 
 		assertEquals(RotateAbility.GLADIUS_DEAL_MULT * RotateAbility.SWITCH_DEAL_MULT,
 				dealOf(legionary(), gladius, 0), 1e-9);
 
-		MeleePlan.HitPlan plan = MeleePlan.planHit(legionary(), gladius, null, null, 0.5F, 1.0F, 0, 0.5F);
+		MeleePlan.HitPlan plan = MeleePlan.planHit(legionary(), gladius, null, null, 1.0, false, 0, 0.5F);
 
 		// Any charge: spam still sees the flip buff. The Legionary carries no bar, so
 		// the bump settles nothing; the flip spend is what lands.
 		assertTrue(plan.impetusPending());
 		assertTrue(plan.bump());
-		MeleePlan.resolve(legionary(), gladius, null, null, 0.5F, 1.0F, 0, 0.5F);
+		MeleePlan.resolve(legionary(), gladius, null, null, 1.0, false, 0, 0.5F);
 		assertFalse(gladius.state(0).impetusPending());
 		assertEquals(RotateAbility.GLADIUS_DEAL_MULT, dealOf(legionary(), gladius, 0), 1e-9);
 	}
@@ -133,7 +133,7 @@ class MeleePlanTest {
 		PlayerRuntime attacker = inStance(RotateAbility.Stance.GLADIUS);
 		PlayerRuntime victim = inStance(RotateAbility.Stance.SCUTUM);
 
-		MeleePlan.HitPlan peak = MeleePlan.planHit(legionary(), attacker, legionary(), () -> victim, 1.0F, 1.0F, 0, 0.5F);
+		MeleePlan.HitPlan peak = MeleePlan.planHit(legionary(), attacker, legionary(), () -> victim, 1.0, false, 0, 0.5F);
 
 		double deal = RotateAbility.GLADIUS_DEAL_MULT * RotateAbility.SWITCH_DEAL_MULT;
 		assertEquals(deal, peak.deal(), 1e-9);
@@ -143,25 +143,28 @@ class MeleePlanTest {
 	}
 
 	@Test
-	void planHitBumpsOutsideTheWindowAtAnyChargeAndPricesNothingThere() {
+	void planHitBumpsOutsideTheWindowByDamageAndPricesNothingThere() {
 		PlayerRuntime runtime = new PlayerRuntime();
 
-		MeleePlan.HitPlan full = MeleePlan.planHit(juggernaut(), runtime, null, null, 1.0F, 1.0F, 0, 0.5F);
-		MeleePlan.HitPlan spam = MeleePlan.planHit(juggernaut(), runtime, null, null, 0.5F, 1.0F, 0, 0.5F);
+		MeleePlan.HitPlan heavy = MeleePlan.planHit(juggernaut(), runtime, null, null, 4.0, false, 0, 0.5F);
+		MeleePlan.HitPlan light = MeleePlan.planHit(juggernaut(), runtime, null, null, 1.0, false, 0, 0.5F);
 
-		// Part gain: both bump; the feed amount is the settle's charge scaling, not the plan's.
-		assertTrue(full.bump());
-		assertTrue(spam.bump());
-		assertEquals(0.0, full.priceOnslaught(), 1e-9);
-		assertEquals(0.0, spam.priceOnslaught(), 1e-9);
+		// Both bump outside the window; the gain follows damage dealt (Burden x1.15 included),
+		// so the heavier hit feeds more and a fist-rate hit feeds about a tenth of a stack.
+		assertTrue(heavy.bump());
+		assertTrue(light.bump());
+		assertEquals(0.46, heavy.gain(), 1e-9);
+		assertEquals(0.115, light.gain(), 1e-9);
+		assertEquals(0.0, heavy.priceOnslaught(), 1e-9);
+		assertEquals(0.0, light.priceOnslaught(), 1e-9);
 	}
 
 	@Test
 	void planNamesTheDiceVerdictAndFoldsItIntoTheCombinedMult() {
 		PlayerRuntime runtime = new PlayerRuntime();
 
-		MeleePlan.HitPlan crit = MeleePlan.planHit(juggernaut(), runtime, null, null, 1.0F, 1.0F, 0, 0.05F);
-		MeleePlan.HitPlan normal = MeleePlan.planHit(juggernaut(), runtime, null, null, 1.0F, 1.0F, 0, 0.5F);
+		MeleePlan.HitPlan crit = MeleePlan.planHit(juggernaut(), runtime, null, null, 1.0, false, 0, 0.05F);
+		MeleePlan.HitPlan normal = MeleePlan.planHit(juggernaut(), runtime, null, null, 1.0, false, 0, 0.5F);
 
 		// The universal rule: a crit at x1.25 folds into the swing's chassis mult.
 		assertEquals(CritRoll.Verdict.CRIT, crit.dice().verdict());
@@ -175,7 +178,7 @@ class MeleePlanTest {
 	void diceFoldsMultiplicativelyWithStance() {
 		PlayerRuntime scutum = inStance(RotateAbility.Stance.SCUTUM);
 
-		MeleePlan.HitPlan plan = MeleePlan.planHit(legionary(), scutum, null, null, 1.0F, 1.0F, 0, 0.05F);
+		MeleePlan.HitPlan plan = MeleePlan.planHit(legionary(), scutum, null, null, 1.0, false, 0, 0.05F);
 
 		// Scutum x0.9 combined with the x1.25 crit: the mults multiply, none replaces another.
 		assertEquals(0.9, plan.deal(), 1e-9);
@@ -187,7 +190,7 @@ class MeleePlanTest {
 		PlayerRuntime runtime = new PlayerRuntime();
 		RouletteAbility.fire(gambler(), runtime, 0, 0.0F); // Edge: dealt x1.25
 
-		MeleePlan.HitPlan plan = MeleePlan.planHit(gambler(), runtime, null, null, 1.0F, 1.0F, 0, 0.5F);
+		MeleePlan.HitPlan plan = MeleePlan.planHit(gambler(), runtime, null, null, 1.0, false, 0, 0.5F);
 
 		assertEquals(RouletteAbility.EDGE_MULT, plan.deal(), 1e-9);
 		assertEquals(RouletteAbility.EDGE_MULT, plan.combined(), 1e-9);
@@ -197,7 +200,7 @@ class MeleePlanTest {
 	void aWeakHitRollsAtUnchangedChances() {
 		PlayerRuntime runtime = new PlayerRuntime();
 
-		MeleePlan.HitPlan spam = MeleePlan.planHit(gambler(), runtime, null, null, 0.5F, 1.0F, 0, 0.0F);
+		MeleePlan.HitPlan spam = MeleePlan.planHit(gambler(), runtime, null, null, 1.0, false, 0, 0.0F);
 
 		assertEquals(CritRoll.Verdict.BETRAYAL, spam.dice().verdict());
 		assertEquals(0.5, spam.dice().mult(), 1e-9);
@@ -208,13 +211,13 @@ class MeleePlanTest {
 	void classlessHitSettlesTheUniversalCritOnly() {
 		PlayerRuntime runtime = new PlayerRuntime();
 
-		MeleePlan.HitPlan crit = MeleePlan.planHit(null, runtime, null, null, 1.0F, 1.0F, 0, 0.05F);
+		MeleePlan.HitPlan crit = MeleePlan.planHit(null, runtime, null, null, 1.0, false, 0, 0.05F);
 
 		assertEquals(CritRoll.Verdict.CRIT, crit.dice().verdict());
 		assertEquals(1.25, crit.combined(), 1e-9);
 		assertEquals(CritRoll.Movement.NONE, crit.dice().movement());
 		// Settling a classless hit touches no stacks, no lanes, no Hot Hand.
-		MeleePlan.Landed landed = MeleePlan.resolve(null, runtime, null, null, 1.0F, 1.0F, 0, 0.05F);
+		MeleePlan.Landed landed = MeleePlan.resolve(null, runtime, null, null, 1.0, false, 0, 0.05F);
 		assertEquals(CritRoll.Verdict.CRIT, landed.verdict());
 		assertEquals(0.0, runtime.state(0).hotHand(), 1e-9);
 	}
@@ -223,7 +226,7 @@ class MeleePlanTest {
 	void aNullAttackerRuntimeSettlesLikeAClasslessOne() {
 		// The C5 shape: classless hits never materialise a runtime, so the plan and the
 		// settle both read null as "no abilities to move" and still roll the universal dice.
-		MeleePlan.Landed landed = MeleePlan.resolve(null, null, null, null, 1.0F, 1.0F, 0, 0.05F);
+		MeleePlan.Landed landed = MeleePlan.resolve(null, null, null, null, 1.0, false, 0, 0.05F);
 
 		assertEquals(CritRoll.Verdict.CRIT, landed.verdict());
 		assertEquals(1.25, landed.combined(), 1e-9);
@@ -233,37 +236,39 @@ class MeleePlanTest {
 	void settleAppliesTheDiceMovement() {
 		PlayerRuntime runtime = new PlayerRuntime();
 
-		MeleePlan.resolve(gambler(), runtime, null, null, 1.0F, 1.0F, 0, 0.5F);
-		MeleePlan.resolve(gambler(), runtime, null, null, 1.0F, 1.0F, 0, 0.5F);
-		assertEquals(2.0, runtime.state(0).hotHand(), 1e-9);
+		MeleePlan.resolve(gambler(), runtime, null, null, 1.0, false, 0, 0.5F);
+		MeleePlan.resolve(gambler(), runtime, null, null, 1.0, false, 0, 0.5F);
+		// One damage banks a tenth of a Hot Hand point: fists build far slower than a sword.
+		assertEquals(0.2, runtime.state(0).hotHand(), 1e-9);
 
-		MeleePlan.resolve(gambler(), runtime, null, null, 1.0F, 1.0F, 0, 0.1F);
+		MeleePlan.resolve(gambler(), runtime, null, null, 1.0, false, 0, 0.1F);
 		assertEquals(0.0, runtime.state(0).hotHand(), 1e-9);
 
-		// Betrayal counts as a non-crit: the bad roll still loads the pocket.
-		MeleePlan.Landed betrayal = MeleePlan.resolve(gambler(), runtime, null, null, 1.0F, 1.0F, 0, 0.01F);
+		// Betrayal counts as a non-crit: the bad roll still loads the pocket, by the damage it dealt (x0.5).
+		MeleePlan.Landed betrayal = MeleePlan.resolve(gambler(), runtime, null, null, 1.0, false, 0, 0.01F);
 		assertEquals(CritRoll.Verdict.BETRAYAL, betrayal.verdict());
 		assertEquals(0.5, betrayal.combined(), 1e-9);
-		assertEquals(1.0, runtime.state(0).hotHand(), 1e-9);
+		assertEquals(0.05, runtime.state(0).hotHand(), 1e-9);
 
-		// Part gain: a weak non-crit banks points equal to its charge, not a whole point.
-		PlayerRuntime weak = new PlayerRuntime();
-		MeleePlan.resolve(gambler(), weak, null, null, 0.65F, 1.0F, 0, 0.5F);
-		assertEquals(0.65, weak.state(0).hotHand(), 1e-6);
+		// Banking follows damage dealt, not swing charge: 4 damage banks 0.4 points.
+		PlayerRuntime heavy = new PlayerRuntime();
+		MeleePlan.resolve(gambler(), heavy, null, null, 4.0, false, 0, 0.5F);
+		assertEquals(0.4, heavy.state(0).hotHand(), 1e-9);
 	}
 
 	@Test
-	void onslaughtPricesTheChargeAndSpendsTwo() {
+	void onslaughtPricesByDamageDealt() {
 		PlayerRuntime runtime = loaded(10);
 		assertTrue(OnslaughtAbility.fire(juggernaut(), runtime, 0).fired());
 
-		MeleePlan.HitPlan plan = MeleePlan.planHit(juggernaut(), runtime, null, null, 1.0F, 1.0F, 0, 0.5F);
+		MeleePlan.HitPlan plan = MeleePlan.planHit(juggernaut(), runtime, null, null, 4.0, false, 0, 0.5F);
 
 		assertFalse(plan.bump(), "no bar feeds while the window is live");
-		assertEquals(2.0, plan.priceOnslaught(), 1e-9);
+		// 4 damage at Burden x1.15 and Onslaught x1.15 deals 5.29: at 1 stack per 5 damage, 1.058 paid.
+		assertEquals(1.058, plan.priceOnslaught(), 1e-6);
 		assertEquals(Burden.DEAL_MULT * OnslaughtAbility.DEAL_MULT, plan.deal(), 1e-9);
-		MeleePlan.resolve(juggernaut(), runtime, null, null, 1.0F, 1.0F, 0, 0.5F);
-		assertEquals(8.0, runtime.stacks(momentum()), 1e-9);
+		MeleePlan.resolve(juggernaut(), runtime, null, null, 4.0, false, 0, 0.5F);
+		assertEquals(8.942, runtime.stacks(momentum()), 1e-6);
 		assertTrue(runtime.state(0).lane(Lane.ONSLAUGHT).windowRemainingMs() > 0);
 	}
 
@@ -272,29 +277,29 @@ class MeleePlanTest {
 		PlayerRuntime runtime = loaded(10);
 		OnslaughtAbility.fire(juggernaut(), runtime, 0);
 
-		MeleePlan.HitPlan plan = MeleePlan.planHit(juggernaut(), runtime, null, null, 1.0F, 1.0F, 0, 0.05F);
+		MeleePlan.HitPlan plan = MeleePlan.planHit(juggernaut(), runtime, null, null, 4.0, false, 0, 0.05F);
 
-		// Window mult and dice both fold into the settled mult; the bar still pays two.
+		// Window mult and dice both fold into the settled mult; the bar still pays by damage dealt.
 		assertEquals(CritRoll.Verdict.CRIT, plan.dice().verdict());
 		assertEquals(1.25, plan.dice().mult(), 1e-9);
 		assertEquals(Burden.DEAL_MULT * OnslaughtAbility.DEAL_MULT, plan.deal(), 1e-9);
-		MeleePlan.Landed landed = MeleePlan.resolve(juggernaut(), runtime, null, null, 1.0F, 1.0F, 0, 0.05F);
+		MeleePlan.Landed landed = MeleePlan.resolve(juggernaut(), runtime, null, null, 4.0, false, 0, 0.05F);
 		assertEquals(Burden.DEAL_MULT * OnslaughtAbility.DEAL_MULT * 1.25, landed.combined(), 1e-9);
-		assertEquals(8.0, runtime.stacks(momentum()), 1e-9);
+		assertEquals(8.6775, runtime.stacks(momentum()), 1e-6);
 	}
 
 	@Test
-	void aWeakHitInsideTheWindowPaysTheMultAndPricesByCharge() {
+	void aLightHitInsideTheWindowPaysTheMultAndPricesByDamage() {
 		PlayerRuntime runtime = loaded(10);
 		OnslaughtAbility.fire(juggernaut(), runtime, 0);
 
-		MeleePlan.HitPlan plan = MeleePlan.planHit(juggernaut(), runtime, null, null, 0.5F, 1.0F, 0, 0.5F);
+		MeleePlan.HitPlan plan = MeleePlan.planHit(juggernaut(), runtime, null, null, 2.0, false, 0, 0.5F);
 		assertEquals(Burden.DEAL_MULT * OnslaughtAbility.DEAL_MULT, plan.deal(), 1e-9);
-		// Part gain: a half-charge hit prices half of the full 2.
-		assertEquals(1.0, plan.priceOnslaught(), 1e-9);
+		// 2 damage through Burden and Onslaught deals 2.645: at 1 stack per 5 damage, 0.529 paid.
+		assertEquals(0.529, plan.priceOnslaught(), 1e-6);
 
-		MeleePlan.resolve(juggernaut(), runtime, null, null, 0.5F, 1.0F, 0, 0.5F);
-		assertEquals(9.0, runtime.stacks(momentum()), 1e-9);
+		MeleePlan.resolve(juggernaut(), runtime, null, null, 2.0, false, 0, 0.5F);
+		assertEquals(9.471, runtime.stacks(momentum()), 1e-6);
 	}
 
 	@Test
@@ -302,37 +307,37 @@ class MeleePlanTest {
 		PlayerRuntime runtime = loaded(10);
 		OnslaughtAbility.fire(juggernaut(), runtime, 0);
 
-		for (int i = 0; i < 5; i++) {
-			MeleePlan.resolve(juggernaut(), runtime, null, null, 1.0F, 1.0F, 0, 0.5F);
-		}
+		// Two 20-damage hits price 5.29 each and drain the bar inside the window.
+		MeleePlan.resolve(juggernaut(), runtime, null, null, 20.0, false, 0, 0.5F);
+		MeleePlan.resolve(juggernaut(), runtime, null, null, 20.0, false, 0, 0.5F);
 		assertEquals(0.0, runtime.stacks(momentum()), 1e-9);
 		assertEquals(0, runtime.state(0).lane(Lane.ONSLAUGHT).windowRemainingMs());
 		assertEquals(Lane.ONSLAUGHT.cooldownMs(), runtime.state(0).laneRemaining(Lane.ONSLAUGHT));
 
-		// The window is over: the next full swing earns again, with no window mult.
-		MeleePlan.Landed after = MeleePlan.resolve(juggernaut(), runtime, null, null, 1.0F, 1.0F, 0, 0.5F);
+		// The window is over: the next hit earns by its damage again, with no window mult.
+		MeleePlan.Landed after = MeleePlan.resolve(juggernaut(), runtime, null, null, 4.0, false, 0, 0.5F);
 		assertEquals(Burden.DEAL_MULT, after.combined(), 1e-9);
-		assertEquals(1.0, runtime.stacks(momentum()), 1e-9);
+		assertEquals(0.46, runtime.stacks(momentum()), 1e-9);
 	}
 
 	@Test
-	void aWeakLandedHitRollsAndFeedsByCharge() {
+	void aLowDamageHitEarnsByItsDamage() {
 		PlayerRuntime runtime = new PlayerRuntime();
 
-		MeleePlan.Landed landed = MeleePlan.resolve(juggernaut(), runtime, null, null, 0.5F, 1.0F, 0, 0.5F);
+		MeleePlan.Landed landed = MeleePlan.resolve(juggernaut(), runtime, null, null, 2.0, false, 0, 0.5F);
 
-		// The Burden chassis pays on any charge; the feed is half, not nothing.
+		// The Burden chassis pays on any hit; 2 damage through it feeds 0.23, not nothing.
 		assertEquals(CritRoll.Verdict.NORMAL, landed.verdict());
 		assertEquals(Burden.DEAL_MULT, landed.combined(), 1e-9);
-		assertEquals(0.5, runtime.stacks(momentum()), 1e-6);
+		assertEquals(0.23, runtime.stacks(momentum()), 1e-9);
 	}
 
 	@Test
 	void flipLandedAfterTheHitStaysPending() {
 		PlayerRuntime runtime = new PlayerRuntime();
-		MeleePlan.HitPlan plan = MeleePlan.planHit(legionary(), runtime, null, null, 1.0F, 1.0F, 0, 0.5F);
+		MeleePlan.HitPlan plan = MeleePlan.planHit(legionary(), runtime, null, null, 1.0, false, 0, 0.5F);
 		// The hit resolves before the flip lands: it saw nothing, so it spends nothing.
-		MeleePlan.resolve(legionary(), runtime, null, null, 1.0F, 1.0F, 0, 0.5F);
+		MeleePlan.resolve(legionary(), runtime, null, null, 1.0, false, 0, 0.5F);
 		runtime.rotate(0, RotateAbility.Stance.GLADIUS);
 
 		assertFalse(plan.impetusPending());
@@ -340,14 +345,14 @@ class MeleePlanTest {
 	}
 
 	@Test
-	void resolveBumpsByCharge() {
+	void resolveBumpsByDamage() {
 		PlayerRuntime runtime = new PlayerRuntime();
 
-		MeleePlan.resolve(juggernaut(), runtime, null, null, 0.5F, 1.0F, 0, 0.5F);
-		assertEquals(0.5, runtime.stacks(momentum()), 1e-6);
+		MeleePlan.resolve(juggernaut(), runtime, null, null, 4.0, false, 0, 0.5F);
+		assertEquals(0.46, runtime.stacks(momentum()), 1e-9);
 
-		MeleePlan.resolve(juggernaut(), runtime, null, null, 1.0F, 1.0F, 0, 0.5F);
-		assertEquals(1.5, runtime.stacks(momentum()), 1e-6);
+		MeleePlan.resolve(juggernaut(), runtime, null, null, 4.0, false, 0, 0.5F);
+		assertEquals(0.92, runtime.stacks(momentum()), 1e-9);
 	}
 
 	@Test
@@ -356,7 +361,7 @@ class MeleePlanTest {
 		OnslaughtAbility.fire(juggernaut(), runtime, 0);
 
 		// A shielded full swing took no damage: it earns nothing even with a crit roll handed in.
-		MeleePlan.HitPlan plan = MeleePlan.planHit(juggernaut(), runtime, null, null, 1.0F, 0.0F, 0, 0.05F);
+		MeleePlan.HitPlan plan = MeleePlan.planHit(juggernaut(), runtime, null, null, 0.0, false, 0, 0.05F);
 
 		assertFalse(plan.bump());
 		assertFalse(plan.impetusPending());
@@ -371,7 +376,7 @@ class MeleePlanTest {
 		PlayerRuntime runtime = loaded(10);
 		OnslaughtAbility.fire(juggernaut(), runtime, 0);
 
-		MeleePlan.Landed landed = MeleePlan.resolve(juggernaut(), runtime, null, null, 1.0F, 0.0F, 0, 0.5F);
+		MeleePlan.Landed landed = MeleePlan.resolve(juggernaut(), runtime, null, null, 0.0, false, 0, 0.5F);
 
 		// Nothing earned, nothing spent: the bar and the window both wait for a hit that lands.
 		assertEquals(CritRoll.Verdict.NONE, landed.verdict());
@@ -385,11 +390,11 @@ class MeleePlanTest {
 	void aBlockedHitLeavesTheImpetusPending() {
 		PlayerRuntime gladius = inStance(RotateAbility.Stance.GLADIUS);
 
-		MeleePlan.resolve(legionary(), gladius, null, null, 1.0F, 0.0F, 0, 0.5F);
+		MeleePlan.resolve(legionary(), gladius, null, null, 0.0, false, 0, 0.5F);
 		assertTrue(gladius.state(0).impetusPending());
 
 		// The flip is a one-shot: the next hit that lands spends it.
-		MeleePlan.resolve(legionary(), gladius, null, null, 1.0F, 4.0F, 0, 0.5F);
+		MeleePlan.resolve(legionary(), gladius, null, null, 4.0, false, 0, 0.5F);
 		assertFalse(gladius.state(0).impetusPending());
 	}
 
@@ -398,14 +403,14 @@ class MeleePlanTest {
 		PlayerRuntime runtime = loaded(10);
 		OnslaughtAbility.fire(juggernaut(), runtime, 0);
 
-		MeleePlan.resolve(juggernaut(), runtime, null, null, 1.0F, 0.0F, 0, 0.5F);
+		MeleePlan.resolve(juggernaut(), runtime, null, null, 0.0, false, 0, 0.5F);
 		assertEquals(10.0, runtime.stacks(momentum()), 1e-9);
 
-		// The next swing that lands pays normally: the price still takes two.
-		MeleePlan.HitPlan plan = MeleePlan.planHit(juggernaut(), runtime, null, null, 1.0F, 2.0F, 0, 0.5F);
-		assertEquals(2.0, plan.priceOnslaught(), 1e-9);
-		MeleePlan.resolve(juggernaut(), runtime, null, null, 1.0F, 2.0F, 0, 0.5F);
-		assertEquals(8.0, runtime.stacks(momentum()), 1e-9);
+		// The next hit that lands pays by its damage: 4 damage costs 1.058 through both mults.
+		MeleePlan.HitPlan plan = MeleePlan.planHit(juggernaut(), runtime, null, null, 4.0, false, 0, 0.5F);
+		assertEquals(1.058, plan.priceOnslaught(), 1e-6);
+		MeleePlan.resolve(juggernaut(), runtime, null, null, 4.0, false, 0, 0.5F);
+		assertEquals(8.942, runtime.stacks(momentum()), 1e-6);
 	}
 
 	@Test
@@ -415,7 +420,7 @@ class MeleePlanTest {
 			throw new AssertionError("victim runtime materialised");
 		};
 
-		MeleePlan.HitPlan plan = MeleePlan.planHit(juggernaut(), runtime, legionary(), victim, 1.0F, 0.0F, 0, 0.5F);
+		MeleePlan.HitPlan plan = MeleePlan.planHit(juggernaut(), runtime, legionary(), victim, 0.0, false, 0, 0.5F);
 
 		assertEquals(1.0, plan.take(), 1e-9);
 	}
@@ -427,9 +432,9 @@ class MeleePlanTest {
 		PlayerRuntime attacker = new PlayerRuntime();
 		PlayerRuntime victim = new PlayerRuntime();
 
-		MeleePlan.resolve(juggernaut(), attacker, juggernaut(), () -> victim, 1.0F, 3.0F, 0, 0.5F);
+		MeleePlan.resolve(juggernaut(), attacker, juggernaut(), () -> victim, 3.0, false, 0, 0.5F);
 
-		assertEquals(1.0, attacker.stacks(momentum()), 1e-9);
+		assertEquals(0.345, attacker.stacks(momentum()), 1e-9);
 		assertEquals(0.0, victim.stacks(momentum()), 1e-9);
 	}
 
@@ -444,8 +449,83 @@ class MeleePlanTest {
 			return new PlayerRuntime();
 		};
 
-		MeleePlan.resolve(juggernaut(), runtime, legionary(), victim, 1.0F, 0.0F, 0, 0.5F);
+		MeleePlan.resolve(juggernaut(), runtime, legionary(), victim, 0.0, false, 0, 0.5F);
 
 		assertFalse(materialised[0]);
+	}
+
+	@Test
+	void aHugeHitEarnsByItsDamageWithNoPerHitCap() {
+		PlayerRuntime runtime = new PlayerRuntime();
+
+		MeleePlan.resolve(juggernaut(), runtime, null, null, 100.0, false, 0, 0.5F);
+
+		// 100 damage through Burden deals 115: at 1 stack per 10 damage, 11.5 stacks in one hit.
+		assertEquals(11.5, runtime.stacks(momentum()), 1e-9);
+	}
+
+	@Test
+	void nearZeroDamageEarnsNearZeroWithNoMinimum() {
+		PlayerRuntime runtime = new PlayerRuntime();
+
+		MeleePlan.resolve(juggernaut(), runtime, null, null, 0.01, false, 0, 0.5F);
+
+		assertEquals(0.00115, runtime.stacks(momentum()), 1e-6);
+	}
+
+	@Test
+	void critBonusDamageCountsTowardTheGain() {
+		PlayerRuntime runtime = new PlayerRuntime();
+
+		MeleePlan.resolve(juggernaut(), runtime, null, null, 4.0, false, 0, 0.05F);
+
+		// 4 damage at Burden x1.15 and the x1.25 crit deals 5.75: 0.575 stacks.
+		assertEquals(0.575, runtime.stacks(momentum()), 1e-9);
+	}
+
+	@Test
+	void killingBlowGainsByPoolLost() {
+		PlayerRuntime runtime = new PlayerRuntime();
+
+		// Basis is the saved pool (1 health + 10 absorption), not the full hit.
+		MeleePlan.resolve(juggernaut(), runtime, null, null, 11.0, true, 0, 0.5F);
+
+		assertEquals(1.1, runtime.stacks(momentum()), 1e-9);
+	}
+
+	@Test
+	void killingBlowInsideOnslaughtPaysByPoolLost() {
+		PlayerRuntime runtime = loaded(10);
+		OnslaughtAbility.fire(juggernaut(), runtime, 0);
+
+		MeleePlan.resolve(juggernaut(), runtime, null, null, 11.0, true, 0, 0.5F);
+
+		// 11 pool at 1 stack per 5 damage pays 2.2; the window lives on the rest.
+		assertEquals(7.8, runtime.stacks(momentum()), 1e-9);
+		assertTrue(runtime.state(0).lane(Lane.ONSLAUGHT).windowRemainingMs() > 0);
+	}
+
+	@Test
+	void killingBlowBanksHotHandByPoolLostAndCritKillResets() {
+		PlayerRuntime runtime = new PlayerRuntime();
+
+		MeleePlan.resolve(gambler(), runtime, null, null, 11.0, true, 0, 0.5F);
+		assertEquals(1.1, runtime.state(0).hotHand(), 1e-9);
+
+		MeleePlan.resolve(gambler(), runtime, null, null, 5.0, true, 0, 0.1F);
+		assertEquals(0.0, runtime.state(0).hotHand(), 1e-9);
+	}
+
+	@Test
+	void aKillWithNoSavedPoolGainsPaysAndBanksNothing() {
+		PlayerRuntime juggernaut = new PlayerRuntime();
+		MeleePlan.Landed kill = MeleePlan.resolve(juggernaut(), juggernaut, null, null, 0.0, true, 0, 0.05F);
+		assertEquals(CritRoll.Verdict.NONE, kill.verdict());
+		assertEquals(0.0, juggernaut.stacks(momentum()), 1e-9);
+
+		PlayerRuntime gambler = new PlayerRuntime();
+		MeleePlan.Landed banked = MeleePlan.resolve(gambler(), gambler, null, null, 0.0, true, 0, 0.5F);
+		assertEquals(CritRoll.Verdict.NONE, banked.verdict());
+		assertEquals(0.0, gambler.state(0).hotHand(), 1e-9);
 	}
 }

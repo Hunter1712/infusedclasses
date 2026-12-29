@@ -29,7 +29,7 @@ class OffloadAbilityTest {
 	private static PlayerRuntime loaded(int stacks) {
 		PlayerRuntime runtime = new PlayerRuntime();
 		for (int i = 0; i < stacks; i++) {
-			runtime.onTrigger(juggernaut(), Trigger.ON_HIT_DEALT, 0, 1.0F);
+			runtime.feedStacks(juggernaut().passiveForTrigger(Trigger.ON_HIT_DEALT), 1.0, 0);
 		}
 		return runtime;
 	}

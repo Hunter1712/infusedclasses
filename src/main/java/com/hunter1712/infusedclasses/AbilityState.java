@@ -43,8 +43,8 @@ final class AbilityState {
 	}
 
 	/**
-	 * One non-crit hit banks {@code amount} Hot Hand points (the hit's swing charge, part
-	 * gain), stopping at {@code cap} so no over-bank hides above it, and restarts the quiet
+	 * One non-crit hit banks {@code amount} Hot Hand points (by damage dealt, ADR-0038),
+	 * stopping at {@code cap} so no over-bank hides above it, and restarts the quiet
 	 * clock. A zero amount banks nothing and stamps nothing.
 	 */
 	void bumpHotHand(double amount, long now, double cap) {

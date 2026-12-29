@@ -44,7 +44,7 @@ class ClassPresentationTest {
 		assertTrue(texts.stream().anyMatch(t -> t.startsWith("Offload \u2014 ")
 				&& t.contains("Use your Signature key. Ready again after " + (Lane.OFFLOAD.cooldownMs() / 1000) + "s")));
 		assertTrue(texts.stream().anyMatch(t -> t.startsWith("Onslaught \u2014 ")
-				&& t.contains("costs up to 2 Momentum")));
+				&& t.contains("costs 1 Momentum per 5 damage dealt")));
 		assertFalse(texts.stream().anyMatch(t -> t.contains("Roots")));
 	}
 

@@ -10,7 +10,7 @@ package com.hunter1712.infusedclasses;
  * "without gaining a point" and its rate is its own numbers.
  */
 public enum Trigger {
-	/** Fed by landing a melee hit, by the hit's trigger amount scaled by swing charge (part gain, ADR-0037). */
+	/** Fed by landing a melee hit, by the damage that hit dealt (ADR-0038). */
 	ON_HIT_DEALT("Land a hit");
 
 	private final String earn;
