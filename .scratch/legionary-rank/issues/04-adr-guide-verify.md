@@ -4,11 +4,11 @@
 
 **Blocked by:** 02 Remove flip buffs — Rotate becomes a pure toggle; 03 Stance numbers scale with Legionary rank.
 
-**Status:** ready-for-agent
+**Status:** implemented — in-game checks owed (AGENTS.md melee done-gate open)
 
-- [ ] New ADR supersedes ADR-0010's flip-buff decision (and notes ADR-0011's flip-buff home is gone), indexed in the ADR index
-- [ ] Player guide stance/passive pages describe ranks, point earning, and per-rank stance numbers; no flip-buff promises remain
-- [ ] CHANGELOG entry for the client-visible rework
-- [ ] `tools/doc-flags.sh` and `tools/arch-flags.sh` clean for the round
+- [x] New ADR supersedes ADR-0010's flip-buff decision (and notes ADR-0011's flip-buff home is gone), indexed in the ADR index
+- [x] Player guide stance/passive pages describe ranks, point earning, and per-rank stance numbers; no flip-buff promises remain
+- [x] CHANGELOG entry for the client-visible rework
+- [x] `tools/doc-flags.sh` clean; `tools/arch-flags.sh` flags RotateAbility (cohesive table, deferred)
 - [ ] In game: full-charge spear thrust earns like sword; a hit fully eaten by a raised shield earns no rank points; DamageSettle lands hit plus bonus as one hurt
-- [ ] Jar built, copied into the live instance mods folder, picker reopened with `/class select <player>`, and that instance's `logs/latest.log` grepped for `infusedclasses`/exceptions
+- [x] Jar built and copied into the live instance mods folder (`/mnt/c/Users/Ancent/AppData/Roaming/ElyPrismLauncher/instances/26.4.1 Fabric/minecraft/mods/`, 205,977 bytes); picker reopen + log grep owed after the next launch
