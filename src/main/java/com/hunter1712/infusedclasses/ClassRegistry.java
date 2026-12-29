@@ -10,10 +10,10 @@ import java.util.Map;
 /**
  * All classes. Adding a class = one definition here. Juggernaut carries Burden (the
  * always-on heavy chassis) plus one Momentum bar, and the Offload/Onslaught pair that
- * spends it. Legionary carries Rotate plus the Impetus/Testudo flip buffs and the
- * Aequilibrium oath ultimate; its stances are transient auras, not passives. Gambler
- * carries the free Roulette wheel and All In, with Crooked Dice and Hot Hand generated
- * from its crit rule and rendering as its passives.
+ * spends it. Legionary carries Rotate and the Aequilibrium oath ultimate; its stances
+ * are transient auras, not passives. Gambler carries the free Roulette wheel and All
+ * In, with Crooked Dice and Hot Hand generated from its crit rule and rendering as its
+ * passives.
  */
 public final class ClassRegistry {
 	public static final String JUGGERNAUT = ModIds.MOD_ID + ":juggernaut";
@@ -49,7 +49,6 @@ public final class ClassRegistry {
 								OFFLOAD_ABILITY, OffloadAbility.NAME, OffloadAbility.desc()),
 						new ClassDefinition.ActiveAbility(
 								ONSLAUGHT_ABILITY, OnslaughtAbility.NAME, OnslaughtAbility.desc())),
-				List.of(),
 				CritRule.universal()));
 
 		register(new ClassDefinition(
@@ -63,9 +62,6 @@ public final class ClassRegistry {
 						new ClassDefinition.ActiveAbility(ROTATE_ABILITY, RotateAbility.NAME, RotateAbility.desc()),
 						new ClassDefinition.ActiveAbility(
 								AEQUILIBRIUM_ABILITY, AequilibriumAbility.NAME, AequilibriumAbility.desc())),
-				List.of(
-						new ClassDefinition.FlipBuff(RotateAbility.IMPETUS_NAME, RotateAbility.impetusDesc()),
-						new ClassDefinition.FlipBuff(RotateAbility.TESTUDO_NAME, RotateAbility.testudoDesc())),
 				CritRule.universal()));
 
 		register(new ClassDefinition(
@@ -79,7 +75,6 @@ public final class ClassRegistry {
 						new ClassDefinition.ActiveAbility(
 								ROULETTE_ABILITY, RouletteAbility.NAME, RouletteAbility.desc()),
 						new ClassDefinition.ActiveAbility(ALL_IN_ABILITY, AllInAbility.NAME, AllInAbility.desc())),
-				List.of(),
 				CritRule.crookedDice()));
 	}
 

@@ -1,18 +1,20 @@
 package com.hunter1712.infusedclasses;
 
 /**
- * Transient stance, flip-record and Hot Hand state: one small read per status path.
- * The Legionary's stance, the last Rotate flip's landing, the live Roulette band and the
- * Gambler's Hot Hand points all die with the session. Stance, flip and band hold no clock;
- * Hot Hand carries its own decay stamps, read and bled by {@link PlayerRuntime} the same
- * way passive stacks are.
+ * Transient stance and Hot Hand state: one small read per status path.
+ * The Legionary's stance, the live Roulette band and the Gambler's Hot Hand points
+ * all die with the session. Stance and band hold no clock; Hot Hand carries its own
+ * decay stamps, read and bled by {@link PlayerRuntime} the same way passive stacks
+ * are. Rank points mirror the persisted total here so the status reads answer from
+ * one shape; the choice module owns the saved truth.
  */
 final class AbilityState {
 	private RotateAbility.Stance stance = RotateAbility.Stance.SCUTUM;
-	private RotateAbility.Stance flippedTo = null;
 	private RouletteAbility.Outcome rouletteOutcome = null;
 	private double hotHand = 0.0;
 	private long hotHandNextDecayAt = 0L;
+	private int rankPoints = 0;
+	private boolean rankPointsSeeded = false;
 
 	RotateAbility.Stance stance() {
 		return stance;
@@ -20,14 +22,6 @@ final class AbilityState {
 
 	void stance(RotateAbility.Stance stance) {
 		this.stance = stance;
-	}
-
-	RotateAbility.Stance flippedTo() {
-		return flippedTo;
-	}
-
-	void flippedTo(RotateAbility.Stance flippedTo) {
-		this.flippedTo = flippedTo;
 	}
 
 	RouletteAbility.Outcome rouletteOutcome() {
@@ -40,6 +34,36 @@ final class AbilityState {
 
 	double hotHand() {
 		return hotHand;
+	}
+
+	int rankPoints() {
+		return rankPoints;
+	}
+
+	boolean rankPointsSeeded() {
+		return rankPointsSeeded;
+	}
+
+	/** Mirrors the persisted total into this session: the first seed per lifetime answers, later ones are a no-op. */
+	void seedRankPoints(int points) {
+		if (rankPointsSeeded) {
+			return;
+		}
+		rankPoints = Math.max(0, points);
+		rankPointsSeeded = true;
+	}
+
+	/** Banks killing-blow points, stopping at the top of the climb where points stop. */
+	void addRankPoints(int points) {
+		if (points <= 0) {
+			return;
+		}
+		rankPoints = Math.min(LegionaryRank.CENTURION_AT, rankPoints + points);
+	}
+
+	/** Rank points back to Tiro at 0: death and a class change both start over. */
+	void resetRank() {
+		rankPoints = 0;
 	}
 
 	/**
@@ -73,9 +97,10 @@ final class AbilityState {
 
 	void resetAll() {
 		stance = RotateAbility.Stance.SCUTUM;
-		flippedTo = null;
 		rouletteOutcome = null;
 		hotHand = 0.0;
 		hotHandNextDecayAt = 0L;
+		rankPoints = 0;
+		rankPointsSeeded = false;
 	}
 }

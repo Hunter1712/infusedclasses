@@ -63,19 +63,9 @@ public final class AbilityRoster {
 		return status -> status.lane(lane).windowRemainingMs();
 	}
 
-	/** Whether the lane's window still carries its one-shot. */
-	private static Predicate<PlayerStatusPayload> pending(Lane lane) {
-		return status -> status.lane(lane).windowPending();
-	}
-
 	/** A window rider that draws while its lane's window lives, saying nothing of its own. */
 	private static Rider window(Lane lane) {
 		return new Rider(status -> true, windowRemaining(lane), status -> "");
-	}
-
-	/** A window rider that draws while its lane's window holds its one-shot, saying nothing of its own. */
-	private static Rider pendingWindow(Lane lane) {
-		return new Rider(pending(lane), windowRemaining(lane), status -> "");
 	}
 
 	/** Offload: the loosened window draws its countdown while it lives, spent or not; the price is already paid. */
@@ -89,15 +79,12 @@ public final class AbilityRoster {
 			(def, runtime, now, roll) -> OnslaughtAbility.fire(def, runtime, now));
 
 	/**
-	 * Rotate: the Impetus rider is one-shot (pending only), so it vanishes on the spend;
-	 * the Testudo rider is the timed catch, live for its window in Scutum. Its fire is the
-	 * one that announces without fanfare: the toggle carries no cast sound.
+	 * Rotate: a pure stance toggle with no rider — flipping arms nothing, so the row
+	 * draws its word and countdown alone. Its fire is the one that announces without
+	 * fanfare: the toggle carries no cast sound.
 	 */
 	public static final Row ROTATE = new Row(Lane.ROTATE, Slot.SIGNATURE, ClassRegistry.ROTATE_ABILITY,
-			RotateAbility.NAME,
-			List.of(pendingWindow(Lane.ROTATE),
-					new Rider(status -> status.flipTarget() == RotateAbility.Stance.SCUTUM,
-							windowRemaining(Lane.ROTATE), status -> "")),
+			RotateAbility.NAME, List.of(),
 			false, (def, runtime, now, roll) -> RotateAbility.fire(def, runtime, now));
 
 	/** Aequilibrium: the window draws while it lives; it rides the shared oath lane. */

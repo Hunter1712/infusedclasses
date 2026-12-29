@@ -97,7 +97,7 @@ class AbilityRosterTest {
 		// A class carrying neither slot's abilities draws neither line, and the
 		// printed fallbacks still pick the keys up for everyone else.
 		ClassDefinition mystery = new ClassDefinition("infusedclasses:mystery",
-				"Mystery", List.of(), List.of(), 0, "", List.of(), List.of(), CritRule.universal());
+				"Mystery", List.of(), List.of(), 0, "", List.of(), CritRule.universal());
 		assertNull(BindMorph.shape(mystery).signatureRow());
 		assertNull(BindMorph.shape(mystery).ultimateRow());
 		assertNull(BindMorph.shape(null).signatureRow());
@@ -135,7 +135,7 @@ class AbilityRosterTest {
 
 		assertRidersRead(AbilityRoster.OFFLOAD, status, 21_000);
 		assertRidersRead(AbilityRoster.ONSLAUGHT, status, 22_000);
-		assertRidersRead(AbilityRoster.ROTATE, status, 23_000);
+		assertTrue(AbilityRoster.ROTATE.riders().isEmpty());
 		assertRidersRead(AbilityRoster.ROULETTE, status, 24_000);
 		assertRidersRead(AbilityRoster.AEQUILIBRIUM, status, 25_000);
 		assertRidersRead(AbilityRoster.ALL_IN, status, 26_000);
@@ -151,19 +151,8 @@ class AbilityRosterTest {
 
 	@Test
 	void riderRulesFollowTheirFlags() {
-		// The Rotate riders split by what the flip landed on: Impetus when it is pending,
-		// the Testudo catch while the window runs in scutum.
-		PlayerRuntime gladius = new PlayerRuntime();
-		gladius.rotate(0, RotateAbility.Stance.GLADIUS);
-		PlayerStatusPayload flippedToGladius = snapshot(gladius);
-		assertTrue(AbilityRoster.ROTATE.riders().get(0).wanted().test(flippedToGladius));
-		assertFalse(AbilityRoster.ROTATE.riders().get(1).wanted().test(flippedToGladius));
-
-		PlayerRuntime scutum = new PlayerRuntime();
-		scutum.rotate(0, RotateAbility.Stance.SCUTUM);
-		PlayerStatusPayload flippedToScutum = snapshot(scutum);
-		assertFalse(AbilityRoster.ROTATE.riders().get(0).wanted().test(flippedToScutum));
-		assertTrue(AbilityRoster.ROTATE.riders().get(1).wanted().test(flippedToScutum));
+		// Rotate is a pure toggle: it carries no riders at all.
+		assertTrue(AbilityRoster.ROTATE.riders().isEmpty());
 
 		// Zero is the dead band and draws nothing; a live band draws its own word.
 		PlayerRuntime zero = new PlayerRuntime();
@@ -214,8 +203,8 @@ class AbilityRosterTest {
 		lanes.put(Lane.ROULETTE, new LaneRead(0, roulette, false));
 		lanes.put(Lane.OATH, new LaneRead(0, aeq, false));
 		lanes.put(Lane.ALL_IN, new LaneRead(0, allIn, false));
-		PlayerRuntime.State state = new PlayerRuntime.State(lanes, RotateAbility.Stance.SCUTUM,
-				RouletteAbility.Outcome.EDGE, null, 0);
+		PlayerRuntime.State state = new PlayerRuntime.State(lanes,
+				RouletteAbility.Outcome.EDGE, null, 0, 0);
 		return new PlayerStatusPayload("infusedclasses:juggernaut", state, PlayerRuntime.BarRead.NONE);
 	}
 

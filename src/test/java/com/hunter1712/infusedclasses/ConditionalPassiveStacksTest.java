@@ -297,6 +297,6 @@ class ConditionalPassiveStacksTest {
 	/** A class carrying exactly the given passives, so a rule can be read off a passive of our own. */
 	private static ClassDefinition withPassives(ConditionalPassive... passives) {
 		return new ClassDefinition("infusedclasses:test", "Test",
-				List.of(passives), List.of(), 0, "", List.of(), List.of(), CritRule.universal());
+				List.of(passives), List.of(), 0, "", List.of(), CritRule.universal());
 	}
 }

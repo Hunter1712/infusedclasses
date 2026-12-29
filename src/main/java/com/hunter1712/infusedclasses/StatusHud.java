@@ -56,7 +56,11 @@ public final class StatusHud {
 		if (def.hasAbility(ClassRegistry.ROTATE_ABILITY)) {
 			RotateAbility.Stance stance = status.state().stance() == null
 					? RotateAbility.Stance.SCUTUM : status.state().stance();
-			rows.add(new Row(List.of(new Chip(stance.displayName(), "", true, false))));
+			// The climb rides beside the stance word: name plus total toward the next
+			// gate, `Centurion MAX` at the top, with no announcement of its own.
+			rows.add(new Row(List.of(
+					new Chip(stance.displayName(), "", true, false),
+					new Chip(LegionaryRank.hudText(status.rankPoints()), "", true, true))));
 		}
 		// The class's shape draws both slot lines: the rows of the very targets the binds fire.
 		BindMorph.Shape shape = BindMorph.shape(def);

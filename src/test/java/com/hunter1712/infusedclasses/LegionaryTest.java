@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Legionary decisions: stance toggle, flip buffs, the oath ultimate, and the mult matrix.
+ * Legionary decisions: stance toggle, the oath ultimate, and the mult matrix.
  * Adapters own the attributes and sounds; this pins what they are told.
  */
 class LegionaryTest {
@@ -19,7 +19,7 @@ class LegionaryTest {
 	}
 
 	@Test
-	void registryCarriesLegionaryWithTwoActivesAndTwoFlipBuffs() {
+	void registryCarriesLegionaryWithTwoActives() {
 		ClassDefinition def = legionary();
 
 		assertEquals("Legionary", def.displayName());
@@ -28,8 +28,6 @@ class LegionaryTest {
 				def.actives().stream().map(ClassDefinition.ActiveAbility::id).toList());
 		assertEquals(List.of("Rotate", "Aequilibrium"),
 				def.actives().stream().map(ClassDefinition.ActiveAbility::name).toList());
-		assertEquals(List.of("Impetus", "Testudo"),
-				def.flipBuffs().stream().map(ClassDefinition.FlipBuff::name).toList());
 	}
 
 	@Test
@@ -39,13 +37,13 @@ class LegionaryTest {
 		String copy = String.join("\n", lines);
 
 		assertTrue(copy.contains("Use your Signature key. Ready again after " + (Lane.ROTATE.cooldownMs() / 1000) + "s"));
-		assertTrue(copy.contains("switch to Gladius"));
-		assertTrue(copy.contains("switch to Scutum"));
-		assertTrue(copy.contains("next hit deals x" + ConditionalPassive.amount(RotateAbility.SWITCH_DEAL_MULT)));
-		assertTrue(copy.contains("take x" + RotateAbility.SWITCH_TAKE_MULT));
-		assertTrue(copy.contains("x" + ConditionalPassive.amount(RotateAbility.GLADIUS_DEAL_MULT)
-				+ " damage"));
-		assertTrue(copy.contains("take x" + RotateAbility.GLADIUS_TAKEN_MULT));
+		assertFalse(copy.contains("switch to Gladius"));
+		assertFalse(copy.contains("switch to Scutum"));
+		assertFalse(copy.contains("next hit"));
+		// The rank table rides the same numbers the behaviour reads.
+		assertTrue(copy.contains("Tiro: Gladius x1.05 damage"));
+		assertTrue(copy.contains("Optio (20 points)"));
+		assertTrue(copy.contains("Centurion (50)"));
 		assertTrue(copy.contains("x" + ConditionalPassive.amount(AequilibriumAbility.DEAL_MULT)
 				+ " damage"));
 		assertTrue(copy.contains("+" + ConditionalPassive.amount(AequilibriumAbility.PLATE_BONUS) + " armor"));
@@ -68,9 +66,8 @@ class LegionaryTest {
 		assertEquals(RotateAbility.Stance.GLADIUS, runtime.state(0).stance());
 		assertEquals("Gladius!", first.announcement().text());
 		assertEquals(Lane.ROTATE.cooldownMs(), runtime.state(0).laneRemaining(Lane.ROTATE));
-		// The arm is joint: the lane and the flip window are stamped together.
-		assertEquals(RotateAbility.SWITCH_DEAL_MS, runtime.state(0).lane(Lane.ROTATE).windowRemainingMs());
-		assertTrue(runtime.state(0).impetusPending());
+		// A pure toggle: flipping arms nothing on the lane window.
+		assertEquals(0, runtime.state(0).lane(Lane.ROTATE).windowRemainingMs());
 		// The rotate lane is its own: oath stays ready.
 		assertEquals(0, runtime.state(0).laneRemaining(Lane.OATH));
 	}
@@ -84,10 +81,8 @@ class LegionaryTest {
 		assertFalse(second.fired());
 		assertNull(second.announcement());
 		assertEquals(RotateAbility.Stance.GLADIUS, runtime.state(1_000).stance());
-		// The reject left the flip record alone: it still reads the first flip.
-		assertEquals(RotateAbility.Stance.GLADIUS, runtime.state(1_000).flipTarget());
-		assertEquals(RotateAbility.SWITCH_DEAL_MS - 1_000,
-				runtime.state(1_000).lane(Lane.ROTATE).windowRemainingMs());
+		// The reject armed nothing and flipped nothing: stance and window untouched.
+		assertEquals(0, runtime.state(1_000).lane(Lane.ROTATE).windowRemainingMs());
 
 		PlayerRuntime wrong = new PlayerRuntime();
 		AbilityOutcome rejected = RotateAbility.fire(null, wrong, 0);
@@ -96,57 +91,29 @@ class LegionaryTest {
 		assertNull(rejected.announcement());
 		assertEquals(0, wrong.state(0).laneRemaining(Lane.ROTATE));
 		assertEquals(RotateAbility.Stance.SCUTUM, wrong.state(0).stance());
-		assertNull(wrong.state(0).flipTarget());
 	}
 
 	@Test
 	void stanceMatrix() {
-		// Stance-only mults (RotateAbility)
+		// Stance-only mults (RotateAbility): no flip factor rides the landing.
 		assertEquals(1.2, RotateAbility.takeMult(RotateAbility.Stance.GLADIUS));
 		assertEquals(1.0, RotateAbility.takeMult(RotateAbility.Stance.SCUTUM));
 		assertEquals(0.9, RotateAbility.dealMult(RotateAbility.Stance.SCUTUM));
 		assertEquals(RotateAbility.GLADIUS_DEAL_MULT, RotateAbility.dealMult(RotateAbility.Stance.GLADIUS));
-		// Flip factors ride the same constants as the picker copy, so balance and copy cannot drift.
-		assertEquals(1.10, RotateAbility.SWITCH_DEAL_MULT);
-		assertEquals(0.85, RotateAbility.SWITCH_TAKE_MULT);
 	}
 
 	@Test
-	void flipToGladiusArmsImpetusOnceAndExpires() {
+	void flippingArmsNothingOnEitherLanding() {
 		PlayerRuntime runtime = new PlayerRuntime();
 		RotateAbility.fire(legionary(), runtime, 0);
 
-		assertTrue(runtime.state(0).impetusPending());
-		assertTrue(runtime.state(RotateAbility.SWITCH_DEAL_MS - 1).impetusPending());
-		assertFalse(runtime.state(RotateAbility.SWITCH_DEAL_MS).impetusPending());
-		assertTrue(runtime.consumeBonus(Lane.ROTATE, 0));
-		assertFalse(runtime.state(0).impetusPending());
-		assertFalse(runtime.consumeBonus(Lane.ROTATE, 0));
-	}
+		assertEquals(RotateAbility.Stance.GLADIUS, runtime.state(0).stance());
+		assertEquals(0, runtime.state(0).lane(Lane.ROTATE).windowRemainingMs());
+		assertFalse(runtime.state(0).lane(Lane.ROTATE).windowPending());
 
-	@Test
-	void flipToScutumArmsTestudoCatchAndExpires() {
-		PlayerRuntime runtime = new PlayerRuntime();
-		// No flip yet: no catch, even in the default stance.
-		assertNull(runtime.state(0).flipTarget());
-		runtime.rotate(0, RotateAbility.Stance.SCUTUM);
-
-		assertEquals(RotateAbility.Stance.SCUTUM, runtime.state(0).flipTarget());
-		assertEquals(RotateAbility.Stance.SCUTUM, runtime.state(RotateAbility.SWITCH_TAKE_MS - 1).flipTarget());
-		assertNull(runtime.state(RotateAbility.SWITCH_TAKE_MS).flipTarget());
-	}
-
-	@Test
-	void aScutumLandingNeverReadsImpetus() {
-		PlayerRuntime runtime = new PlayerRuntime();
-		runtime.rotate(0, RotateAbility.Stance.SCUTUM);
-
-		// The window is live and its one-shot unspent — Testudo is timed, nothing spends
-		// it — but the rotate lane's one-shot read is the Impetus rule: a pending window
-		// landed on Gladius.
-		assertTrue(runtime.state(0).lane(Lane.ROTATE).windowRemainingMs() > 0);
-		assertFalse(runtime.state(0).impetusPending());
-		assertEquals(RotateAbility.Stance.SCUTUM, runtime.state(0).flipTarget());
+		RotateAbility.fire(legionary(), runtime, Lane.ROTATE.cooldownMs());
+		assertEquals(RotateAbility.Stance.SCUTUM, runtime.state(Lane.ROTATE.cooldownMs()).stance());
+		assertEquals(0, runtime.state(Lane.ROTATE.cooldownMs()).lane(Lane.ROTATE).windowRemainingMs());
 	}
 
 	@Test
@@ -190,7 +157,7 @@ class LegionaryTest {
 	}
 
 	@Test
-	void resetClearsFlipWindowsLanesAndStance() {
+	void resetClearsWindowsLanesAndStance() {
 		PlayerRuntime runtime = new PlayerRuntime();
 		runtime.rotate(0, RotateAbility.Stance.GLADIUS);
 		AequilibriumAbility.fire(legionary(), runtime, 0);
@@ -199,8 +166,6 @@ class LegionaryTest {
 
 		assertEquals(0, runtime.state(0).laneRemaining(Lane.OATH));
 		assertEquals(0, runtime.state(0).laneRemaining(Lane.ROTATE));
-		assertFalse(runtime.state(0).impetusPending());
-		assertNull(runtime.state(0).flipTarget());
 		assertFalse(runtime.state(0).lane(Lane.OATH).windowRemainingMs() > 0);
 		assertEquals(RotateAbility.Stance.SCUTUM, runtime.state(0).stance());
 	}

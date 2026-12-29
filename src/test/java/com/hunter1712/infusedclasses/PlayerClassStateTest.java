@@ -48,4 +48,36 @@ class PlayerClassStateTest {
 
 		assertEquals(ClassRegistry.JUGGERNAUT, newClasses.classId());
 	}
+
+	@Test
+	void rankPointsSurviveRoundTripAndFloorAtZero() {
+		PlayerClasses classes = new PlayerClasses();
+
+		classes.trySetClass(ClassRegistry.LEGIONARY);
+		classes.readRankPoints(35);
+
+		assertEquals(35, classes.rankPoints());
+		assertEquals(LegionaryRank.OPTIO, LegionaryRank.forPoints(classes.rankPoints()));
+
+		classes.readRankPoints(-5);
+		assertEquals(0, classes.rankPoints());
+	}
+
+	@Test
+	void deathResetsRankAndClassChangeStartsAtTiro() {
+		PlayerClasses oldClasses = new PlayerClasses();
+		oldClasses.trySetClass(ClassRegistry.LEGIONARY);
+		oldClasses.setRankPoints(35);
+		PlayerClasses newClasses = new PlayerClasses();
+
+		newClasses.copyFrom(oldClasses);
+		assertEquals(0, newClasses.rankPoints());
+
+		newClasses.setRankPoints(35);
+		newClasses.trySetClass(ClassRegistry.JUGGERNAUT);
+		assertEquals(0, newClasses.rankPoints());
+
+		newClasses.trySetClass(ClassRegistry.LEGIONARY);
+		assertEquals(0, newClasses.rankPoints());
+	}
 }

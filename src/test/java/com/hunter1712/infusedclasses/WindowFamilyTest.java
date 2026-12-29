@@ -19,14 +19,20 @@ class WindowFamilyTest {
 		WindowFamily family = RotateAbility.windowFamily();
 
 		assertEquals(ClassRegistry.ROTATE_ABILITY, family.marker());
-		assertEquals(RotateAbility.auraFor(RotateAbility.Stance.SCUTUM), family.wanted().apply(runtime.state(0)));
+		// A fresh Legionary is Tiro in Scutum: the family wants that rank's aura.
+		assertEquals(RotateAbility.auraFor(RotateAbility.Stance.SCUTUM, LegionaryRank.TIRO),
+				family.wanted().apply(runtime.state(0)));
 
 		runtime.rotate(0, RotateAbility.Stance.GLADIUS);
-		assertEquals(RotateAbility.auraFor(RotateAbility.Stance.GLADIUS), family.wanted().apply(runtime.state(0)));
+		assertEquals(RotateAbility.auraFor(RotateAbility.Stance.GLADIUS, LegionaryRank.TIRO),
+				family.wanted().apply(runtime.state(0)));
 
-		// The full set holds both stances, so the reconcile can take the other one off.
-		assertTrue(family.all().containsAll(RotateAbility.auraFor(RotateAbility.Stance.SCUTUM)));
-		assertTrue(family.all().containsAll(RotateAbility.auraFor(RotateAbility.Stance.GLADIUS)));
+		// The full set holds both stances at every rank, so the reconcile can take
+		// the other one — or the old rank's row — off.
+		for (LegionaryRank rank : LegionaryRank.values()) {
+			assertTrue(family.all().containsAll(RotateAbility.auraFor(RotateAbility.Stance.SCUTUM, rank)));
+			assertTrue(family.all().containsAll(RotateAbility.auraFor(RotateAbility.Stance.GLADIUS, rank)));
+		}
 	}
 
 	@Test

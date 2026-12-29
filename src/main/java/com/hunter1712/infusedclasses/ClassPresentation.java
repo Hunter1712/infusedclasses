@@ -66,17 +66,17 @@ public final class ClassPresentation {
 	/**
 	 * Lines shown on the focused card: Passives header plus, per passive, its rules line
 	 * then one `TIER` row per checkpoint (e.g. `Steady at 15`, drawn indented so it hangs
-	 * off its bar), one per always-on row, one per flip buff plus the generated Crooked
-	 * Dice and Hot Hand lines for a class carrying dice, then Actives header plus one detail
-	 * line per fired active. Every detail line carries name plus short description, so
-	 * nothing hides behind hover.
+	 * off its bar), one per always-on row, the Legionary rank line for a class carrying
+	 * Rotate, plus the generated Crooked Dice and Hot Hand lines for a class carrying
+	 * dice, then Actives header plus one detail line per fired active. Every detail
+	 * line carries name plus short description, so nothing hides behind hover.
 	 */
 	public static List<CardLine> cardLinesFor(ClassDefinition def) {
 		int accent = def.accentColor();
 		List<CardLine> lines = new ArrayList<>();
 		lines.add(new CardLine("Passives (always active)", null, LineKind.PASSIVE_HEADER, accent));
 		if (!def.passives().isEmpty() || !def.alwaysOn().isEmpty()
-				|| !def.flipBuffs().isEmpty() || def.critRule().hasDice()) {
+				|| def.hasAbility(ClassRegistry.ROTATE_ABILITY) || def.critRule().hasDice()) {
 			for (ConditionalPassive p : def.passives()) {
 				lines.add(new CardLine(p.name(), p.rulesDesc(), LineKind.PASSIVE, accent));
 				// Each checkpoint gets its own TIER row: a bar scans tier by tier
@@ -89,8 +89,10 @@ public final class ClassPresentation {
 			for (ClassDefinition.AlwaysOn alwaysOn : def.alwaysOn()) {
 				lines.add(new CardLine(alwaysOn.name(), alwaysOn.desc(), LineKind.PASSIVE, accent));
 			}
-			for (ClassDefinition.FlipBuff flip : def.flipBuffs()) {
-				lines.add(new CardLine(flip.name(), flip.desc(), LineKind.PASSIVE, accent));
+			if (def.hasAbility(ClassRegistry.ROTATE_ABILITY)) {
+				// The climb is always-on like a chassis row: never earned turn by turn,
+				// but its points come from kills — one generated line beside the rows.
+				lines.add(new CardLine("Legionary rank", RotateAbility.rankDesc(), LineKind.PASSIVE, accent));
 			}
 			if (def.critRule().hasDice()) {
 				lines.add(new CardLine(CritRule.CROOKED_DICE, def.critRule().crookedDiceDesc(), LineKind.PASSIVE, accent));

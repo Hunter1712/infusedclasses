@@ -44,23 +44,29 @@ turns off when you change class.
 
 A Legionary starts in the **Scutum** stance. Press your Signature key
 (Rotate) to switch
-stances. Ready again after 8 seconds.
+stances. Nothing else happens when you switch. Ready again
+after 8 seconds.
 
 | Stance | Good points | Bad points |
 |--------|-------------|------------|
-| Gladius | x1.15 damage you deal, faster swings | You take x1.2 damage |
-| Scutum (start stance) | +3 armor, +1 toughness | You move a little slower, you deal x0.9 damage |
+| Gladius | More damage you deal, faster swings | You take more damage |
+| Scutum (start stance) | More armor, more toughness | You move a little slower, you deal less damage |
 
 Only the current stance works. When you change class, all stances turn
 off.
 
-### Bonus when you switch stance
+Every stance number grows with your **rank**. You start as a Tiro. A
+melee killing blow earns rank points: a monster gives 1 point per 20
+health (at least 1, no limit), a player kill gives 5 points, and
+animals give none. At 20 points you become an Optio, at 50 a Centurion.
+Rank-up applies at once. The status display shows your rank and points.
+Dying or changing class starts you back at Tiro with 0 points.
 
-- Switch to **Gladius** → **Impetus**: your next hit deals x1.1 damage, at
-  any swing speed. It lasts 5 seconds and is used once. A new switch
-  removes it.
-- Switch to **Scutum** → **Testudo**: you take x0.85 damage for
-  1.5 seconds. Every hit in this time is weaker.
+| Rank | Gladius: deal / speed / take | Scutum: armor / toughness / speed / deal / take |
+|------|------------------------------|--------------------------------------------------|
+| Tiro | x1.05 / +0.1 / x1.30 | +1 / +0 / -0.012 / x0.85 / x1.10 |
+| Optio | x1.15 / +0.3 / x1.20 | +3 / +1 / -0.005 / x0.9 / x1.0 |
+| Centurion | x1.22 / +0.4 / x1.10 | +4 / +2 / -0.002 / x0.95 / x0.92 |
 
 ## Ready-again times (cooldowns)
 
@@ -81,6 +87,7 @@ chat, and nothing is spent. Changing class or dying resets all waits.
 
 ## What is saved
 
-Only your class choice is saved. Points, stances, bonuses, and waits are
-not saved. They clear when you log out, die, or change class. See
+Your class choice is saved. A Legionary's rank points are saved too.
+Stances, bonuses, waits, and all other points are not saved. They clear
+when you log out, die, or change class. See
 [classes.md](classes.md) for what each ability does.

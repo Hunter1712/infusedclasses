@@ -132,15 +132,14 @@ _Avoid_: description, lore text
 **Class** (`ClassDefinition`):
 A playable archetype, registered once with its id, display name, passives, always-on rows,
 accent colour, tagline, the actives list (one row per fired active: its ability id, name and
-picker description) plus the flip-buff list (one `FlipBuff` row per trigger-fired
-active: name plus description, shown under `Passives`). A class is data: it carries no player and no state of its own. The first passive on a
+picker description). A class is data: it carries no player and no state of its own. The first passive on a
 trigger is found with `passiveForTrigger`, never by list position. Juggernaut, Legionary and Gambler are the three
 playable classes today: `Juggernaut`, Offload (`infusedclasses:offload`) plus Onslaught
 (`infusedclasses:onslaught`), accent `0xFFE74C3C`,
 tagline `Fights close and hits hard`, actives `Offload` and `Onslaught`, with picker copy
 generated from the ability constants, so the numbers
-cannot drift from behaviour; `Legionary` (see below), Rotate plus the Impetus/Testudo
-flip buffs and the Aequilibrium oath ultimate, accent `0xFFB87333`, tagline `Sword and shield`;
+cannot drift from behaviour; `Legionary` (see below), Rotate and the Aequilibrium
+oath ultimate, accent `0xFFB87333`, tagline `Sword and shield`;
 `Gambler` (see below), Roulette plus All In and a crit rule that doubles as its
 passives, accent `0xFFD4AF37`, tagline `Your hits depend on luck`.
 Juggernaut carries no max-health bonus (vanilla 20 HP): Burden is the heavy chassis and
@@ -158,12 +157,6 @@ One playable active on a class card: its ability id, name and picker description
 The id is what `hasAbility` reads, so a card row and its gate cannot drift apart. A class
 carries one per active — Juggernaut carries Offload and Onslaught — so names never join with `+`.
 _Avoid_: ability (ambiguous with the gating id), spell
-
-**Flip buff** (`ClassDefinition.FlipBuff`):
-One trigger-fired Legionary buff on a class card: name plus picker description, shown under
-`Passives` because no key presses it. Never gated: it carries no ability id and nothing reads
-`hasAbility` for it.
-_Avoid_: passive (it is not stack-driven), toggle
 
 **Always-on passive** (`ClassDefinition.AlwaysOn`):
 One chassis row that is written while the class is held and never earned: the name, the picker
@@ -202,7 +195,7 @@ Momentum 1 stack per 10 damage), tiers read at their floors (15.0/30.0/45.0), an
 keeps a 7.6 remainder). Stacks are keyed by the passive definition, never by its name, so a passive is addressed
 by what it is rather than by what it is called. One decay rule governs every decaying count: past
 the grace the bar bleeds 1.0 per second (all owed time at once), and stacks are transient: they do not survive relog or respawn.
-_Avoid_: charge, level, rank
+_Avoid_: charge, level
 
 **Cooldown** (`Lane`, `Cooldowns`):
 The wait after an ability fires, tracked per player, also transient. `Lane` is the one enum
@@ -215,10 +208,9 @@ and `reset` readies every lane again for class switch and respawn. The window ri
 lane on the transient runtime: a fired press arms the lane and stamps the window together
 (`PlayerRuntime.arm`; `rotate` and `roulette` arm the two landings that carry more), the
 state reads each lane as one `LaneRead` (cooldown, window remainder, one-shot flag), and
-switch and respawn clear all of it. Offload's window, Testudo, Aequilibrium, the Roulette
+switch and respawn clear all of it. Offload's window, Aequilibrium, the Roulette
 outcome and All In are timed (peeked while live, never consumed); Onslaught's lasts the
-window or its bar, whichever empties first, and Impetus is the one-shot (peeked, spent on the
-next landed hit).
+window or its bar, whichever empties first.
 _Avoid_: timer
 
 **Offload** (`OffloadAbility`):
@@ -258,49 +250,48 @@ _Avoid_: execute, heal button, second ability
 
 **Legionary** (`ClassRegistry`):
 The second playable class: `infusedclasses:legionary`, display `Legionary`,
-accent bronze `0xFFB87333`, tagline `Sword and shield`, actives Rotate plus the
-Impetus/Testudo flip buffs and the Aequilibrium oath ultimate. It carries no conditional passives:
-its stances are transient auras on the runtime (see below),
-not stacks, so the card groups the flip buffs under `Passives` and the play lives
-in the fired actives. Every Legionary enters in `Scutum`.
+accent bronze `0xFFB87333`, tagline `Sword and shield`, actives Rotate and the
+Aequilibrium oath ultimate. It carries no conditional passives and no flip buffs:
+its stances are rank-scaled auras on the runtime (see **Legionary rank**), not stacks,
+and the play lives in the fired actives and the climb. Every Legionary enters in `Scutum`
+at rank **Tiro**.
 _Avoid_: roman, tank class
 
 **Gladius**:
-The Legionary's striking stance: melee dealt x1.15 (`GLADIUS_DEAL_MULT`),
-`attack_speed` +0.3 (`infusedclasses:gladius_alacrity`), melee taken x1.2. Glass reads as glass.
+The Legionary's striking stance, its numbers scaled by **Legionary rank**: Tiro deals
+x1.05 (`GLADIUS_DEAL_MULT`), `attack_speed` +0.1 (`infusedclasses:gladius_alacrity`),
+taken x1.30; Optio x1.15 / +0.3 / x1.20; Centurion x1.22 / +0.4 / x1.10. Glass, less glass at the top.
 _Avoid_: dps stance, sword form
 
 **Scutum**:
-The Legionary's plate stance and the default: `armor` +3
-(`infusedclasses:scutum_plate`), `armor_toughness` +1
-(`infusedclasses:scutum_toughness`), `movement_speed` -0.005 flat
-(`infusedclasses:scutum_weight`), melee dealt x0.9. Plate reads as plate.
+The Legionary's plate stance and the default, its numbers scaled by **Legionary rank**:
+Tiro `armor` +1 (`infusedclasses:scutum_plate`), `armor_toughness` +0
+(`infusedclasses:scutum_toughness`), `movement_speed` -0.012 flat
+(`infusedclasses:scutum_weight`), dealt x0.85, taken x1.10; Optio +3 / +1 / -0.005 /
+x0.9 / x1.0; Centurion +4 / +2 / -0.002 / x0.95 / x0.92. Plate reads as plate.
 _Avoid_: tank stance, shield form
+
+**Legionary rank**:
+The Legionary's three-step climb — **Tiro**, **Optio**, **Centurion** — that scales every
+stance number (written stats, dealt mult, taken mult). Optio carries today's stance
+numbers; Tiro is weaker with bigger downsides, Centurion stronger with downsides shrunk.
+Points come only from direct killing blows: a monster gives `max(1, floor(maxHealth / 20))`
+with no cap, a player kill gives 5, and spawner monsters count. Optio opens at 20 total
+points, Centurion at 50, where points stop. Rank and points survive logout; death and a
+class change reset both to Tiro at 0. New numbers apply at once on rank-up, and the HUD
+shows name plus total toward the next gate (`Centurion MAX` at the top) with no
+announcement or sound. Rank points are not stacks (see **Stack**).
+_Avoid_: level, tier, prestige
 
 **Rotate** (`RotateAbility`):
 The Legionary's stance toggle on `R`: flips `Gladius`/`Scutum` any time off the
-rotate lane's 8s lock (`Lane.ROTATE`), no build-up, no stacks. Picking a stance applies its aura
-at once; leaving removes it at once. Flipping to `Gladius` arms the Impetus
-next-hit buff, flipping to `Scutum` opens the Testudo catch. Firing announces the new stance (`Gladius!`
+rotate lane's 8s lock (`Lane.ROTATE`), no build-up, no stacks, and nothing on landing.
+Picking a stance applies its aura at its current **Legionary rank** at once; leaving
+removes it at once. Firing announces the new stance (`Gladius!`
 red / `Scutum!` gray) with no cast word; rejects arm nothing. The `R` bind is
 the Signature bind, shared by every class, so binds survive the class.
 Decided in the trigger/fire gate-and-arm shape.
 _Avoid_: swap stance, transform
-
-**Impetus** (`RotateAbility`):
-The Legionary's Gladius-flip buff: the next melee hit after flipping to `Gladius`
-deals x1.10 (`SWITCH_DEAL_MULT`), one-shot through the
-peek/consume pair, expiring 5s after the flip (`SWITCH_DEAL_MS`).
-It rides the rotate lane's window: the flip arms it, and the state reads that lane's one-shot
-only under a Gladius landing, so no second record exists. Flipping to `Scutum` never
-carries it.
-_Avoid_: enrage, burst
-
-**Testudo** (`RotateAbility`):
-The Legionary's Scutum-flip buff: melee taken pays x0.85 (`SWITCH_TAKE_MULT`)
-for 1.5s from the flip (`SWITCH_TAKE_MS`), riding the same rotate lane's window.
-Timed, never consumed: every hit inside the catch is discounted.
-_Avoid_: block, turtle
 
 **Aequilibrium** (`AequilibriumAbility`):
 The Legionary's clean oath ultimate on `V`: melee dealt x1.15 (`DEAL_MULT`) + +3.0 armor
@@ -341,17 +332,17 @@ transient state and what the hit took: how much the swing earns (by the damage i
 since ADR-0038; a hit that dealt no damage earns nothing and reads
 no state at all), the Onslaught price (1 stack per 5 damage dealt, inside a live window),
 the chassis deal mult (every always-on row's `dealMult`, on any hit), the stance deal and take
-mults (1.0 for anyone else), the wheel's live deal mult, the oath window's deal mult and
-the Impetus flip buff (pending only, spent once on the next landed hit). `planHit` is the pure half:
+mults (1.0 for anyone else), the wheel's live deal mult and the oath window's deal mult.
+`planHit` is the pure half:
 it decides the whole hit in field order — bump (suppressed while Onslaught is live),
-Onslaught price, Impetus spend, dice verdict, combined mult (chassis x stance x
+Onslaught price, dice verdict, combined mult (chassis x stance x
 wheel x oath x onslaught x take x dice) — peeking
 only. `resolve` plans through it and settles the runtime movements in the same order at the
 same moment, returning `Landed(verdict, combined)` for the entry to land, so the
 pairing the plan saw is the pairing that lands and empty hits never touch a window; the
 attacker branch (`settleAttackerHit` in `MeleeHook`) lands exactly what the resolve
-returned (cue, combined mult) so the hook cannot reorder or half-apply it; Gladius plus
-Impetus reads x1.1 deal, Scutum plus Testudo x0.85 take, a crit x1.25 deal, named once in the
+returned (cue, combined mult) so the hook cannot reorder or half-apply it; rank-scaled
+stance mults and a crit x1.25 deal are named once in the
 plan rather than emerging in the entry. Since ADR-0037 the victim feed is deleted: being hit
 earns 0 stacks (`ON_HIT_TAKEN` and `resolveTaken` retire); the server
 entry maps, adapters apply; the victim runtime arrives lazily, so a classless victim costs
@@ -705,14 +696,13 @@ its ability rather than owning a row. Riders are bare dotted counts — `Offload
 window per lane, so the number needs no word — with one exception: the Roulette outcome keeps
 its band word (`· Jackpot 8s`) because which band spun is the information. There are no
 badges and no `+` marker: the `IMP`/`TES`/`AEQ`/`ALL` vocabulary retired with ADR-0021, and
-the Offload window's count reads the same spent or loaded. A one-shot's rider vanishes on the
-spend (the Rotate Impetus rider works that way); a Zero outcome draws no rider at all.
+the Offload window's count reads the same spent or loaded. A Zero outcome draws no rider at all.
 _Avoid_: window chip, badge
 
 **Status snapshot** (`PlayerStatusPayload`):
 The S2C `infusedclasses:player_status` snapshot and wire payload in one: the class id plus the
 two reads the runtime already answers — the `PlayerRuntime.State` (a `LaneRead` per lane, the
-stance, the flip target, Hot Hand points and the Roulette outcome) and the bar's `PlayerRuntime.BarRead`
+stance, Legionary rank, Hot Hand points and the Roulette outcome) and the bar's `PlayerRuntime.BarRead`
 (count, grace remainder and grace stamp). Built from the resolved class
 definition, the tick's one transient state read taken at a `now`, and the runtime the
 bar read comes from, so it can be asserted without a player — the

@@ -93,5 +93,8 @@ public final class PassiveApplier {
 		}
 		runtime.clear(oldDef);
 		runtime.resetAll();
+		// The persisted choice already zeroed its rank on the accepted pick, so the
+		// fresh runtime starts at Tiro; seeding here mirrors that zero once.
+		runtime.seedRankPoints(0);
 	}
 }

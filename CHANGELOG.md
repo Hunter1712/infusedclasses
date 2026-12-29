@@ -7,7 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Legionary rank (ADR-0039): Tiro to Optio to Centurion, earned only by
+  direct melee killing blows (monsters by health, player kills worth 5).
+  Every stance number scales with rank; Optio keeps the old numbers.
+  Rank and points survive logout; death and class change reset to Tiro.
+  The status display shows rank and points beside the stance.
+
 ### Changed
+- The Legionary's Impetus and Testudo flip buffs are removed (ADR-0039):
+  Rotate is a pure stance toggle that arms nothing on landing.
 - Player text now uses simple English (ADR-0036): the guide, the read-me,
   the store listing, and in-game descriptions (class card, status display,
   chat lines) are rewritten for new players. Ability and mechanic names

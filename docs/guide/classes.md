@@ -67,25 +67,43 @@ A Legionary starts in the **Scutum** stance. Scutum is the safe stance.
 
 ### Stances (switch with Rotate, Signature key)
 
-Rotate switches your stance. Ready again after 8 seconds.
+Rotate switches your stance. Nothing else happens when you switch. Ready
+again after 8 seconds.
 
-- **Gladius** (fast stance): you deal x1.15 damage and swing faster, but
-  you also take x1.2 damage.
-- **Scutum** (safe stance, the start stance): you get +3 armor and +1
-  armor toughness (stronger armor), you move a little slower, and you
-  deal x0.9 damage.
+- **Gladius** (fast stance): you deal more damage and swing faster, but
+  you take more damage.
+- **Scutum** (safe stance, the start stance): you get more armor, you
+  move a little slower, and you deal less damage.
 
 Only the current stance is active. When you change class, both stances
 turn off.
 
-### Bonus when you switch stance
+### Rank (Tiro, Optio, Centurion)
 
-- **Impetus** — when you switch to Gladius, your next hit deals x1.1
-  extra damage. It works at any swing speed. It lasts 5 seconds. It is used
-  once, then it is gone. If you switch stance again, you lose it.
-- **Testudo** — when you switch to Scutum, you take x0.85 damage for
-  1.5 seconds. Every hit in this time is weaker. It is not used up by one
-  hit.
+Your stance numbers grow with your rank. You start as a **Tiro**. Land
+the killing blow with melee to earn rank points:
+
+- A monster kill gives points by its health: 1 point per 20 health, at
+  least 1 point, with no limit.
+- A player kill gives 5 points.
+- Animals and other peaceful mobs give 0 points.
+
+At 20 total points you become an **Optio**. At 50 points you become a
+**Centurion**, and points stop. Each rank makes both stances stronger.
+Rank-up applies at once, even in your current stance. There is no
+announcement or sound.
+
+Your rank and points are saved when you log out. Dying or changing class
+starts you back at Tiro with 0 points.
+
+| Stance | Rank | You deal | Speed | You take |
+|--------|------|----------|-------|----------|
+| Gladius | Tiro | x1.05 | +0.1 attack speed | x1.30 |
+| Gladius | Optio | x1.15 | +0.3 attack speed | x1.20 |
+| Gladius | Centurion | x1.22 | +0.4 attack speed | x1.10 |
+| Scutum | Tiro | x0.85 | +1 armor, +0 toughness, slower | x1.10 |
+| Scutum | Optio | x0.9 | +3 armor, +1 toughness, slower | x1.0 |
+| Scutum | Centurion | x0.95 | +4 armor, +2 toughness, slower | x0.92 |
 
 ### Ability: Aequilibrium (Ultimate key)
 
@@ -137,8 +155,8 @@ and a critical hit still resets Hot Hand.
   swing charge. Quick hits earn less, not nothing. Being hit gains
   nothing.
 - **Bonuses multiply.** When two bonuses apply to the same hit, their
-  multipliers multiply together. For example, Gladius damage and Impetus
-  extra damage multiply.
+  multipliers multiply together. For example, Gladius damage and the
+  Aequilibrium bonus multiply.
 - **Shields block everything.** A hit that a raised shield fully blocks
   gains nothing for either player: no Momentum, no critical hit roll.
   Bonuses you already have stay active.

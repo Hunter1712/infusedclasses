@@ -12,7 +12,6 @@ public record ClassDefinition(
 		int accentColor,
 		String tagline,
 		List<ActiveAbility> actives,
-		List<FlipBuff> flipBuffs,
 		CritRule critRule
 ) {
 	/** One playable active on a card: its ability id plus its card copy. Names never join with "+". */
@@ -30,10 +29,6 @@ public record ClassDefinition(
 		public AlwaysOn(String name, String desc, List<PassiveEffect.Modifier> modifiers) {
 			this(name, desc, modifiers, 1.0);
 		}
-	}
-
-	/** One flip buff on a card: display copy only, never gated. */
-	public record FlipBuff(String name, String desc) {
 	}
 
 	/**

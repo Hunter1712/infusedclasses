@@ -4,6 +4,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Enemy;
 
 import java.util.function.Supplier;
 
@@ -40,7 +41,7 @@ final class MeleeHook {
 		ServerPlayer attacker = playerMeleeAttacker(entity, source);
 		if (attacker != null) {
 			float landed = HitMitigation.landedOn(entity, source, damageTaken);
-			resolveAttackerHit(attacker, entity, landed, damageTaken, now, false);
+			resolveAttackerHit(attacker, entity, landed, damageTaken, now, false, 0);
 		} else if (entity instanceof ServerPlayer victim
 				&& source.getEntity() instanceof LivingEntity mobAttacker
 				&& !(mobAttacker instanceof ServerPlayer)
@@ -72,8 +73,24 @@ final class MeleeHook {
 		double pool = DamagePool.take(entity);
 		ServerPlayer attacker = playerMeleeAttacker(entity, source);
 		if (attacker != null) {
-			resolveAttackerHit(attacker, entity, pool, 0.0F, ModIds.now(), true);
+			resolveAttackerHit(attacker, entity, pool, 0.0F, ModIds.now(), true, rankPointsFor(entity));
 		}
+	}
+
+	/**
+	 * Rank points a killing blow pays: a player kill pays five, a monster pays by
+	 * its max health, and anything else — animals, neutrals, ambient — pays
+	 * nothing. The plan decides whether the attacker climbs at all; this only
+	 * values the victim.
+	 */
+	private static int rankPointsFor(LivingEntity victim) {
+		if (victim instanceof ServerPlayer) {
+			return LegionaryRank.PLAYER_KILL_POINTS;
+		}
+		if (victim instanceof Enemy) {
+			return LegionaryRank.pointsForMonsterKillingBlow(victim.getMaxHealth());
+		}
+		return 0;
 	}
 
 	/** The attacker shape both hooks share: a direct player melee hit on someone else. */
@@ -88,7 +105,7 @@ final class MeleeHook {
 
 	/**
 	 * One attacker melee hit: the plan resolves the whole hit in field order (deciding,
-	 * then settling the gain, dice movement, Impetus spend and Onslaught price on the
+	 * then settling the gain, dice movement, rank bank and Onslaught price on the
 	 * runtime), and this entry lands exactly what the resolve returned — the verdict's
 	 * cue and the combined mult (chassis, stance, wheel, oath, window and dice). The
 	 * sequence lives behind the seam so the hook cannot reorder or half-apply it. A
@@ -102,7 +119,7 @@ final class MeleeHook {
 	 * lethal hit skips only the settle.
 	 */
 	private static void resolveAttackerHit(ServerPlayer attacker, Entity entity, double basis,
-			float damageTaken, long now, boolean lethal) {
+			float damageTaken, long now, boolean lethal, int victimRankPoints) {
 		ClassDefinition atkDef = PlayerClassAccess.of(attacker).currentDefinition();
 		// Classless hits settle the universal dice and cost no transient state (ADR-0005):
 		// the plan and the settle both read a null runtime as "no abilities to move".
@@ -115,18 +132,23 @@ final class MeleeHook {
 				? () -> InfusedClasses.runtime(v2) : null;
 		// The plan resolves the whole hit: it decides in field order and settles the
 		// runtime movements in the same order, returning exactly what this entry lands.
-		MeleePlan.Landed landed = MeleePlan.resolve(atkDef, atkRuntime, victimDef, victimRt, basis, lethal, now, roll);
+		MeleePlan.Landed landed = MeleePlan.resolve(atkDef, atkRuntime, victimDef, victimRt, basis, lethal, now, roll, victimRankPoints);
 		// The verdict's cue lands once per hit, classless included: a crit replays the
 		// vanilla cue, a betrayal gets its own crack.
 		CritCue.apply(attacker, entity, landed.verdict());
+		// The settled rank total writes back to the persisted choice at once, so the
+		// climb survives logout even mid-session; no announcement or sound rides it.
+		if (lethal && atkRuntime != null && atkDef != null && atkDef.hasAbility(ClassRegistry.ROTATE_ABILITY)) {
+			PlayerClassAccess.of(attacker).setRankPoints(atkRuntime.rankPointsTotal());
+		}
 		if (lethal) {
 			return;
 		}
 		// Every attacker-side mult folds into combined: chassis, stance, wheel, oath,
 		// window and dice, times the victim's take; the settle turns what the hook
-		// reported into what landed and scales that once. Gladius + Impetus reads x1.1
-		// deal, Scutum + Testudo x0.85 take, a crit x1.25: see HitPlan.combined. A hit
-		// that took no damage lands 0 x mult, which is nothing.
+		// reported into what landed and scales that once. Rank-scaled stance mults
+		// and a crit x1.25: see HitPlan.combined. A hit that took no damage lands
+		// 0 x mult, which is nothing.
 		DamageSettle.settleTake(entity, damageTaken, landed.combined(),
 				() -> attacker.damageSources().playerAttack(attacker));
 	}

@@ -50,7 +50,6 @@ class PlayerStatusTest {
 		assertEquals(15_000, payload.lane(Lane.ONSLAUGHT).windowRemainingMs());
 		assertTrue(payload.lane(Lane.ONSLAUGHT).windowPending());
 		assertEquals(0, payload.lane(Lane.ROTATE).windowRemainingMs());
-		assertNull(payload.flipTarget());
 		assertFalse(payload.lane(Lane.ROTATE).windowPending());
 		assertEquals(RotateAbility.Stance.SCUTUM, payload.state().stance());
 	}
@@ -111,7 +110,7 @@ class PlayerStatusTest {
 	}
 
 	@Test
-	void builderReadsLegionaryFlipAndWindows() {
+	void builderReadsLegionaryStanceAndWindows() {
 		PlayerRuntime runtime = new PlayerRuntime();
 		long now = 1_000L;
 		runtime.rotate(now, RotateAbility.Stance.GLADIUS);
@@ -120,9 +119,9 @@ class PlayerStatusTest {
 		PlayerStatusPayload payload = snapshot(legionary(), runtime, now);
 
 		assertEquals(RotateAbility.Stance.GLADIUS, payload.state().stance());
-		assertEquals(5_000, payload.lane(Lane.ROTATE).windowRemainingMs());
-		assertEquals(RotateAbility.Stance.GLADIUS, payload.flipTarget());
-		assertTrue(payload.lane(Lane.ROTATE).windowPending());
+		// Rotate arms only its lock: no window, no pending one-shot.
+		assertEquals(0, payload.lane(Lane.ROTATE).windowRemainingMs());
+		assertFalse(payload.lane(Lane.ROTATE).windowPending());
 		assertEquals(Lane.OATH.cooldownMs(), payload.lane(Lane.OATH).remainingMs());
 		assertEquals(6_000, payload.lane(Lane.OATH).windowRemainingMs());
 	}
@@ -195,13 +194,13 @@ class PlayerStatusTest {
 		stacking.feedStacks(juggernaut().passiveForTrigger(Trigger.ON_HIT_DEALT), 1.0, 0);
 		assertTrue(snapshot(juggernaut(), stacking, 0).movedSince(noStacks));
 
-		// Stance flip and Impetus load.
+		// Stance flip.
 		PlayerRuntime flipping = new PlayerRuntime();
 		PlayerStatusPayload scutum = snapshot(legionary(), flipping, 0);
 		flipping.rotate(0, RotateAbility.Stance.GLADIUS);
 		PlayerStatusPayload gladius = snapshot(legionary(), flipping, 0);
 		assertTrue(gladius.movedSince(scutum));
-		assertTrue(gladius.movedSince(snapshot(legionary(), flipping, 5_000)));
+		assertFalse(snapshot(legionary(), flipping, 1_000).movedSince(gladius));
 
 		// Outcome set, Hot Hand moved, class switched.
 		PlayerRuntime spinning = new PlayerRuntime();

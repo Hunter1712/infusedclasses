@@ -11,7 +11,7 @@ import java.util.Objects;
  *
  * <p>Time arrives as a parameter and the class whose passives these are is passed in too, so this
  * module holds no clock and no reference to anyone's choice. Stack storage lives in
- * {@link PassiveStacks}, ability windows in {@link AbilityWindows}, stance/flip/Hot Hand in
+ * {@link PassiveStacks}, ability windows in {@link AbilityWindows}, stance/Hot Hand in
  * {@link AbilityState}, and cooldowns in {@link Cooldowns}. This module coordinates them and
  * exposes one transient read: {@link #state}.
  *
@@ -27,17 +27,16 @@ public final class PlayerRuntime {
 	/**
 	 * The whole transient read at {@code now}: the one shape every status path crosses
 	 * this seam with, so lane and window reads cannot re-state their semantics per
-	 * caller. One {@link LaneRead} per lane; {@code flipTarget} is the live flip window's
-	 * landing, null when no flip window is live; {@code stance} is Scutum until the first
+	 * caller. One {@link LaneRead} per lane; {@code stance} is Scutum until the first
 	 * Rotate. The bar is not lane state and is read off the runtime by the callers that
 	 * need it (the snapshot, the applier, the melee plan).
 	 */
 	public record State(
 			Map<Lane, LaneRead> lanes,
-			RotateAbility.Stance flipTarget,
 			RouletteAbility.Outcome rouletteOutcome,
 			RotateAbility.Stance stance,
-			double hotHand) {
+			double hotHand,
+			int rankPoints) {
 		/** Milliseconds left on a lane, 0 when ready. */
 		public long laneRemaining(Lane lane) {
 			return lanes.get(lane).remainingMs();
@@ -46,11 +45,6 @@ public final class PlayerRuntime {
 		/** A lane's whole read: its cooldown, its window remainder and its one-shot flag. */
 		public LaneRead lane(Lane lane) {
 			return lanes.get(lane);
-		}
-
-		/** The Impetus flip buff: the rotate lane's one-shot, which only a Gladius landing carries. */
-		public boolean impetusPending() {
-			return lanes.get(Lane.ROTATE).windowPending();
 		}
 
 		/**
@@ -62,10 +56,10 @@ public final class PlayerRuntime {
 			if (prev == null) {
 				return true;
 			}
-			if (!Objects.equals(flipTarget, prev.flipTarget())
-					|| !Objects.equals(rouletteOutcome, prev.rouletteOutcome())
+			if (!Objects.equals(rouletteOutcome, prev.rouletteOutcome())
 					|| !Objects.equals(stance, prev.stance())
-					|| Double.compare(hotHand, prev.hotHand()) != 0) {
+					|| Double.compare(hotHand, prev.hotHand()) != 0
+					|| rankPoints != prev.rankPoints()) {
 				return true;
 			}
 			for (Lane lane : Lane.values()) {
@@ -96,20 +90,15 @@ public final class PlayerRuntime {
 		}
 		return new State(
 				lanes,
-				windows.isLive(Lane.ROTATE, now) ? abilityState.flippedTo() : null,
 				windows.isLive(Lane.ROULETTE, now) ? abilityState.rouletteOutcome() : null,
 				abilityState.stance(),
-				abilityState.hotHand());
+				abilityState.hotHand(),
+				abilityState.rankPoints());
 	}
 
-	/**
-	 * The lane's one-shot read at {@code now}: its window's pending flag, except Rotate's,
-	 * whose one-shot is the Impetus buff — only a flip landed on Gladius carries one, so
-	 * the raw window flag (set by every arm) is never the read its consumers want.
-	 */
+	/** The lane's one-shot read at {@code now}: its window's pending flag while live. */
 	private boolean oneShot(Lane lane, long now) {
-		return windows.hasPending(lane, now)
-				&& (lane != Lane.ROTATE || abilityState.flippedTo() == RotateAbility.Stance.GLADIUS);
+		return windows.hasPending(lane, now);
 	}
 
 	// Joint arms: lane plus window stamped together, so a fired press can never arm one
@@ -127,13 +116,10 @@ public final class PlayerRuntime {
 
 	/** Arms the rotate lock and flips to the landing together: fired Rotate presses only. */
 	public boolean rotate(long now, RotateAbility.Stance landing) {
-		long windowMs = landing == RotateAbility.Stance.GLADIUS
-				? RotateAbility.SWITCH_DEAL_MS : RotateAbility.SWITCH_TAKE_MS;
-		if (!arm(Lane.ROTATE, now, windowMs)) {
+		if (!arm(Lane.ROTATE, now, 0L)) {
 			return false;
 		}
 		abilityState.stance(landing);
-		abilityState.flippedTo(landing);
 		return true;
 	}
 
@@ -144,15 +130,6 @@ public final class PlayerRuntime {
 		}
 		abilityState.rouletteOutcome(outcome);
 		return true;
-	}
-
-	/**
-	 * Consumes the one-shot a lane's window carries, exactly once: true when one was waiting,
-	 * false when nothing was owed. Rotate's Impetus spends through here; a stale window with
-	 * no bonus left grants nothing, and an unswung window simply stops being live.
-	 */
-	public boolean consumeBonus(Lane lane, long now) {
-		return windows.consume(lane, now);
 	}
 
 	/**
@@ -172,6 +149,35 @@ public final class PlayerRuntime {
 	/** A landed crit returns the points to zero: called by the hit settle with the plan's movement. */
 	public void resetHotHand() {
 		abilityState.resetHotHand();
+	}
+
+	/** Whether the persisted rank total has been mirrored into this runtime's lifetime yet. */
+	public boolean rankSeeded() {
+		return abilityState.rankPointsSeeded();
+	}
+
+	/**
+	 * Mirrors the persisted rank total into this runtime: the first seed per runtime
+	 * lifetime answers, later ones are no-ops, so a kill banks on top of the saved
+	 * total exactly once per session.
+	 */
+	public void seedRankPoints(int points) {
+		abilityState.seedRankPoints(points);
+	}
+
+	/** Banks one killing blow's rank points, stopping at the top of the climb. */
+	public void addRankPoints(int points) {
+		abilityState.addRankPoints(points);
+	}
+
+	/** The mirrored rank total, for the kill write-back to the persisted choice. */
+	public int rankPointsTotal() {
+		return abilityState.rankPoints();
+	}
+
+	/** Rank points back to Tiro at 0, seeded flag untouched: a class change starts the climb over. */
+	public void resetRank() {
+		abilityState.resetRank();
 	}
 
 	/**

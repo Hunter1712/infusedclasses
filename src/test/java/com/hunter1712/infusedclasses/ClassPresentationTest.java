@@ -64,17 +64,22 @@ class ClassPresentationTest {
 	}
 
 	@Test
-	void legionaryCardLinesGroupFlipsAsPassives() {
+	void legionaryCardLinesCarryNoFlipBuffs() {
 		ClassDefinition legionary = ClassRegistry.byId(ClassRegistry.LEGIONARY);
 
 		List<ClassPresentation.CardLine> lines = ClassPresentation.cardLinesFor(legionary);
 		List<String> texts = lines.stream().map(ClassPresentation.CardLine::text).toList();
 
+		// No flip buffs: the rank line is the only passive-section row, and both
+		// actives sit under Abilities as pressed keys.
 		assertFalse(texts.contains("No passive abilities"));
+		assertTrue(texts.stream().anyMatch(t -> t.startsWith("Legionary rank \u2014 ")));
 		assertTrue(texts.stream().anyMatch(t -> t.startsWith("Rotate \u2014 ")));
 		assertTrue(texts.stream().anyMatch(t -> t.startsWith("Aequilibrium \u2014 ")));
+		assertFalse(texts.stream().anyMatch(t -> t.startsWith("Impetus")));
+		assertFalse(texts.stream().anyMatch(t -> t.startsWith("Testudo")));
 		for (ClassPresentation.CardLine line : lines) {
-			if (line.text().startsWith("Impetus \u2014 ") || line.text().startsWith("Testudo \u2014 ")) {
+			if (line.text().startsWith("Legionary rank \u2014 ")) {
 				assertEquals(ClassPresentation.LineKind.PASSIVE, line.kind());
 			}
 			if (line.text().startsWith("Rotate \u2014 ") || line.text().startsWith("Aequilibrium \u2014 ")) {
@@ -206,7 +211,6 @@ class ClassPresentationTest {
 				List.of(),
 				0xFFFFFFFF, "tag",
 				List.of(new ClassDefinition.ActiveAbility(ClassRegistry.ONSLAUGHT_ABILITY, "Ability line", "Does a thing.")),
-				List.of(),
 				CritRule.universal());
 
 		List<ClassPresentation.CardLine> lines = ClassPresentation.cardLinesFor(def);

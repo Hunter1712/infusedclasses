@@ -35,13 +35,13 @@ class StatusHudTest {
 		final Map<Lane, Long> windows = new EnumMap<>(Lane.class);
 		/** Lanes whose one-shot was spent: the only pending flag a test sets by hand. */
 		final Set<Lane> spent = EnumSet.noneOf(Lane.class);
-		RotateAbility.Stance flipTarget;
 		RouletteAbility.Outcome outcome;
 		double stacks;
 		long grace;
 		long graceStamp;
 		RotateAbility.Stance stance = RotateAbility.Stance.SCUTUM;
 		double hotHand;
+		int rankPoints;
 
 		Snap lane(Lane lane, long remainingMs) {
 			lanes.put(lane, remainingMs);
@@ -62,12 +62,11 @@ class StatusHudTest {
 			EnumMap<Lane, LaneRead> reads = new EnumMap<>(Lane.class);
 			for (Lane lane : Lane.values()) {
 				long windowMs = windows.getOrDefault(lane, 0L);
-				boolean pending = windowMs > 0 && !spent.contains(lane)
-						&& (lane != Lane.ROTATE || flipTarget == RotateAbility.Stance.GLADIUS);
+				boolean pending = windowMs > 0 && !spent.contains(lane);
 				reads.put(lane, new LaneRead(lanes.getOrDefault(lane, 0L), windowMs, pending));
 			}
 			return new PlayerStatusPayload(classId,
-					new PlayerRuntime.State(reads, flipTarget, outcome, stance, hotHand),
+					new PlayerRuntime.State(reads, outcome, stance, hotHand, rankPoints),
 					new PlayerRuntime.BarRead(stacks, grace, graceStamp));
 		}
 	}
@@ -160,27 +159,16 @@ class StatusHudTest {
 	}
 
 	@Test
-	void rotateRidersSplitByFlipTarget() {
-		Snap impetus = new Snap();
-		impetus.classId = LEGIONARY;
-		impetus.window(Lane.ROTATE, 5_000);
-		impetus.flipTarget = RotateAbility.Stance.GLADIUS;
-		assertEquals(rider("", "5s"), chip(impetus.build(), 1, 1));
+	void rotateCarriesNoRiderAndRankRidesTheStance() {
+		Snap snap = new Snap();
+		snap.classId = LEGIONARY;
+		snap.window(Lane.ROTATE, 5_000);
+		snap.rankPoints = 7;
 
-		// Spent Impetus is gone while the flip window still runs toward gladius.
-		impetus.spend(Lane.ROTATE);
-		assertEquals(1, row(impetus.build(), 1).chips().size());
-
-		Snap testudo = new Snap();
-		testudo.classId = LEGIONARY;
-		testudo.window(Lane.ROTATE, 1_500);
-		testudo.flipTarget = RotateAbility.Stance.SCUTUM;
-		assertEquals(rider("", "2s"), chip(testudo.build(), 1, 1));
-
-		// No flip window, no rider.
-		Snap idle = new Snap();
-		idle.classId = LEGIONARY;
-		assertEquals(1, row(idle.build(), 1).chips().size());
+		// Flipping arms nothing: the Rotate line is its word alone, and the rank
+		// rides beside the stance word as the second chip.
+		assertEquals(1, row(snap.build(), 1).chips().size());
+		assertEquals(new StatusHud.Chip("Tiro 7/20", "", true, true), row(snap.build(), 0).chips().get(1));
 	}
 
 	@Test

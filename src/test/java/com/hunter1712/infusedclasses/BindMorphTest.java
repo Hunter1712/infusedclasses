@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 class BindMorphTest {
 	private static ClassDefinition defWith(ClassDefinition.ActiveAbility... actives) {
 		return new ClassDefinition("infusedclasses:test", "Test",
-				List.of(), List.of(), 0, "", List.of(actives), List.of(), CritRule.universal());
+				List.of(), List.of(), 0, "", List.of(actives), CritRule.universal());
 	}
 
 	private static ClassDefinition.ActiveAbility active(String ability, String name) {

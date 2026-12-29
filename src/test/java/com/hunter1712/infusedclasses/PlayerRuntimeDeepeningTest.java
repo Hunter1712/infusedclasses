@@ -23,7 +23,7 @@ class PlayerRuntimeDeepeningTest {
 
 	private static ClassDefinition withPassives(ConditionalPassive... passives) {
 		return new ClassDefinition("infusedclasses:test", "Test",
-				List.of(passives), List.of(), 0, "", List.of(), List.of(), CritRule.universal());
+				List.of(passives), List.of(), 0, "", List.of(), CritRule.universal());
 	}
 
 	@Test
@@ -76,8 +76,6 @@ class PlayerRuntimeDeepeningTest {
 			assertEquals(0, state.lane(lane).windowRemainingMs(), lane.name());
 			assertFalse(state.lane(lane).windowPending(), lane.name());
 		}
-		assertNull(state.flipTarget());
-		assertFalse(state.impetusPending());
 		assertNull(state.rouletteOutcome());
 		assertEquals(RotateAbility.Stance.SCUTUM, state.stance());
 		assertEquals(0.0, state.hotHand(), 1e-9);
@@ -213,11 +211,10 @@ class PlayerRuntimeDeepeningTest {
 		assertEquals(1, runtime.state(base + 14_999).lane(Lane.ONSLAUGHT).windowRemainingMs());
 		assertEquals(0, runtime.state(base + 15_000).lane(Lane.ONSLAUGHT).windowRemainingMs());
 
-		assertEquals(5_000, runtime.state(base).lane(Lane.ROTATE).windowRemainingMs());
-		assertEquals(RotateAbility.Stance.GLADIUS, runtime.state(base).flipTarget());
-		assertEquals(1, runtime.state(base + 4_999).lane(Lane.ROTATE).windowRemainingMs());
+		// Rotate arms only its lock: no window lives on the lane at any clock.
+		assertEquals(0, runtime.state(base).lane(Lane.ROTATE).windowRemainingMs());
+		assertEquals(0, runtime.state(base + 4_999).lane(Lane.ROTATE).windowRemainingMs());
 		assertEquals(0, runtime.state(base + 5_000).lane(Lane.ROTATE).windowRemainingMs());
-		assertNull(runtime.state(base + 5_000).flipTarget());
 
 		assertEquals(6_000, runtime.state(base).lane(Lane.OATH).windowRemainingMs());
 		assertEquals(1, runtime.state(base + 5_999).lane(Lane.OATH).windowRemainingMs());
@@ -235,11 +232,10 @@ class PlayerRuntimeDeepeningTest {
 		for (Lane lane : Lane.values()) {
 			assertEquals(0, dead.state(0).lane(lane).windowRemainingMs(), lane.name());
 		}
-		assertNull(dead.state(0).flipTarget());
 	}
 
 	@Test
-	void resetWipesEveryWindowAndTheFlipRecord() {
+	void resetWipesEveryWindowAndTheStance() {
 		PlayerRuntime runtime = new PlayerRuntime();
 		assertTrue(runtime.arm(Lane.OFFLOAD, 0, OffloadAbility.WINDOW_TICKS * 50L));
 		assertTrue(runtime.arm(Lane.ONSLAUGHT, 0, OnslaughtAbility.WINDOW_TICKS * 50L));
@@ -252,7 +248,7 @@ class PlayerRuntimeDeepeningTest {
 			assertEquals(0, runtime.state(0).lane(lane).windowRemainingMs(), lane.name());
 			assertEquals(0, runtime.state(0).laneRemaining(lane), lane.name());
 		}
-		assertNull(runtime.state(0).flipTarget());
+		assertEquals(RotateAbility.Stance.SCUTUM, runtime.state(0).stance());
 	}
 
 	@Test

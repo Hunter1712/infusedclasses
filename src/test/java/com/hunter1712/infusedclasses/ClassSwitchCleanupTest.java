@@ -78,7 +78,7 @@ class ClassSwitchCleanupTest {
 		ClassDefinition aeqOnly = new ClassDefinition("infusedclasses:aeq_only",
 				"Aeq Only", List.of(), List.of(), 0, "",
 				List.of(new ClassDefinition.ActiveAbility(ClassRegistry.AEQUILIBRIUM_ABILITY, "Aequilibrium", "copy")),
-				List.of(), CritRule.universal());
+				CritRule.universal());
 
 		// The oath window family belongs to Aequilibrium, not to the stance: its plate
 		// sweeps for a class that never marks Rotate.

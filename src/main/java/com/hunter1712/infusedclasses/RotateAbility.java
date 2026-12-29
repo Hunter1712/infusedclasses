@@ -57,68 +57,95 @@ public final class RotateAbility {
 	/** Scutum downside: melee dealt x0.9, plate reads as plate. */
 	public static final double SCUTUM_DEAL_MULT = 0.9;
 
-	public static final String IMPETUS_NAME = "Impetus";
-	/** Flip buff: the next melee hit after flipping to Gladius deals x1.10. */
-	public static final double SWITCH_DEAL_MULT = 1.10;
-	/** Flip buff window in millis: 5s after the flip, then the buff expires unspent. */
-	public static final long SWITCH_DEAL_MS = 5_000L;
-
-	public static final String TESTUDO_NAME = "Testudo";
-	/** Flip buff: melee taken within the catch window pays x0.85. */
-	public static final double SWITCH_TAKE_MULT = 0.85;
-	/** Flip buff window in millis: 1.5s after the flip, then the catch closes. */
-	public static final long SWITCH_TAKE_MS = 1_500L;
+	// The rank table: every stance number scaled by Legionary rank, one row per part
+	// indexed by rank ordinal. Optio is today's numbers (above); Tiro weaker with
+	// bigger downsides, Centurion stronger with downsides shrunk. centre: GLADIUS
+	// rows read deal/speed/taken, SCUTUM rows read armor/toughness/weight/deal/taken.
+	private static final double[] GLADIUS_DEAL = {1.05, GLADIUS_DEAL_MULT, 1.22};
+	private static final double[] GLADIUS_SPEED_ROW = {0.1, GLADIUS_SPEED, 0.4};
+	private static final double[] GLADIUS_TAKEN = {1.30, GLADIUS_TAKEN_MULT, 1.10};
+	private static final double[] SCUTUM_ARMOR_ROW = {1.0, SCUTUM_ARMOR, 4.0};
+	private static final double[] SCUTUM_TOUGHNESS_ROW = {0.0, SCUTUM_TOUGHNESS, 2.0};
+	private static final double[] SCUTUM_WEIGHT_ROW = {-0.012, SCUTUM_WEIGHT, -0.002};
+	private static final double[] SCUTUM_DEAL = {0.85, SCUTUM_DEAL_MULT, 0.95};
+	private static final double[] SCUTUM_TAKEN = {1.10, 1.0, 0.92};
 
 	private RotateAbility() {
 	}
 
 	/**
-	 * The stance aura as modifiers: what sits on the player while in this stance.
-	 * Single source for the applier's write and remove paths, so they cannot drift.
-	 * Shared instances: the tick iterates them, never mutates.
+	 * The stance aura as modifiers at the current rank: what sits on the player while
+	 * in this stance. Single source for the applier's write and remove paths, so they
+	 * cannot drift. Shared instances: the tick iterates them, never mutates.
 	 */
-	public static List<PassiveEffect.Modifier> auraFor(Stance stance) {
-		return stance == Stance.GLADIUS ? GLADIUS_AURA : SCUTUM_AURA;
+	public static List<PassiveEffect.Modifier> auraFor(Stance stance, LegionaryRank rank) {
+		return stance == Stance.GLADIUS ? gladiusAura(rank) : scutumAura(rank);
 	}
 
-	private static final List<PassiveEffect.Modifier> GLADIUS_AURA = List.of(
-			new PassiveEffect.Modifier(ClassRegistry.ATTACK_SPEED, GLADIUS_ALACRITY_ID, GLADIUS_SPEED));
-	private static final List<PassiveEffect.Modifier> SCUTUM_AURA = List.of(
-			new PassiveEffect.Modifier(ClassRegistry.ARMOR, SCUTUM_PLATE_ID, SCUTUM_ARMOR),
-			new PassiveEffect.Modifier(ClassRegistry.ARMOR_TOUGHNESS, SCUTUM_TOUGHNESS_ID, SCUTUM_TOUGHNESS),
-			new PassiveEffect.Modifier(ClassRegistry.MOVEMENT_SPEED, SCUTUM_WEIGHT_ID, SCUTUM_WEIGHT));
-	/** Both stances' auras: the family's sweep set, so the write and remove sides cannot drift. */
+	/** The Optio aura, kept for the callers that read today's numbers directly. */
+	public static List<PassiveEffect.Modifier> auraFor(Stance stance) {
+		return auraFor(stance, LegionaryRank.OPTIO);
+	}
+
+	private static List<PassiveEffect.Modifier> gladiusAura(LegionaryRank rank) {
+		return List.of(new PassiveEffect.Modifier(ClassRegistry.ATTACK_SPEED, GLADIUS_ALACRITY_ID,
+				GLADIUS_SPEED_ROW[rank.ordinal()]));
+	}
+
+	private static List<PassiveEffect.Modifier> scutumAura(LegionaryRank rank) {
+		int i = rank.ordinal();
+		return List.of(
+				new PassiveEffect.Modifier(ClassRegistry.ARMOR, SCUTUM_PLATE_ID, SCUTUM_ARMOR_ROW[i]),
+				new PassiveEffect.Modifier(ClassRegistry.ARMOR_TOUGHNESS, SCUTUM_TOUGHNESS_ID, SCUTUM_TOUGHNESS_ROW[i]),
+				new PassiveEffect.Modifier(ClassRegistry.MOVEMENT_SPEED, SCUTUM_WEIGHT_ID, SCUTUM_WEIGHT_ROW[i]));
+	}
+
+	/** Both stances' auras at every rank: the family's sweep set, so the write and remove sides cannot drift. */
 	private static final List<PassiveEffect.Modifier> STANCE_AURAS = allStanceAuras();
 
 	private static List<PassiveEffect.Modifier> allStanceAuras() {
-		List<PassiveEffect.Modifier> all = new ArrayList<>(GLADIUS_AURA);
-		all.addAll(SCUTUM_AURA);
+		List<PassiveEffect.Modifier> all = new ArrayList<>();
+		for (LegionaryRank rank : LegionaryRank.values()) {
+			all.addAll(auraFor(Stance.GLADIUS, rank));
+			all.addAll(auraFor(Stance.SCUTUM, rank));
+		}
 		return List.copyOf(all);
 	}
 
 	/**
-	 * The stance family row: both auras in play, the current stance's one wanted. The row
-	 * lives here beside the auras it spells, so the applier never names a stance id.
+	 * The stance family row: every rank's auras in play, the current stance at the
+	 * current rank wanted. The row lives here beside the auras it spells, so the
+	 * applier never names a stance id.
 	 */
 	public static WindowFamily windowFamily() {
 		return new WindowFamily(ClassRegistry.ROTATE_ABILITY, STANCE_AURAS,
-				state -> auraFor(state.stance()));
+				state -> auraFor(state.stance(), LegionaryRank.forPoints(state.rankPoints())));
 	}
 
 	/**
-	 * Outgoing melee multiplier for a stance (no flip buff).
-	 * Gladius deals x1.15; Scutum deals x0.9. The Impetus flip buff applies its own factor in MeleePlan.
+	 * Outgoing melee multiplier for a stance at a rank.
+	 * Optio reads today's numbers; Tiro and Centurion scale around them.
 	 */
+	public static double dealMult(Stance stance, LegionaryRank rank) {
+		return stance == Stance.SCUTUM ? SCUTUM_DEAL[rank.ordinal()] : GLADIUS_DEAL[rank.ordinal()];
+	}
+
+	/** Optio's deal multiplier for a stance: the row tests and the sheet pin directly. */
 	public static double dealMult(Stance stance) {
-		return stance == Stance.SCUTUM ? SCUTUM_DEAL_MULT : GLADIUS_DEAL_MULT;
+		return dealMult(stance, LegionaryRank.OPTIO);
 	}
 
 	/**
-	 * Incoming melee multiplier for a stance (no flip buff).
-	 * Gladius takes x1.2; Scutum takes x1.0. The Testudo flip buff applies its own factor in MeleePlan.
+	 * Incoming melee multiplier for a stance at a rank.
+	 * Gladius takes its glass tax, Scutum its plate tax, both scaled by rank.
 	 */
+	public static double takeMult(Stance stance, LegionaryRank rank) {
+		return stance == Stance.GLADIUS ? GLADIUS_TAKEN[rank.ordinal()] : SCUTUM_TAKEN[rank.ordinal()];
+	}
+
+	/** Optio's take multiplier for a stance: the row tests and the sheet pin directly. */
 	public static double takeMult(Stance stance) {
-		return stance == Stance.GLADIUS ? GLADIUS_TAKEN_MULT : 1.0;
+		return takeMult(stance, LegionaryRank.OPTIO);
 	}
 
 	/** The other stance: firing always lands here, whichever is current. */
@@ -128,27 +155,17 @@ public final class RotateAbility {
 
 	/** Picker copy for the toggle, generated from the numbers so it cannot drift from behaviour. */
 	public static String desc() {
-		return "Switch stance. Gladius: x" + ConditionalPassive.amount(GLADIUS_DEAL_MULT)
-				+ " damage, +" + ConditionalPassive.amount(GLADIUS_SPEED)
-				+ " attack speed, but you take x" + ConditionalPassive.amount(GLADIUS_TAKEN_MULT)
-				+ " damage. Scutum: +" + ConditionalPassive.amount(SCUTUM_ARMOR)
-				+ " armor, +" + ConditionalPassive.amount(SCUTUM_TOUGHNESS)
-				+ " toughness, " + ConditionalPassive.amount(SCUTUM_WEIGHT) + " move speed, x"
-				+ ConditionalPassive.amount(SCUTUM_DEAL_MULT) + " damage. Use your Signature key. Ready again after "
+		return "Switch stance. Every number grows with your rank. Gladius hits heavier, "
+				+ "Scutum plates harder. Use your Signature key. Ready again after "
 				+ (Lane.ROTATE.cooldownMs() / 1000) + "s.";
 	}
 
-	/** Picker copy for the Gladius-flip buff, generated from the numbers so it cannot drift from behaviour. */
-	public static String impetusDesc() {
-		return "When you switch to Gladius: your next hit deals x" + ConditionalPassive.amount(SWITCH_DEAL_MULT)
-				+ " extra damage, at any swing speed. Lasts " + (SWITCH_DEAL_MS / 1000)
-				+ "s. Used once, then it is gone.";
-	}
-
-	/** Picker copy for the Scutum-flip buff, generated from the numbers so it cannot drift from behaviour. */
-	public static String testudoDesc() {
-		return "When you switch to Scutum: you take x" + ConditionalPassive.amount(SWITCH_TAKE_MULT)
-				+ " damage for " + ConditionalPassive.amount(SWITCH_TAKE_MS / 1000.0) + "s.";
+	/** Picker copy naming the rank table: Tiro, Optio, Centurion each read one row. */
+	public static String rankDesc() {
+		return "Rank up by landing killing blows with melee. Tiro: Gladius x"
+				+ ConditionalPassive.amount(GLADIUS_DEAL[0]) + " damage, Scutum +"
+				+ ConditionalPassive.amount(SCUTUM_ARMOR_ROW[0]) + " armor. Optio (20 points) and "
+				+ "Centurion (50): each step stronger, downsides smaller.";
 	}
 
 	/**

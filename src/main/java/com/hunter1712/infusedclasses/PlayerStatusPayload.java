@@ -54,14 +54,14 @@ public record PlayerStatusPayload(
 		return state.lane(lane);
 	}
 
-	/** The live flip window's landing, null when no flip window is live. */
-	public RotateAbility.Stance flipTarget() {
-		return state.flipTarget();
-	}
-
 	/** The live spin's band, null when no outcome window is live. */
 	public RouletteAbility.Outcome rouletteOutcome() {
 		return state.rouletteOutcome();
+	}
+
+	/** Persisted Legionary rank total, mirrored into the runtime state: 0 off the Legionary. */
+	public int rankPoints() {
+		return state.rankPoints();
 	}
 
 	/**
@@ -106,13 +106,13 @@ public record PlayerStatusPayload(
 			buf.writeLong(read.windowRemainingMs());
 			buf.writeBoolean(read.windowPending());
 		}
-		writeStance(buf, p.flipTarget());
 		writeOutcome(buf, p.rouletteOutcome());
 		buf.writeDouble(p.bar().stacks());
 		buf.writeLong(p.bar().graceRemainingMs());
 		buf.writeLong(p.bar().graceStampMs());
 		writeStance(buf, p.state().stance());
 		buf.writeDouble(p.state().hotHand());
+		buf.writeInt(p.rankPoints());
 	}
 
 	/** Reads what {@link #encode} writes, in the same order; ProtocolTest's populated round trip pins the two. */
@@ -122,14 +122,14 @@ public record PlayerStatusPayload(
 		for (Lane lane : Lane.values()) {
 			lanes.put(lane, new LaneRead(buf.readLong(), buf.readLong(), buf.readBoolean()));
 		}
-		RotateAbility.Stance flipTarget = readStance(buf);
 		RouletteAbility.Outcome outcome = readOutcome(buf);
 		double momentumStacks = buf.readDouble();
 		long graceRemaining = buf.readLong();
 		long graceStamp = buf.readLong();
 		RotateAbility.Stance stance = readStance(buf);
 		double hotHand = buf.readDouble();
-		PlayerRuntime.State state = new PlayerRuntime.State(lanes, flipTarget, outcome, stance, hotHand);
+		int rankPoints = buf.readInt();
+		PlayerRuntime.State state = new PlayerRuntime.State(lanes, outcome, stance, hotHand, rankPoints);
 		return new PlayerStatusPayload(classId, state,
 				new PlayerRuntime.BarRead(momentumStacks, graceRemaining, graceStamp));
 	}

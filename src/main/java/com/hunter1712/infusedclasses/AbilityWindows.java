@@ -26,14 +26,9 @@ final class AbilityWindows {
 		return windows.get(lane).remainingMs(now);
 	}
 
-	/** Whether the lane's window is live and still holds its one-shot flag. */
+	/** Whether the lane's window is live: timed windows read their flag while live. */
 	boolean hasPending(Lane lane, long now) {
-		return windows.get(lane).hasPending(now);
-	}
-
-	/** Consumes the lane's one-shot exactly once: true when one was waiting. */
-	boolean consume(Lane lane, long now) {
-		return windows.get(lane).consume(now);
+		return windows.get(lane).isLive(now);
 	}
 
 	/** Clears the lane's window; its cooldown is untouched. */
@@ -56,7 +51,6 @@ final class AbilityWindows {
 	private static final class Window {
 		private long pressedAt = -1L;
 		private long durationMs;
-		private boolean pending;
 
 		boolean isLive(long now) {
 			return pressedAt >= 0 && now - pressedAt < durationMs;
@@ -72,25 +66,11 @@ final class AbilityWindows {
 		void arm(long now, long durationMs) {
 			pressedAt = now;
 			this.durationMs = durationMs;
-			pending = true;
-		}
-
-		boolean hasPending(long now) {
-			return pending && isLive(now);
-		}
-
-		boolean consume(long now) {
-			if (!hasPending(now)) {
-				return false;
-			}
-			pending = false;
-			return true;
 		}
 
 		void clear() {
 			pressedAt = -1L;
 			durationMs = 0;
-			pending = false;
 		}
 	}
 }

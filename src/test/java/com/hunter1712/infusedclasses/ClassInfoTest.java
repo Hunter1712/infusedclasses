@@ -139,7 +139,6 @@ class ClassInfoTest {
 				"infusedclasses:test", "Test",
 				List.of(), List.of(), 0, "",
 				List.of(new ClassDefinition.ActiveAbility(ClassRegistry.ONSLAUGHT_ABILITY, "Onslaught", "test copy")),
-				List.of(),
 				CritRule.universal());
 
 		assertEquals(List.of("Class: Test", "Onslaught: ready"), texts(onslaughtOnly, new PlayerRuntime(), 0));
@@ -152,7 +151,6 @@ class ClassInfoTest {
 				List.of(), List.of(), 0, "",
 				List.of(new ClassDefinition.ActiveAbility(
 						"infusedclasses:mystery", "Mystery", "test copy")),
-				List.of(),
 				CritRule.universal());
 
 		assertEquals(List.of("Class: Test"), texts(mystery, new PlayerRuntime(), 0));

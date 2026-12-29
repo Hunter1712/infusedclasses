@@ -14,14 +14,12 @@ public final class MeleePlan {
 	private MeleePlan() {
 	}
 
-	/** Outgoing mult sharing one Impetus peek: the plan peeks once, the spend decision and the mult read the same answer. */
-	private static double dealWithImpetus(ClassDefinition atkDef, PlayerRuntime.State state, boolean impetus) {
+	/** Outgoing stance mult at the attacker's current rank: 1.0 for anyone who is not a Legionary. */
+	private static double stanceDeal(ClassDefinition atkDef, PlayerRuntime.State state) {
 		if (atkDef == null || state == null || !atkDef.hasAbility(ClassRegistry.ROTATE_ABILITY)) {
 			return 1.0;
 		}
-		double base = RotateAbility.dealMult(state.stance());
-		double flip = impetus ? RotateAbility.SWITCH_DEAL_MULT : 1.0;
-		return base * flip;
+		return RotateAbility.dealMult(state.stance(), LegionaryRank.forPoints(state.rankPoints()));
 	}
 
 	/** The attacker's always-on chassis deal mult: 1.0 without a class or a row. */
@@ -29,15 +27,13 @@ public final class MeleePlan {
 		return atkDef == null ? 1.0 : atkDef.chassisDealMult();
 	}
 
-	/** Incoming melee multiplier for a victim: the stance take mult times the live Testudo flip catch, 1.0 for anyone else. */
+	/** Incoming melee multiplier for a victim: the stance take mult at the victim's rank, 1.0 for anyone else. */
 	public static double takeFor(ClassDefinition victimDef, Supplier<PlayerRuntime> runtime, long now) {
 		if (victimDef == null || !victimDef.hasAbility(ClassRegistry.ROTATE_ABILITY)) {
 			return 1.0;
 		}
 		PlayerRuntime.State state = runtime.get().state(now);
-		double base = RotateAbility.takeMult(state.stance());
-		double flip = state.flipTarget() == RotateAbility.Stance.SCUTUM ? RotateAbility.SWITCH_TAKE_MULT : 1.0;
-		return base * flip;
+		return RotateAbility.takeMult(state.stance(), LegionaryRank.forPoints(state.rankPoints()));
 	}
 
 	/** The attacker's one on-hit-dealt bar, null without a class or a bar to read. */
@@ -45,11 +41,16 @@ public final class MeleePlan {
 		return atkDef == null ? null : atkDef.passiveForTrigger(Trigger.ON_HIT_DEALT);
 	}
 
+	/** Whether the attacker climbs: only the Legionary carries a rank. */
+	private static boolean climbsRank(ClassDefinition atkDef) {
+		return atkDef != null && atkDef.hasAbility(ClassRegistry.ROTATE_ABILITY);
+	}
+
 	/**
 	 * What one melee hit earns and settles, decided in field order: the stack gain (bars
 	 * feed only outside an Onslaught window, by damage dealt), the Onslaught price
-	 * (by damage dealt), the Hot Hand bank (by damage dealt), the Impetus spend, then
-	 * the chassis, stance, wheel, oath and window mults. The Onslaught mult pays on any
+	 * (by damage dealt), the Hot Hand bank (by damage dealt), then the chassis,
+	 * stance, wheel, oath and window mults. The Onslaught mult pays on any
 	 * hit inside its window. Resolving applies the movements in the same order and
 	 * returns the stamped verdict and combined mult to land. One-shot flags are peeked
 	 * here and consumed there, at the same {@code now}. A hit that dealt no damage (a
@@ -57,11 +58,11 @@ public final class MeleePlan {
 	 * state, materialises no victim runtime and draws no verdict, so nothing settles.
 	 */
 	public record HitPlan(boolean bump, double gain, double priceOnslaught, double bank,
-			boolean impetusPending, double deal, double take, double combined, CritRoll.Result dice,
-			ConditionalPassive bar) {
+			double deal, double take, double combined, CritRoll.Result dice,
+			ConditionalPassive bar, int rankPoints) {
 		/** The plan of a hit that earned nothing: no peek, no verdict, neutral mults. */
 		static HitPlan none() {
-			return new HitPlan(false, 0.0, 0.0, 0.0, false, 1.0, 1.0, 1.0, CritRoll.Result.NONE, null);
+			return new HitPlan(false, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, CritRoll.Result.NONE, null, 0);
 		}
 	}
 
@@ -79,9 +80,19 @@ public final class MeleePlan {
 	 * the universal crit rule. Every landed hit rolls for every class, classless
 	 * included. The stamped mults price what the settle lands, not this reported basis.
 	 */
+	/** A normal hit's plan: no killing blow, so no rank points ride it. */
 	static HitPlan planHit(ClassDefinition atkDef, PlayerRuntime atkRuntime, ClassDefinition victimDef,
 			Supplier<PlayerRuntime> victimRuntime, double basis, boolean lethal, long now, float roll) {
-		if (basis <= 0) {
+		return planHit(atkDef, atkRuntime, victimDef, victimRuntime, basis, lethal, now, roll, 0);
+	}
+
+	/** A killing blow's plan: the victim's rank points ride the settle, valued by the hook. */
+	static HitPlan planHit(ClassDefinition atkDef, PlayerRuntime atkRuntime, ClassDefinition victimDef,
+			Supplier<PlayerRuntime> victimRuntime, double basis, boolean lethal, long now, float roll, int victimRankPoints) {
+		// Rank points only ride a killing blow by the Legionary: a blocked hit never
+		// reaches AFTER_DEATH, and a non-Legionary never climbs.
+		int rankPoints = basis > 0 && lethal && climbsRank(atkDef) ? victimRankPoints : 0;
+		if (basis <= 0 && rankPoints == 0) {
 			return HitPlan.none();
 		}
 		PlayerRuntime.State state = atkRuntime == null ? null : atkRuntime.state(now);
@@ -91,9 +102,7 @@ public final class MeleePlan {
 		boolean onslaughtLive = OnslaughtAbility.windowLive(state);
 		// No bar feeds while the ultimate is live: the hit pays instead of earning.
 		boolean bump = !onslaughtLive;
-		boolean impetus = atkDef != null && atkDef.hasAbility(ClassRegistry.ROTATE_ABILITY)
-				&& state != null && state.impetusPending();
-		double deal = chassisDeal(atkDef) * dealWithImpetus(atkDef, state, impetus)
+		double deal = chassisDeal(atkDef) * stanceDeal(atkDef, state)
 				* RouletteAbility.dealMult(state) * AequilibriumAbility.dealMult(state)
 				* OnslaughtAbility.dealMult(state, stacks);
 		double take = victimDef == null || victimRuntime == null ? 1.0 : takeFor(victimDef, victimRuntime, now);
@@ -109,20 +118,27 @@ public final class MeleePlan {
 		// The gain reads the bar's own earn rate, so copy and behaviour cannot drift apart.
 		double gain = bar == null ? 0.0 : dealt * bar.amountFor(Trigger.ON_HIT_DEALT);
 		return new HitPlan(bump, gain, priceOnslaught,
-				dealt / CritRule.DAMAGE_PER_POINT, impetus, deal, take, combined, dice, bar);
+				dealt / CritRule.DAMAGE_PER_POINT, deal, take, combined, dice, bar, rankPoints);
 	}
 
 	/**
 	 * Decision and settle in one: plans the hit through {@link #planHit} and settles the
 	 * runtime movements in the plan's field order — the stack bump, the dice movement,
-	 * the Impetus spend, then the Onslaught price — all at the same {@code now} the plan
+	 * the rank bank, then the Onslaught price — all at the same {@code now} the plan
 	 * peeked them. Returns the crit verdict to cue and the combined mult to settle. The
 	 * one seam between the plan and the entry, so nothing lands a hit that was not
 	 * resolved. A hit that took no damage resolves the empty plan and moves nothing.
 	 */
+	/** A normal hit: no killing blow, so no rank points ride it. */
 	public static Landed resolve(ClassDefinition atkDef, PlayerRuntime atkRuntime, ClassDefinition victimDef,
 			Supplier<PlayerRuntime> victimRuntime, double basis, boolean lethal, long now, float roll) {
-		HitPlan plan = planHit(atkDef, atkRuntime, victimDef, victimRuntime, basis, lethal, now, roll);
+		return resolve(atkDef, atkRuntime, victimDef, victimRuntime, basis, lethal, now, roll, 0);
+	}
+
+	/** A killing blow: the victim's rank points ride the settle, valued by the hook. */
+	public static Landed resolve(ClassDefinition atkDef, PlayerRuntime atkRuntime, ClassDefinition victimDef,
+			Supplier<PlayerRuntime> victimRuntime, double basis, boolean lethal, long now, float roll, int victimRankPoints) {
+		HitPlan plan = planHit(atkDef, atkRuntime, victimDef, victimRuntime, basis, lethal, now, roll, victimRankPoints);
 		settle(atkRuntime, atkDef, plan, now);
 		return new Landed(plan.dice().verdict(), plan.combined());
 	}
@@ -145,8 +161,8 @@ public final class MeleePlan {
 			case NONE -> {
 			}
 		}
-		if (plan.impetusPending()) {
-			runtime.consumeBonus(Lane.ROTATE, now);
+		if (plan.rankPoints() > 0) {
+			runtime.addRankPoints(plan.rankPoints());
 		}
 		if (plan.priceOnslaught() > 0 && plan.bar() != null) {
 			// The Onslaught price: the plan's damage-based amount per landed hit, and a
