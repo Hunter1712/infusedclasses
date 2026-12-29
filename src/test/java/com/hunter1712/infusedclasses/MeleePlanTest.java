@@ -164,6 +164,21 @@ class MeleePlanTest {
 	}
 
 	@Test
+	void tiroScutumWantExcludesTheZeroToughnessRow() {
+		// Tiro Scutum toughness is +0.0: the family never wants it, so it is swept,
+		// never written as a modifier.
+		PlayerRuntime runtime = new PlayerRuntime();
+		WindowFamily family = RotateAbility.windowFamily();
+
+		var wanted = family.wanted().apply(runtime.state(0));
+		assertEquals(2, wanted.size());
+		assertTrue(wanted.stream().noneMatch(m -> m.modifierId().equals(RotateAbility.SCUTUM_TOUGHNESS_ID)));
+		// The sweep set still names it, so a rank-down that re-zeros toughness sweeps.
+		assertTrue(family.all().stream().anyMatch(
+				m -> m.modifierId().equals(RotateAbility.SCUTUM_TOUGHNESS_ID) && m.amount() == 0.0));
+	}
+
+	@Test
 	void takeMultIsStanceForLegionariesOneForEveryoneElse() {
 		PlayerRuntime gladius = inStanceAt(RotateAbility.Stance.GLADIUS, LegionaryRank.OPTIO_AT);
 

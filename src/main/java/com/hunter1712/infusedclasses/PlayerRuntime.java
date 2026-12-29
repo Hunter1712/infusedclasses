@@ -42,7 +42,7 @@ public final class PlayerRuntime {
 			return lanes.get(lane).remainingMs();
 		}
 
-		/** A lane's whole read: its cooldown, its window remainder and its one-shot flag. */
+		/** A lane's whole read: its cooldown, its window remainder and its live flag. */
 		public LaneRead lane(Lane lane) {
 			return lanes.get(lane);
 		}
@@ -96,7 +96,7 @@ public final class PlayerRuntime {
 				abilityState.rankPoints());
 	}
 
-	/** The lane's one-shot read at {@code now}: its window's pending flag while live. */
+	/** The lane's live read at {@code now}: its window's flag while the window runs. */
 	private boolean oneShot(Lane lane, long now) {
 		return windows.hasPending(lane, now);
 	}
@@ -180,9 +180,12 @@ public final class PlayerRuntime {
 		abilityState.resetRank();
 	}
 
+
+
 	/**
-	 * Reset for class switch and respawn: every lane, window, landing, the stance and the
-	 * Hot Hand start empty. The adapter calls this, not ability callers.
+	 * Reset for class switch and respawn: every lane, window, landing, the stance, the
+	 * Hot Hand and the rank mirror start empty. The adapter calls this, not ability
+	 * callers.
 	 */
 	public void resetAll() {
 		cooldowns.reset();

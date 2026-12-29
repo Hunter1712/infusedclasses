@@ -15,6 +15,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   The status display shows rank and points beside the stance.
 
 ### Changed
+- Review fixes for the rank rework: neutral monsters pay no rank points,
+  re-picking the same class resets rank like any class change, and the
+  Tiro Scutum card no longer promises a toughness bonus that is zero.
 - The Legionary's Impetus and Testudo flip buffs are removed (ADR-0039):
   Rotate is a pure stance toggle that arms nothing on landing.
 - Player text now uses simple English (ADR-0036): the guide, the read-me,

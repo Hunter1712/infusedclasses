@@ -13,15 +13,22 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * with the applier.
  */
 class WindowFamilyTest {
+	/** Tiro Scutum as the family wants it: the zero toughness row excluded. */
+	private static java.util.List<PassiveEffect.Modifier> tiroScutumWanted() {
+		return RotateAbility.auraFor(RotateAbility.Stance.SCUTUM, LegionaryRank.TIRO).stream()
+				.filter(m -> !(m.modifierId().equals(RotateAbility.SCUTUM_TOUGHNESS_ID) && m.amount() == 0.0))
+				.toList();
+	}
+
 	@Test
 	void rotateWantsTheCurrentStanceOnly() {
 		PlayerRuntime runtime = new PlayerRuntime();
 		WindowFamily family = RotateAbility.windowFamily();
 
 		assertEquals(ClassRegistry.ROTATE_ABILITY, family.marker());
-		// A fresh Legionary is Tiro in Scutum: the family wants that rank's aura.
-		assertEquals(RotateAbility.auraFor(RotateAbility.Stance.SCUTUM, LegionaryRank.TIRO),
-				family.wanted().apply(runtime.state(0)));
+		// A fresh Legionary is Tiro in Scutum: the family wants that rank's aura,
+		// minus the zero toughness row (swept, never written).
+		assertEquals(tiroScutumWanted(), family.wanted().apply(runtime.state(0)));
 
 		runtime.rotate(0, RotateAbility.Stance.GLADIUS);
 		assertEquals(RotateAbility.auraFor(RotateAbility.Stance.GLADIUS, LegionaryRank.TIRO),

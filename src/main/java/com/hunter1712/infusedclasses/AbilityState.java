@@ -66,6 +66,12 @@ final class AbilityState {
 		rankPoints = 0;
 	}
 
+	/** Rank and seed flag together back to a fresh Legionary: the respawn half of the reset. */
+	void clearRank() {
+		rankPoints = 0;
+		rankPointsSeeded = false;
+	}
+
 	/**
 	 * One non-crit hit banks {@code amount} Hot Hand points (by damage dealt, ADR-0038),
 	 * stopping at {@code cap} so no over-bank hides above it, and restarts the quiet
@@ -100,7 +106,6 @@ final class AbilityState {
 		rouletteOutcome = null;
 		hotHand = 0.0;
 		hotHandNextDecayAt = 0L;
-		rankPoints = 0;
-		rankPointsSeeded = false;
+		clearRank();
 	}
 }

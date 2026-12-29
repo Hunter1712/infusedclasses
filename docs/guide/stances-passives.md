@@ -64,7 +64,7 @@ Dying or changing class starts you back at Tiro with 0 points.
 
 | Rank | Gladius: deal / speed / take | Scutum: armor / toughness / speed / deal / take |
 |------|------------------------------|--------------------------------------------------|
-| Tiro | x1.05 / +0.1 / x1.30 | +1 / +0 / -0.012 / x0.85 / x1.10 |
+| Tiro | x1.05 / +0.1 / x1.30 | +1 / no bonus / -0.012 / x0.85 / x1.10 |
 | Optio | x1.15 / +0.3 / x1.20 | +3 / +1 / -0.005 / x0.9 / x1.0 |
 | Centurion | x1.22 / +0.4 / x1.10 | +4 / +2 / -0.002 / x0.95 / x0.92 |
 

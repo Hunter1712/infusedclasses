@@ -3,8 +3,9 @@ package com.hunter1712.infusedclasses;
 
 /**
  * The class one player has chosen: validation, and the NBT round-trip that carries it across a
- * relog. Persisted choice and nothing else - no clock reads and no transient state - so this half
- * of per-player state is obviously pure. One instance per player, supplied by the mixin.
+ * relog, with the Legionary's persisted rank points beside it. No clock reads and no transient
+ * state, so this half of per-player state is obviously pure. One instance per player, supplied
+ * by the mixin.
  *
  * Transient per-player state (passive stacks, cooldowns) lives in {@link PlayerRuntime}, which
  * the server entry holds per player instead.
@@ -36,7 +37,7 @@ public final class PlayerClasses {
 
 	/** Reads the persisted rank total on login; a missing key reads as a fresh Legionary. */
 	public void readRankPoints(int points) {
-		setRankPoints(points);
+		rankPoints = Math.max(0, points);
 	}
 
 	/** Rank points reset to Tiro at 0: death and changing away from Legionary both land here. */
@@ -65,13 +66,13 @@ public final class PlayerClasses {
 			return null;
 		}
 		classId = def.id();
-		rankPoints = 0;
+		resetRank();
 		return def;
 	}
 
 	/** Copies the persisted choice to a fresh instance (respawn). The choice is all it copies: death resets the rank. */
 	public void copyFrom(PlayerClasses other) {
 		classId = other == null ? null : other.classId;
-		rankPoints = 0;
+		resetRank();
 	}
 }

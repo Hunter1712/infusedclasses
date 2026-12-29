@@ -7,26 +7,26 @@ package com.hunter1712.infusedclasses;
  * read it, the status stack speaks it.
  */
 public enum LegionaryRank {
-	/** The entry rank: a fresh Legionary, weaker with bigger downsides. */
-	TIRO("Tiro", 20),
+	/** The entry rank: a fresh Legionary, weaker with bigger downsides. Opens at 0. */
+	TIRO("Tiro", 0),
 	/** Today's stance numbers, earned at 20 total points. */
-	OPTIO("Optio", 50),
+	OPTIO("Optio", 20),
 	/** The top of the climb: stronger, downsides shrunk, at 50 total points. */
-	CENTURION("Centurion", Integer.MAX_VALUE);
+	CENTURION("Centurion", 50);
 
 	/** Optio opens at 20 total points. */
-	public static final int OPTIO_AT = 20;
+	public static final int OPTIO_AT = OPTIO.opensAt;
 	/** Centurion opens at 50 total points, where points stop. */
-	public static final int CENTURION_AT = 50;
+	public static final int CENTURION_AT = CENTURION.opensAt;
 	/** A player kill pays this many rank points. */
 	public static final int PLAYER_KILL_POINTS = 5;
 
 	private final String displayName;
-	private final int nextGate;
+	private final int opensAt;
 
-	LegionaryRank(String displayName, int nextGate) {
+	LegionaryRank(String displayName, int opensAt) {
 		this.displayName = displayName;
-		this.nextGate = nextGate;
+		this.opensAt = opensAt;
 	}
 
 	/** Display copy: the HUD line and the card share it. */
@@ -34,17 +34,26 @@ public enum LegionaryRank {
 		return displayName;
 	}
 
+	/** Total points that open this rank. */
+	public int opensAt() {
+		return opensAt;
+	}
+
 	/** Total points that open the next rank, or the sentinel past the top. */
 	public int nextGate() {
-		return nextGate;
+		return switch (this) {
+			case TIRO -> OPTIO.opensAt;
+			case OPTIO -> CENTURION.opensAt;
+			case CENTURION -> Integer.MAX_VALUE;
+		};
 	}
 
 	/** The rank a total point count has opened: gates at 20 and 50. */
 	public static LegionaryRank forPoints(int points) {
-		if (points >= CENTURION_AT) {
+		if (points >= CENTURION.opensAt) {
 			return CENTURION;
 		}
-		if (points >= OPTIO_AT) {
+		if (points >= OPTIO.opensAt) {
 			return OPTIO;
 		}
 		return TIRO;
@@ -65,6 +74,6 @@ public enum LegionaryRank {
 		if (rank == CENTURION) {
 			return rank.displayName + " MAX";
 		}
-		return rank.displayName + " " + Math.max(0, points) + "/" + rank.nextGate;
+		return rank.displayName + " " + Math.max(0, points) + "/" + rank.nextGate();
 	}
 }

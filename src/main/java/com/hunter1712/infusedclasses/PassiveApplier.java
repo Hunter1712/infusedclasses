@@ -86,6 +86,10 @@ public final class PassiveApplier {
 	public static void onClassChanged(ServerPlayer player, PlayerRuntime runtime,
 			ClassDefinition oldDef, ClassDefinition newDef) {
 		if (oldDef == newDef) {
+			// Re-picking the same class: the persisted choice already reset the
+			// rank (trySetClass), so mirror that zero here — skills and stacks
+			// still reset through the full path below.
+			runtime.resetRank();
 			return;
 		}
 		for (PassiveEffect.Modifier stale : PassiveSweep.sweepFor(oldDef, newDef)) {
@@ -93,8 +97,8 @@ public final class PassiveApplier {
 		}
 		runtime.clear(oldDef);
 		runtime.resetAll();
-		// The persisted choice already zeroed its rank on the accepted pick, so the
-		// fresh runtime starts at Tiro; seeding here mirrors that zero once.
-		runtime.seedRankPoints(0);
+		// The persisted choice already zeroed its rank on the accepted pick
+		// (PlayerClasses.trySetClass), so the fresh runtime starts at Tiro.
+		runtime.resetRank();
 	}
 }

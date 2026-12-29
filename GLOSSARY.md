@@ -207,7 +207,7 @@ that lane is ready and reports it, `remaining` reports the milliseconds left, 0 
 and `reset` readies every lane again for class switch and respawn. The window rides the same
 lane on the transient runtime: a fired press arms the lane and stamps the window together
 (`PlayerRuntime.arm`; `rotate` and `roulette` arm the two landings that carry more), the
-state reads each lane as one `LaneRead` (cooldown, window remainder, one-shot flag), and
+state reads each lane as one `LaneRead` (cooldown, window remainder, live flag), and
 switch and respawn clear all of it. Offload's window, Aequilibrium, the Roulette
 outcome and All In are timed (peeked while live, never consumed); Onslaught's lasts the
 window or its bar, whichever empties first.
@@ -463,25 +463,28 @@ _Avoid_: charge, counter, streak
 ### Per-player state
 
 **Class choice**:
-The single class a player has selected, or none. It is the only per-player fact that is saved, and it
-survives relog and respawn. Choosing an unknown or missing class is rejected and leaves the
-previous choice untouched; a bad or unknown id reads back as none.
+The single class a player has selected, or none. With the Legionary's rank points (see
+**Legionary rank**) it is the only per-player fact that is saved, and both survive relog;
+the choice also survives respawn (the rank does not). Choosing an unknown or missing class
+is rejected and leaves the previous choice untouched; an accepted pick resets the rank.
 _Avoid_: selection (ambiguous with the picker's selection), equipped class
 
 **Class choice module** (`PlayerClasses`):
-The module that owns the class choice and nothing else: the id, validation, and the round-trip that
-saves it to player data under `InfusedClass`. It reads no clock and holds no transient state, so what
+The module that owns the class choice and the persisted rank points: the id, validation,
+and the round-trip that saves them to player data under `InfusedClass` and
+`LegionaryRankPoints`. It reads no clock and holds no transient state, so what
 it does is assertable without a game: `classId`/`readId` for the save string, `trySetClass` for
-validated picks (unknown and missing ids yield null), `currentDefinition` for the pure
-current class, `copyFrom` for the respawn copy, which copies the choice and nothing else.
+validated picks (unknown and missing ids yield null, an accepted pick resets the rank),
+`currentDefinition` for the pure current class, `copyFrom` for the respawn copy, which
+copies the choice and resets the rank.
 _Avoid_: player classes, player state (both still suggest transient state; that is the transient
 runtime's job)
 
 **Choice access** (`PlayerClassAccess`, `mixin/PlayerMixin`):
-The one thing the mod needs from a player: the class it chose. The mixin implements the access on
-every player and holds one choice slot per player, saved with player data (`ValueInput`/
-`ValueOutput`), so the choice — and only the choice — lives on the player. The cast is the only way
-for the server entry to reach a field a mixin added.
+The one thing the mod needs from a player: the class it chose (and its rank points). The mixin
+implements the access on every player and holds one choice slot per player, saved with player
+data (`ValueInput`/`ValueOutput`), so the choice and the rank total live on the player. The
+cast is the only way for the server entry to reach a field a mixin added.
 _Avoid_: player hook, mixin state
 
 **Class switch** (`ClassSwitch`):
@@ -507,7 +510,7 @@ past its grace at 1.0 per second (and the Hot Hand points past theirs) and catch
 a price without re-stamping.
 `clear` drops one class's
 stacks; cooldowns and windows are lane-keyed (`Lane`): the one
-`arm`/`rotate`/`roulette`/`consumeBonus` set arms both together, `endWindow` ends a window
+`arm`/`rotate`/`roulette` set arms both together, `endWindow` ends a window
 early, only an ability `fire` calls the arm set, and `resetAll` readies every lane for the
 adapter's switch and
 respawn. Each ability names its window constant once, at its arm site; reads take only the
@@ -516,12 +519,12 @@ cross this module's seam; the stacks module is its implementation.
 _Avoid_: player state, live state, runtime (too generic on its own)
 
 **Runtime state** (`PlayerRuntime.State`):
-The whole transient read at one clock: a `LaneRead` per lane (its cooldown, its window
-remainder, its one-shot flag), the flip target, the stance and the
-Hot Hand points, taken in one `PlayerRuntime.state(now)` call. It is the one read every status path
+The whole transient read at one clock: a `LaneRead` per lane (its cooldown and its window
+remainder), the stance, the Hot Hand points and the mirrored rank total, taken in one
+`PlayerRuntime.state(now)` call. It is the one read every status path
 crosses — the snapshot builder, `/class info`, the melee plan, the ability fires and the
 passive applier — so lane and window semantics cannot be re-stated per caller; the per-window
-read verbs are gone, while arms, consumes, movement verbs and the passive-stack verbs stay
+read verbs are gone, while arms, movement verbs and the passive-stack verbs stay
 verbs. `movedSince(prev)` compares two reads for the emission guard: the discrete facts and each
 lane's armed flags, never the raw remainders, which decay on every rebuild.
 _Avoid_: runtime read, state object, snapshot
@@ -586,8 +589,8 @@ _Avoid_: format, theme
 **Card lines** (`ClassPresentation.cardLinesFor`):
 The detail lines a focused card shows. A class shows a `Passives` header plus one
 name-plus-description rules line per passive and one indented `TIER` row per checkpoint,
-then one per always-on row, one per flip buff plus
-the generated `Crooked Dice` and `Hot Hand` lines for a class carrying dice,
+then one per always-on row, the generated `Legionary rank` line for a class carrying Rotate
+plus the generated `Crooked Dice` and `Hot Hand` lines for a class carrying dice,
 or the
 header plus `No passives yet` when it has none, and an `Actives` header plus one
 name-plus-description line per fired active. Names draw bright, descriptions dimmed.
@@ -691,7 +694,7 @@ exists and there is no layout knob: the left-centre anchor is a constant.
 _Avoid_: strip, overlay, widget
 
 **Rider**:
-A chip that draws on its lane's row after the lane's number: a window or one-shot that rides
+A chip that draws on its lane's row after the lane's number: a window that rides
 its ability rather than owning a row. Riders are bare dotted counts — `Offload 10s · 5s`; one
 window per lane, so the number needs no word — with one exception: the Roulette outcome keeps
 its band word (`· Jackpot 8s`) because which band spun is the information. There are no

@@ -100,7 +100,11 @@ public final class RotateAbility {
 				new PassiveEffect.Modifier(ClassRegistry.MOVEMENT_SPEED, SCUTUM_WEIGHT_ID, SCUTUM_WEIGHT_ROW[i]));
 	}
 
-	/** Both stances' auras at every rank: the family's sweep set, so the write and remove sides cannot drift. */
+	/**
+	 * Both stances' auras at every rank: the family's sweep set, so the write and
+	 * remove sides cannot drift. The zero toughness row is kept in the sweep set
+	 * only: it is never wanted, so a rank-up that lowers toughness removes it.
+	 */
 	private static final List<PassiveEffect.Modifier> STANCE_AURAS = allStanceAuras();
 
 	private static List<PassiveEffect.Modifier> allStanceAuras() {
@@ -112,6 +116,13 @@ public final class RotateAbility {
 		return List.copyOf(all);
 	}
 
+	/** The wanted auras at a rank: the zero toughness row drops out, so it is swept, never written. */
+	private static List<PassiveEffect.Modifier> wantedAura(Stance stance, LegionaryRank rank) {
+		List<PassiveEffect.Modifier> wanted = new ArrayList<>(auraFor(stance, rank));
+		wanted.removeIf(m -> m.modifierId().equals(SCUTUM_TOUGHNESS_ID) && m.amount() == 0.0);
+		return List.copyOf(wanted);
+	}
+
 	/**
 	 * The stance family row: every rank's auras in play, the current stance at the
 	 * current rank wanted. The row lives here beside the auras it spells, so the
@@ -119,7 +130,7 @@ public final class RotateAbility {
 	 */
 	public static WindowFamily windowFamily() {
 		return new WindowFamily(ClassRegistry.ROTATE_ABILITY, STANCE_AURAS,
-				state -> auraFor(state.stance(), LegionaryRank.forPoints(state.rankPoints())));
+				state -> wantedAura(state.stance(), LegionaryRank.forPoints(state.rankPoints())));
 	}
 
 	/**
@@ -160,12 +171,20 @@ public final class RotateAbility {
 				+ (Lane.ROTATE.cooldownMs() / 1000) + "s.";
 	}
 
-	/** Picker copy naming the rank table: Tiro, Optio, Centurion each read one row. */
+	/**
+	 * Picker copy naming the rank table: Tiro, Optio, Centurion each read one row.
+	 * The Tiro Scutum toughness is +0.0, so the card never promises what reads as
+	 * strength at the entry rank.
+	 */
 	public static String rankDesc() {
 		return "Rank up by landing killing blows with melee. Tiro: Gladius x"
 				+ ConditionalPassive.amount(GLADIUS_DEAL[0]) + " damage, Scutum +"
-				+ ConditionalPassive.amount(SCUTUM_ARMOR_ROW[0]) + " armor. Optio (20 points) and "
-				+ "Centurion (50): each step stronger, downsides smaller.";
+				+ ConditionalPassive.amount(SCUTUM_ARMOR_ROW[0]) + " armor, +"
+				+ ConditionalPassive.amount(SCUTUM_TOUGHNESS_ROW[0])
+				+ " toughness. " + LegionaryRank.OPTIO.displayName() + " ("
+				+ LegionaryRank.OPTIO_AT + " points) and "
+				+ LegionaryRank.CENTURION.displayName() + " (" + LegionaryRank.CENTURION_AT
+				+ "): each step stronger, downsides smaller.";
 	}
 
 	/**

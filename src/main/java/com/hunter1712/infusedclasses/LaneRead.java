@@ -2,7 +2,7 @@ package com.hunter1712.infusedclasses;
 
 /**
  * One lane's transient read at one clock: its cooldown remainder, its window's remainder and
- * whether that window still carries its one-shot. Shared by the runtime state read and the wire
+ * whether that window is live. Shared by the runtime state read and the wire
  * snapshot, so a lane read cannot mean two things in the two places that cross it.
  *
  * @param remainingMs milliseconds left on the lane's cooldown, 0 when ready

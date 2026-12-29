@@ -52,8 +52,8 @@ public final class MeleePlan {
 	 * (by damage dealt), the Hot Hand bank (by damage dealt), then the chassis,
 	 * stance, wheel, oath and window mults. The Onslaught mult pays on any
 	 * hit inside its window. Resolving applies the movements in the same order and
-	 * returns the stamped verdict and combined mult to land. One-shot flags are peeked
-	 * here and consumed there, at the same {@code now}. A hit that dealt no damage (a
+	 * returns the stamped verdict and combined mult to land. Window flags are peeked
+	 * here, at the same {@code now}. A hit that dealt no damage (a
 	 * raised shield ate it, or a kill with no saved pool) earns nothing: it reads no
 	 * state, materialises no victim runtime and draws no verdict, so nothing settles.
 	 */
@@ -66,8 +66,12 @@ public final class MeleePlan {
 		}
 	}
 
-	/** What one resolved hit returns: the verdict to cue and the combined mult to settle. */
-	public record Landed(CritRoll.Verdict verdict, double combined) {
+	/**
+	 * What one resolved hit returns: the verdict to cue, the combined mult to settle,
+	 * and the rank points this hit banked — 0 when the plan decided no climb, so the
+	 * entry never re-derives the plan's rank gate.
+	 */
+	public record Landed(CritRoll.Verdict verdict, double combined, int bankedRankPoints) {
 	}
 
 	/**
@@ -90,7 +94,8 @@ public final class MeleePlan {
 	static HitPlan planHit(ClassDefinition atkDef, PlayerRuntime atkRuntime, ClassDefinition victimDef,
 			Supplier<PlayerRuntime> victimRuntime, double basis, boolean lethal, long now, float roll, int victimRankPoints) {
 		// Rank points only ride a killing blow by the Legionary: a blocked hit never
-		// reaches AFTER_DEATH, and a non-Legionary never climbs.
+		// reaches AFTER_DEATH, and a non-Legionary never climbs. The victim's value
+		// rides in from the hook, so a huge capped bank still stops at the top.
 		int rankPoints = basis > 0 && lethal && climbsRank(atkDef) ? victimRankPoints : 0;
 		if (basis <= 0 && rankPoints == 0) {
 			return HitPlan.none();
@@ -140,7 +145,7 @@ public final class MeleePlan {
 			Supplier<PlayerRuntime> victimRuntime, double basis, boolean lethal, long now, float roll, int victimRankPoints) {
 		HitPlan plan = planHit(atkDef, atkRuntime, victimDef, victimRuntime, basis, lethal, now, roll, victimRankPoints);
 		settle(atkRuntime, atkDef, plan, now);
-		return new Landed(plan.dice().verdict(), plan.combined());
+		return new Landed(plan.dice().verdict(), plan.combined(), plan.rankPoints());
 	}
 
 	/** Settles the plan's movements in field order; the entry lands nothing the plan did not stamp. */

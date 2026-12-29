@@ -101,7 +101,7 @@ starts you back at Tiro with 0 points.
 | Gladius | Tiro | x1.05 | +0.1 attack speed | x1.30 |
 | Gladius | Optio | x1.15 | +0.3 attack speed | x1.20 |
 | Gladius | Centurion | x1.22 | +0.4 attack speed | x1.10 |
-| Scutum | Tiro | x0.85 | +1 armor, +0 toughness, slower | x1.10 |
+| Scutum | Tiro | x0.85 | +1 armor, no toughness bonus, slower | x1.10 |
 | Scutum | Optio | x0.9 | +3 armor, +1 toughness, slower | x1.0 |
 | Scutum | Centurion | x0.95 | +4 armor, +2 toughness, slower | x0.92 |
 

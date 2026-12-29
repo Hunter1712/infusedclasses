@@ -4,6 +4,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.NeutralMob;
 import net.minecraft.world.entity.monster.Enemy;
 
 import java.util.function.Supplier;
@@ -78,16 +79,18 @@ final class MeleeHook {
 	}
 
 	/**
-	 * Rank points a killing blow pays: a player kill pays five, a monster pays by
-	 * its max health, and anything else — animals, neutrals, ambient — pays
-	 * nothing. The plan decides whether the attacker climbs at all; this only
+	 * Rank points a killing blow pays: a player kill pays five, a hostile monster
+	 * pays by its max health, and anything else — animals, neutrals, ambient —
+	 * pays nothing. The plan decides whether the attacker climbs at all; this only
 	 * values the victim.
 	 */
 	private static int rankPointsFor(LivingEntity victim) {
 		if (victim instanceof ServerPlayer) {
 			return LegionaryRank.PLAYER_KILL_POINTS;
 		}
-		if (victim instanceof Enemy) {
+		// Enemy covers every hostile monster; NeutralMob cuts the neutrals inside
+		// it (Enderman, ZombifiedPiglin) out, so they pay nothing like animals.
+		if (victim instanceof Enemy && !(victim instanceof NeutralMob)) {
 			return LegionaryRank.pointsForMonsterKillingBlow(victim.getMaxHealth());
 		}
 		return 0;
@@ -136,9 +139,10 @@ final class MeleeHook {
 		// The verdict's cue lands once per hit, classless included: a crit replays the
 		// vanilla cue, a betrayal gets its own crack.
 		CritCue.apply(attacker, entity, landed.verdict());
-		// The settled rank total writes back to the persisted choice at once, so the
-		// climb survives logout even mid-session; no announcement or sound rides it.
-		if (lethal && atkRuntime != null && atkDef != null && atkDef.hasAbility(ClassRegistry.ROTATE_ABILITY)) {
+		// The plan banked killing-blow points: the settled total writes back to the
+		// persisted choice at once, so the climb survives logout even mid-session;
+		// no announcement or sound rides it.
+		if (landed.bankedRankPoints() > 0 && atkRuntime != null) {
 			PlayerClassAccess.of(attacker).setRankPoints(atkRuntime.rankPointsTotal());
 		}
 		if (lethal) {
