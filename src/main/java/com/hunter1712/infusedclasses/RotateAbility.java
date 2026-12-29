@@ -58,7 +58,7 @@ public final class RotateAbility {
 	public static final double SCUTUM_DEAL_MULT = 0.9;
 
 	public static final String IMPETUS_NAME = "Impetus";
-	/** Flip buff: the next melee hit after flipping to Gladius deals x1.10, at any charge. */
+	/** Flip buff: the next melee hit after flipping to Gladius deals x1.10. */
 	public static final double SWITCH_DEAL_MULT = 1.10;
 	/** Flip buff window in millis: 5s after the flip, then the buff expires unspent. */
 	public static final long SWITCH_DEAL_MS = 5_000L;

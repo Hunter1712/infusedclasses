@@ -523,9 +523,30 @@ class MeleePlanTest {
 		assertEquals(CritRoll.Verdict.NONE, kill.verdict());
 		assertEquals(0.0, juggernaut.stacks(momentum()), 1e-9);
 
+		// Inside a live Onslaught window the no-pool kill still pays nothing and the window waits.
+		PlayerRuntime windowed = loaded(10);
+		OnslaughtAbility.fire(juggernaut(), windowed, 0);
+		MeleePlan.Landed priced = MeleePlan.resolve(juggernaut(), windowed, null, null, 0.0, true, 0, 0.5F);
+		assertEquals(CritRoll.Verdict.NONE, priced.verdict());
+		assertEquals(10.0, windowed.stacks(momentum()), 1e-9);
+		assertTrue(windowed.state(0).lane(Lane.ONSLAUGHT).windowRemainingMs() > 0);
+
 		PlayerRuntime gambler = new PlayerRuntime();
 		MeleePlan.Landed banked = MeleePlan.resolve(gambler(), gambler, null, null, 0.0, true, 0, 0.5F);
 		assertEquals(CritRoll.Verdict.NONE, banked.verdict());
 		assertEquals(0.0, gambler.state(0).hotHand(), 1e-9);
+	}
+
+	@Test
+	void literalRatesWithNoMultsInTheWay() {
+		// The Gambler carries no chassis mult, so dealt damage is the basis itself:
+		// basis 4 banks 0.4 Hot Hand points, and a 1-health pool banks 0.1.
+		PlayerRuntime gambler = new PlayerRuntime();
+		MeleePlan.resolve(gambler(), gambler, null, null, 4.0, false, 0, 0.5F);
+		assertEquals(0.4, gambler.state(0).hotHand(), 1e-9);
+
+		PlayerRuntime poolOne = new PlayerRuntime();
+		MeleePlan.resolve(gambler(), poolOne, null, null, 1.0, true, 0, 0.5F);
+		assertEquals(0.1, poolOne.state(0).hotHand(), 1e-9);
 	}
 }
