@@ -12,7 +12,7 @@ earning (per-kill monster values, player-kill 5) is deleted.
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] Normal and killing hits bank `damageDealt / 10` points, fractions kept; bonus (crit/stance/oath) damage counts
 - [x] Non-Legionary attackers, animals, neutrals and shield-eaten hits bank 0; spawner monsters pay

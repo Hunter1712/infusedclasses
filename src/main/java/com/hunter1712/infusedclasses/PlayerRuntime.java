@@ -170,6 +170,11 @@ public final class PlayerRuntime {
 		abilityState.addRankPoints(points, now);
 	}
 
+	/** Restarts the idle grace without banking: any dealt damage holds decay off, paying or free. */
+	public void touchRank(long now) {
+		abilityState.touchRank(now);
+	}
+
 	/**
 	 * The tick's rank bleed: past the grace, one point per 10 idle seconds, can
 	 * drop ranks. Returns how much was lost so the caller persists the decayed total.
@@ -187,8 +192,6 @@ public final class PlayerRuntime {
 	public void resetRank() {
 		abilityState.resetRank();
 	}
-
-
 
 	/**
 	 * Reset for class switch and respawn: every lane, window, landing, the stance, the

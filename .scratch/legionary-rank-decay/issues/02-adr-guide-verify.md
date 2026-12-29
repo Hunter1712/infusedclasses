@@ -5,7 +5,7 @@ match the shipped behaviour, verified in game rather than only in tests.
 
 **Blocked by:** 01 Rank points from damage dealt, decay, HUD.
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] New ADR supersedes ADR-0039's killing-blow earning point, indexed in the ADR index
 - [x] Player guide rank pages describe damage earning, decay, and the HUD words; no killing-blow points remain

@@ -85,17 +85,17 @@ class LegionaryRankTest {
 		runtime.decayRank(119_000);
 		assertEquals(65, runtime.state(0).rankPoints(), 1e-9);
 
-		// The grace moment itself loses nothing; the first point lands 10
-		// seconds past it, one per 10 seconds after that.
+		// The grace moment itself loses nothing; the first point lands a full
+		// 10 seconds past it, one per 10 seconds after that.
 		runtime.decayRank(120_000);
 		assertEquals(65, runtime.state(0).rankPoints(), 1e-9);
 		runtime.decayRank(129_999);
-		assertEquals(64, runtime.state(0).rankPoints(), 1e-9);
+		assertEquals(65, runtime.state(0).rankPoints(), 1e-9);
 		runtime.decayRank(130_000);
 		assertEquals(64, runtime.state(0).rankPoints(), 1e-9);
 		runtime.decayRank(140_000);
 		assertEquals(63, runtime.state(0).rankPoints(), 1e-9);
-		// 60 seconds more: five whole points, dropping below the Optio gate to Tiro.
+		// 50 seconds more: five whole points, dropping below the Optio gate to Tiro.
 		runtime.decayRank(190_000);
 		assertEquals(58, runtime.state(0).rankPoints(), 1e-9);
 		assertEquals(LegionaryRank.TIRO, LegionaryRank.forPoints(runtime.state(0).rankPoints()));
@@ -107,6 +107,31 @@ class LegionaryRankTest {
 		assertEquals(70, runtime.state(0).rankPoints(), 1e-9);
 		runtime.decayRank(330_000);
 		assertEquals(69, runtime.state(0).rankPoints(), 1e-9);
+	}
+
+	@Test
+	void freeDamageRestartsTheGraceWithoutBanking() {
+		PlayerRuntime runtime = new PlayerRuntime();
+		runtime.seedRankPoints(65);
+		runtime.decayRank(0);
+
+		// Damage to a free victim banks nothing but holds decay off: beating on
+		// cows at 130s does not bleed the points the grace protected.
+		MeleePlan.resolve(legionary(), runtime, null, null, 10.0, false, 130_000, 0.5F, LegionaryRank.FREE);
+		assertEquals(65, runtime.state(130_000).rankPoints(), 1e-9);
+		runtime.decayRank(249_999);
+		assertEquals(65, runtime.state(0).rankPoints(), 1e-9);
+		runtime.decayRank(260_000);
+		assertEquals(64, runtime.state(0).rankPoints(), 1e-9);
+	}
+
+	@Test
+	void staleTotalsClampAtTheTop() {
+		// A corrupt or legacy total over the top gate reads as the top, never past it.
+		assertEquals("Centurion . 200", LegionaryRank.hudText(999.0));
+		PlayerClasses classes = new PlayerClasses();
+		classes.readRankPoints(999.0);
+		assertEquals(200.0, classes.rankPoints(), 1e-9);
 	}
 
 	@Test

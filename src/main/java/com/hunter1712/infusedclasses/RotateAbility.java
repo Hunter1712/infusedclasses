@@ -177,7 +177,7 @@ public final class RotateAbility {
 	 * strength at the entry rank.
 	 */
 	public static String rankDesc() {
-		return "Rank up by dealing melee damage (1 point per 10 damage). Tiro: Gladius x"
+		return "Rank up by dealing melee damage (1 point per 10 damage). Idle points decay. Tiro: Gladius x"
 				+ ConditionalPassive.amount(GLADIUS_DEAL[0]) + " damage, Scutum +"
 				+ ConditionalPassive.amount(SCUTUM_ARMOR_ROW[0]) + " armor, +"
 				+ ConditionalPassive.amount(SCUTUM_TOUGHNESS_ROW[0])

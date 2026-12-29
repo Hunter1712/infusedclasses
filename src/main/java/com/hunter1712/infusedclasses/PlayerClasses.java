@@ -30,14 +30,14 @@ public final class PlayerClasses {
 		return rankPoints;
 	}
 
-	/** Sets the persisted rank points, floored at zero so a stale total can never read negative. */
+	/** Sets the persisted rank points, clamped inside the climb so a stale total can never read past it. */
 	public void setRankPoints(double points) {
-		rankPoints = Math.max(0.0, points);
+		rankPoints = LegionaryRank.clamp(points);
 	}
 
 	/** Reads the persisted rank total on login; a missing key reads as a fresh Legionary. */
 	public void readRankPoints(double points) {
-		rankPoints = Math.max(0.0, points);
+		rankPoints = LegionaryRank.clamp(points);
 	}
 
 	/** Rank points reset to Tiro at 0: death and changing away from Legionary both land here. */

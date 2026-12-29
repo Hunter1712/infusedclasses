@@ -139,8 +139,8 @@ final class MeleeHook {
 		CritCue.apply(attacker, entity, landed.verdict());
 		// The plan banked damage points: the settled total writes back to the
 		// persisted choice at once, so the climb survives logout even mid-session;
-		// no announcement or sound rides it.
-		if (landed.bankedRankPoints() > 0 && atkRuntime != null) {
+		// no announcement or sound rides it. A null runtime banked nothing.
+		if (atkRuntime != null) {
 			PlayerClassAccess.of(attacker).setRankPoints(atkRuntime.rankPointsTotal());
 		}
 		if (lethal) {

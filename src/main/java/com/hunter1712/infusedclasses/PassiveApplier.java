@@ -16,8 +16,10 @@ public final class PassiveApplier {
 	 * (the stance, Aequilibrium's oath window, the wheel's live spin, Offload's loosened
 	 * window), in that order; the switch's cleanup takes off what
 	 * {@link PassiveSweep#sweepFor} decides is stale. The tick order and the write-only-on-change discipline are
-	 * decided once. The caller owns the tick's one state read and passes it: the bleed
-	 * touches no window or lane, so the read is the same before or after it. Idempotent:
+	 * decided once. The caller owns the tick's one state read and passes it: the stack
+	 * bleed touches no window or lane, so the read is the same before or after it;
+	 * rank decay can move the stance aura, which reconciles next tick from the
+	 * snapshot re-read. Idempotent:
 	 * an attribute is only written when what is applied differs from what should be, so
 	 * the modifier is created once and left alone while the bar holds still.
 	 */

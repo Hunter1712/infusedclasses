@@ -15,7 +15,6 @@ final class AbilityState {
 	private double hotHand = 0.0;
 	private long hotHandNextDecayAt = 0L;
 	private double rankPoints = 0.0;
-	private long rankLastDealtAt = 0L;
 	private long rankNextDecayAt = 0L;
 	private boolean rankPointsSeeded = false;
 
@@ -52,7 +51,7 @@ final class AbilityState {
 		if (rankPointsSeeded) {
 			return;
 		}
-		rankPoints = Math.max(0.0, points);
+		rankPoints = Math.min(LegionaryRank.CENTURION_AT, Math.max(0.0, points));
 		rankPointsSeeded = true;
 	}
 
@@ -66,7 +65,11 @@ final class AbilityState {
 			return;
 		}
 		rankPoints = Math.min(LegionaryRank.CENTURION_AT, rankPoints + points);
-		rankLastDealtAt = now;
+		rankNextDecayAt = now + LegionaryRank.DECAY_GRACE_MS;
+	}
+
+	/** Restarts the idle grace without banking: any dealt damage holds decay off, paying or free. */
+	void touchRank(long now) {
 		rankNextDecayAt = now + LegionaryRank.DECAY_GRACE_MS;
 	}
 
@@ -89,7 +92,10 @@ final class AbilityState {
 			return 0.0;
 		}
 		long overdue = now - rankNextDecayAt;
-		double owed = ((overdue + 9_999L) / 10_000L) * LegionaryRank.DECAY_PER_10S;
+		double owed = (overdue / 10_000L) * LegionaryRank.DECAY_PER_10S;
+		if (owed <= 0) {
+			return 0.0;
+		}
 		double lost = Math.min(rankPoints, owed);
 		rankPoints -= lost;
 		rankNextDecayAt = rankPoints <= 0 ? 0L : rankNextDecayAt + (long) (owed / LegionaryRank.DECAY_PER_10S) * 10_000L;
@@ -99,14 +105,12 @@ final class AbilityState {
 	/** Rank points back to Tiro at 0: death and a class change both start over. */
 	void resetRank() {
 		rankPoints = 0.0;
-		rankLastDealtAt = 0L;
 		rankNextDecayAt = 0L;
 	}
 
 	/** Rank and seed flag together back to a fresh Legionary: the respawn half of the reset. */
 	void clearRank() {
 		rankPoints = 0.0;
-		rankLastDealtAt = 0L;
 		rankNextDecayAt = 0L;
 		rankPointsSeeded = false;
 	}

@@ -4,7 +4,7 @@ Decided by grill-with-docs (2026-12-29); supersedes the earning rule in
 `.scratch/legionary-rank/spec.md` and ADR-0039 point 2. Terms in `GLOSSARY.md`
 (**Legionary rank**); implementation records the move in ADR-0040.
 
-Status: ready-for-agent
+Status: done
 
 ## Problem Statement
 
@@ -22,8 +22,10 @@ Rank points follow damage dealt, like every other earner:
 
 - 1 point per 10 damage dealt by direct melee, fractions kept inside (4
   damage = 0.4 points held; the HUD shows whole points held). Bonus damage
-  counts (crit x1.25, oath, stance mults): a stronger rank deals more, so it
-  earns faster — kept deliberately.
+  counts on ordinary hits (crit x1.25, oath, stance mults): a stronger rank
+  deals more, so it earns faster — kept deliberately. A killing blow earns
+  by its pool lost, like every other earner (ADR-0038/0040); the settle
+  bonus itself pays nothing extra.
 - Gates move to the new pace: **Optio at 60 total points, Centurion at 200**,
   where points stop. Roughly 5 minutes of active fighting to Optio, 15 to
   Centurion with an iron sword.
@@ -47,8 +49,9 @@ Rank points follow damage dealt, like every other earner:
    that fighting well always moves my climb even when someone else lands the kill.
 2. As a Legionary, I want small hits to count fractionally, so that no damage
    I deal is silently wasted under a whole-point threshold.
-3. As a Legionary, I want bonus damage (crits, oath) to count toward rank,
-   so that my best hits are rewarded the most.
+3. As a Legionary, I want bonus damage on ordinary hits (crits, oath) to
+   count toward rank, so that my best hits are rewarded the most; a killing
+   blow banks by pool lost like every other earner.
 4. As a Legionary, I want damage to monsters and players to pay, so that the
    climb works in both PvE and PvP.
 5. As a Legionary, I want damage to animals and neutrals to pay nothing, so

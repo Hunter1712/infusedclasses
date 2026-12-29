@@ -59,10 +59,10 @@ public final class MeleePlan {
 	 */
 	public record HitPlan(boolean bump, double gain, double priceOnslaught, double bank,
 			double deal, double take, double combined, CritRoll.Result dice,
-			ConditionalPassive bar, double rankPoints) {
+			ConditionalPassive bar, double rankPoints, boolean rankTouch) {
 		/** The plan of a hit that earned nothing: no peek, no verdict, neutral mults. */
 		static HitPlan none() {
-			return new HitPlan(false, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, CritRoll.Result.NONE, null, 0.0);
+			return new HitPlan(false, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, CritRoll.Result.NONE, null, 0.0, false);
 		}
 	}
 
@@ -83,6 +83,8 @@ public final class MeleePlan {
 	 * earns nor spends. Victim parts are 1.0 without a victim; a missing class reads
 	 * the universal crit rule. Every landed hit rolls for every class, classless
 	 * included. The stamped mults price what the settle lands, not this reported basis.
+	 * Earnings follow damage dealt (ADR-0040): a normal hit's dealt damage is its
+	 * landed estimate scaled by the combined mult, a killing blow's is its pool lost.
 	 */
 	/** A normal hit's plan: rank points ride the damage dealt itself. */
 	static HitPlan planHit(ClassDefinition atkDef, PlayerRuntime atkRuntime, ClassDefinition victimDef,
@@ -119,11 +121,13 @@ public final class MeleePlan {
 		// The gain reads the bar's own earn rate, so copy and behaviour cannot drift apart.
 		double gain = bar == null ? 0.0 : dealt * bar.amountFor(Trigger.ON_HIT_DEALT);
 		// Rank follows damage dealt like every other earner (ADR-0040): the Legionary
-		// banking on a paying victim only; a free victim banks nothing.
+		// banking on a paying victim only; a free victim banks nothing but still
+		// restarts the idle grace, because dealing damage is what decay reads.
 		double rankPoints = climbsRank(atkDef) && victimPaysRank
 				? LegionaryRank.pointsForDamage(dealt) : 0.0;
+		boolean rankTouch = climbsRank(atkDef) && dealt > 0;
 		return new HitPlan(bump, gain, priceOnslaught,
-				dealt / CritRule.DAMAGE_PER_POINT, deal, take, combined, dice, bar, rankPoints);
+				dealt / CritRule.DAMAGE_PER_POINT, deal, take, combined, dice, bar, rankPoints, rankTouch);
 	}
 
 	/**
@@ -168,6 +172,8 @@ public final class MeleePlan {
 		}
 		if (plan.rankPoints() > 0) {
 			runtime.addRankPoints(plan.rankPoints(), now);
+		} else if (plan.rankTouch()) {
+			runtime.touchRank(now);
 		}
 		if (plan.priceOnslaught() > 0 && plan.bar() != null) {
 			// The Onslaught price: the plan's damage-based amount per landed hit, and a

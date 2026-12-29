@@ -31,6 +31,8 @@ compilation silently.
       with no message or sound; animals and neutrals pay nothing; idle
       2 minutes then points fall 1 per 10 seconds; dying, relogging,
       and changing class reset or restore rank as saved
+- [ ] A decayed rank-up to Optio/Centurion swaps stance numbers on the
+      next tick with no message or sound
 
 ## After playing
 

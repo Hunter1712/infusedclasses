@@ -193,8 +193,8 @@ One earned increment of a conditional passive, counted per player and capped at 
 maximum. Counts are fractional since ADR-0037: a hit earns by the damage it dealt (ADR-0038;
 Momentum 1 stack per 10 damage), tiers read at their floors (15.0/30.0/45.0), and prices pay exact amounts (Offload 5.0
 keeps a 7.6 remainder). Stacks are keyed by the passive definition, never by its name, so a passive is addressed
-by what it is rather than by what it is called. One decay rule governs every decaying count: past
-the grace the bar bleeds 1.0 per second (all owed time at once), and stacks are transient: they do not survive relog or respawn.
+by what it is rather than by what it is called. One decay rule governs every stack bar: past
+the grace the bar bleeds 1.0 per second (all owed time at once), and stacks are transient: they do not survive relog or respawn. (Legionary rank points decay on their own slower rule; see **Legionary rank**.)
 _Avoid_: charge, level
 
 **Cooldown** (`Lane`, `Cooldowns`):
@@ -278,7 +278,7 @@ numbers; Tiro is weaker with bigger downsides, Centurion stronger with downsides
 Points follow melee damage dealt (1 point per 10 damage, fractions kept inside; bonus
 damage counts): monsters and players pay, animals and neutrals pay 0, and a
 shield-blocked hit pays 0. Optio opens at 60 total points, Centurion at 200, where
-points stop. After 2 minutes without dealing damage, points decay 1 per 10 seconds —
+points stop. A killing blow earns by its pool lost, like Momentum (ADR-0040). After 2 minutes without dealing damage, points decay 1 per 10 seconds —
 decay can drop ranks — with no decay while logged out. Rank and points survive logout;
 death and a class change reset both to Tiro at 0. New numbers apply at once on any rank
 change, and the HUD shows rank, dot, whole points held (`Tiro . 50`,

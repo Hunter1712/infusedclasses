@@ -59,7 +59,7 @@ public record PlayerStatusPayload(
 		return state.rouletteOutcome();
 	}
 
-	/** Persisted Legionary rank total (fractional), mirrored into the runtime state: 0 off the Legionary. */
+	/** Mirrored Legionary rank total (fractional): 0 off the Legionary, seeded from the persisted choice. */
 	public double rankPoints() {
 		return state.rankPoints();
 	}

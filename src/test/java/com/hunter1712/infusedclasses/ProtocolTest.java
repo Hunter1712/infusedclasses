@@ -62,7 +62,7 @@ class ProtocolTest {
 		PlayerStatusPayload populated = new PlayerStatusPayload(
 				"infusedclasses:gambler",
 				new PlayerRuntime.State(lanes,
-						RouletteAbility.Outcome.JACKPOT, RotateAbility.Stance.GLADIUS, 2.5, 37),
+						RouletteAbility.Outcome.JACKPOT, RotateAbility.Stance.GLADIUS, 2.5, 37.25),
 				new PlayerRuntime.BarRead(7.6, 3_500, 2_500));
 		ByteBuf raw = Unpooled.buffer();
 		FriendlyByteBuf buf = new FriendlyByteBuf(raw);

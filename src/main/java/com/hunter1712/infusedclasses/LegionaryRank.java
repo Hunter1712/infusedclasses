@@ -16,9 +16,9 @@ public enum LegionaryRank {
 	CENTURION("Centurion", 200);
 
 	/** Optio opens at 60 total points. */
-	public static final int OPTIO_AT = 60;
+	public static final int OPTIO_AT = OPTIO.opensAt;
 	/** Centurion opens at 200 total points, where points stop. */
-	public static final int CENTURION_AT = 200;
+	public static final int CENTURION_AT = CENTURION.opensAt;
 	/** Damage dealt per rank point: 1 point per 10 damage. */
 	public static final double DAMAGE_PER_POINT = 10.0;
 	/** Idle grace before decay starts, in millis: 2 minutes without dealing damage. */
@@ -67,6 +67,11 @@ public enum LegionaryRank {
 
 	/** HUD words: rank, dot, whole points held — the same shape at every rank, `Centurion . 200` at the top. */
 	public static String hudText(double points) {
-		return forPoints(points).displayName + " . " + (int) Math.max(0.0, points);
+		return forPoints(points).displayName + " . " + (int) clamp(points);
+	}
+
+	/** The total inside the climb: floored at 0, capped at the top gate, so a stale save can never read past it. */
+	public static double clamp(double points) {
+		return Math.min(CENTURION_AT, Math.max(0.0, points));
 	}
 }

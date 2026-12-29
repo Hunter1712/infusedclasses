@@ -91,7 +91,7 @@ public final class ClassPresentation {
 			}
 			if (def.hasAbility(ClassRegistry.ROTATE_ABILITY)) {
 				// The climb is always-on like a chassis row: never earned turn by turn,
-				// but its points come from kills — one generated line beside the rows.
+				// but its points follow melee damage dealt — one generated line beside the rows.
 				lines.add(new CardLine("Legionary rank", RotateAbility.rankDesc(), LineKind.PASSIVE, accent));
 			}
 			if (def.critRule().hasDice()) {
