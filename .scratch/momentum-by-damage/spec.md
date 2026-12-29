@@ -1,6 +1,10 @@
 # Spec: Gain by damage dealt (Momentum, Onslaught price, Hot Hand)
 
-Status: implemented — in-game checks owed
+Status: implemented — in-game checks owed (AGENTS.md melee done-gate open)
+
+Architecture flag: `MeleePlan.java` crossed the ~150-line trigger in this round
+(161 → 173 before review fixes); re-flag for `/improve-codebase-architecture`
+when it next changes.
 
 Problem Statement
 Empty hands (and any fast weapon) stack Momentum much faster than a sword. Today Momentum earns

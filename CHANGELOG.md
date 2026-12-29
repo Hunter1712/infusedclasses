@@ -13,10 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   grow the same way. Swing charge no longer scales them, so bare hands no
   longer out-fill a sword. A killing blow earns by the health and absorption
   the target had left.
-- Swing charge now scales rewards instead of gating them (ADR-0037): a
-  hit at 65% power gives 0.65 stack and 0.65 Hot Hand point, and can
-  crit. Being hit no longer gives stacks. Streak is now Hot Hand:
-  points decay after 5 seconds with no hit. Counts show one decimal.
+- Every landed hit counts (ADR-0037's part gain stands; the charge scaling
+  above supersedes its numbers): a weak swing can crit, being hit gives no
+  stacks, Streak is Hot Hand (decays after 5 seconds with no hit), and counts
+  show one decimal.
 - Player text now uses simple English (ADR-0036): the guide, the read-me,
   the store listing, and in-game descriptions (class card, status display,
   chat lines) are rewritten for new players. Ability and mechanic names

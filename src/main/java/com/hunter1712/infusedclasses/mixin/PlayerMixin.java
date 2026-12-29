@@ -16,7 +16,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * One PlayerClasses slot per player, saved with player data so class survives relogs.
- * On 26.3 the
  * vanilla jump crit asks the private {@code canCriticalAttack} inside {@code attack};
  * this zeroes its x1.5 multiplier and cancels both cue methods, so the mod's own crit
  * (rolled in the melee hook) is the only one. The mixin holds zero policy; decisions

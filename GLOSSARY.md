@@ -114,9 +114,11 @@ _Avoid_: message, notification, cooldown echo
 **Picker copy** (`ConditionalPassive.rulesDesc`, `ConditionalPassive.tierDesc`):
 The decision of what a conditional passive's picker copy says, generated from its own numbers so it
 cannot drift from behaviour. A bar draws as its rules line — name plus the earns, the cap and the
-bleed rate (`Land a hit: +power (up to +1). Max 60. After 5s without gaining a point, you lose 1.0 per second.`) — then one card line per
+bleed rate (`Land a hit: +0.1 per damage dealt. Max 60. After 5s without gaining a point, you lose 1.0 per second.`) — then one card line per
 checkpoint, named `Steady at 15` with its own numbers (`+1 armor, -0.005 move speed, +0.25 knockback
 resistance.`), so a bar scans row by row instead of as one paragraph.
+The killing-blow pool (`DamagePool`) saves a victim's health plus absorption pre-hit; the melee
+plan spends it as the lethal basis (ADR-0038).
 Copy stays short on purpose: every active desc holds at most 200 chars, pinned by
 test, so full kits fit the focused card with little scroll.
 The trigger the mod emits is described as the event it is ("Land a hit" for
@@ -287,7 +289,7 @@ _Avoid_: swap stance, transform
 
 **Impetus** (`RotateAbility`):
 The Legionary's Gladius-flip buff: the next melee hit after flipping to `Gladius`
-deals x1.10 (`SWITCH_DEAL_MULT`), at any charge, one-shot through the
+deals x1.10 (`SWITCH_DEAL_MULT`), one-shot through the
 peek/consume pair, expiring 5s after the flip (`SWITCH_DEAL_MS`).
 It rides the rotate lane's window: the flip arms it, and the state reads that lane's one-shot
 only under a Gladius landing, so no second record exists. Flipping to `Scutum` never
@@ -340,7 +342,7 @@ since ADR-0038; a hit that dealt no damage earns nothing and reads
 no state at all), the Onslaught price (1 stack per 5 damage dealt, inside a live window),
 the chassis deal mult (every always-on row's `dealMult`, on any hit), the stance deal and take
 mults (1.0 for anyone else), the wheel's live deal mult, the oath window's deal mult and
-the Impetus flip buff (pending only, spent once, any charge). `planHit` is the pure half:
+the Impetus flip buff (pending only, spent once on the next landed hit). `planHit` is the pure half:
 it decides the whole hit in field order — bump (suppressed while Onslaught is live),
 Onslaught price, Impetus spend, dice verdict, combined mult (chassis x stance x
 wheel x oath x onslaught x take x dice) — peeking
@@ -418,10 +420,10 @@ the shared path — this decides.
 _Avoid_: key routing, bind table
 
 **Part gain**:
-The rule that replaced the stack gate (ADR-0037): every landed hit counts, whatever its swing
-charge — a weak swing rolls crit and betrayal at the rule's unchanged chances. Since ADR-0038
-the earnings themselves follow damage dealt, not charge: a weak swing dealing 4 damage feeds
-0.4 Momentum stacks, banks 0.4 Hot Hand points and pays 0.8 Onslaught stacks.
+The rule that replaced the stack gate (ADR-0037), scoped by ADR-0038: every landed hit counts,
+whatever its swing charge — a weak swing rolls crit and betrayal at the rule's unchanged chances.
+The earnings themselves follow damage dealt, not charge (see `Conditional passive`, `Hot Hand`,
+`Onslaught`).
 Spam earns slowly instead of zero; `Momentum` grace reads 5s to cover the swing timer.
 _Avoid_: swing check, charge requirement, stack gate, full swing
 

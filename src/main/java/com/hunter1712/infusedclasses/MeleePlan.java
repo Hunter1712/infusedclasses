@@ -40,10 +40,9 @@ public final class MeleePlan {
 		return base * flip;
 	}
 
-	/** The attacker's Momentum bar, 0 without an attacker runtime or a bar to read. */
-	private static double momentumStacks(ClassDefinition atkDef, PlayerRuntime atkRuntime) {
-		ConditionalPassive momentum = atkDef == null ? null : atkDef.passiveForTrigger(Trigger.ON_HIT_DEALT);
-		return momentum == null || atkRuntime == null ? 0.0 : atkRuntime.stacks(momentum);
+	/** The attacker's one on-hit-dealt bar, null without a class or a bar to read. */
+	private static ConditionalPassive momentumBar(ClassDefinition atkDef) {
+		return atkDef == null ? null : atkDef.passiveForTrigger(Trigger.ON_HIT_DEALT);
 	}
 
 	/**
@@ -58,10 +57,11 @@ public final class MeleePlan {
 	 * state, materialises no victim runtime and draws no verdict, so nothing settles.
 	 */
 	public record HitPlan(boolean bump, double gain, double priceOnslaught, double bank,
-			boolean impetusPending, double deal, double take, double combined, CritRoll.Result dice) {
+			boolean impetusPending, double deal, double take, double combined, CritRoll.Result dice,
+			ConditionalPassive bar) {
 		/** The plan of a hit that earned nothing: no peek, no verdict, neutral mults. */
 		static HitPlan none() {
-			return new HitPlan(false, 0.0, 0.0, 0.0, false, 1.0, 1.0, 1.0, CritRoll.Result.NONE);
+			return new HitPlan(false, 0.0, 0.0, 0.0, false, 1.0, 1.0, 1.0, CritRoll.Result.NONE, null);
 		}
 	}
 
@@ -85,7 +85,9 @@ public final class MeleePlan {
 			return HitPlan.none();
 		}
 		PlayerRuntime.State state = atkRuntime == null ? null : atkRuntime.state(now);
-		double stacks = momentumStacks(atkDef, atkRuntime);
+		// The one on-hit-dealt bar, resolved once: the peek, the feed and the price spend share it.
+		ConditionalPassive bar = momentumBar(atkDef);
+		double stacks = bar == null || atkRuntime == null ? 0.0 : atkRuntime.stacks(bar);
 		boolean onslaughtLive = OnslaughtAbility.windowLive(state);
 		// No bar feeds while the ultimate is live: the hit pays instead of earning.
 		boolean bump = !onslaughtLive;
@@ -104,8 +106,10 @@ public final class MeleePlan {
 		double dealt = lethal ? basis : basis * combined;
 		double priceOnslaught = OnslaughtAbility.liveFor(state, stacks)
 				? dealt / OnslaughtAbility.DAMAGE_PER_STACK : 0.0;
-		return new HitPlan(bump, dealt / Momentum.DAMAGE_PER_STACK, priceOnslaught,
-				dealt / CritRule.DAMAGE_PER_POINT, impetus, deal, take, combined, dice);
+		// The gain reads the bar's own earn rate, so copy and behaviour cannot drift apart.
+		double gain = bar == null ? 0.0 : dealt * bar.amountFor(Trigger.ON_HIT_DEALT);
+		return new HitPlan(bump, gain, priceOnslaught,
+				dealt / CritRule.DAMAGE_PER_POINT, impetus, deal, take, combined, dice, bar);
 	}
 
 	/**
@@ -128,10 +132,10 @@ public final class MeleePlan {
 		if (runtime == null || plan == null) {
 			return;
 		}
-		if (plan.bump()) {
-			// Feeds the plan's damage-based gain exactly, so the settle cannot
-			// bump what the plan did not earn.
-			feedMomentum(runtime, def, plan.gain(), now);
+		if (plan.bump() && plan.bar() != null) {
+			// Feeds the plan's damage-based gain exactly to the bar the plan resolved,
+			// so the settle cannot bump what the plan did not earn.
+			runtime.feedStacks(plan.bar(), plan.gain(), now);
 		}
 		switch (plan.dice().movement()) {
 			// A non-crit banks Hot Hand points by damage dealt; a crit resets.
@@ -144,30 +148,12 @@ public final class MeleePlan {
 		if (plan.impetusPending()) {
 			runtime.consumeBonus(Lane.ROTATE, now);
 		}
-		if (plan.priceOnslaught() > 0) {
-			spendOnslaught(runtime, def, plan.priceOnslaught());
+		if (plan.priceOnslaught() > 0 && plan.bar() != null) {
+			// The Onslaught price: the plan's damage-based amount per landed hit, and a
+			// bar reaching empty ends the window there — the ultimate lasts the bar and
+			// the window, whichever empties first.
+			runtime.spendStacks(plan.bar(), plan.priceOnslaught());
+			OnslaughtAbility.endIfDrained(runtime, plan.bar());
 		}
-	}
-
-	/** The bar's gain: the plan's damage-based amount fed exactly to the on-hit-dealt bar. */
-	private static void feedMomentum(PlayerRuntime runtime, ClassDefinition def, double gain, long now) {
-		ConditionalPassive momentum = def == null ? null : def.passiveForTrigger(Trigger.ON_HIT_DEALT);
-		if (momentum != null) {
-			runtime.feedStacks(momentum, gain, now);
-		}
-	}
-
-	/**
-	 * The Onslaught price: the plan's damage-based amount per landed hit, and a bar
-	 * reaching empty ends the window there — the ultimate lasts the bar and the window,
-	 * whichever empties first.
-	 */
-	private static void spendOnslaught(PlayerRuntime runtime, ClassDefinition def, double price) {
-		ConditionalPassive momentum = def == null ? null : def.passiveForTrigger(Trigger.ON_HIT_DEALT);
-		if (momentum == null) {
-			return;
-		}
-		runtime.spendStacks(momentum, price);
-		OnslaughtAbility.endIfDrained(runtime, momentum);
 	}
 }

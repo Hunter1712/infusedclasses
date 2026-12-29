@@ -538,6 +538,21 @@ class MeleePlanTest {
 	}
 
 	@Test
+	void classlessAndBarlessHitsFeedNoBar() {
+		// The routing the deleted generic feed pinned: no class, and a class with no
+		// on-hit-dealt bar, both feed nothing and price nothing.
+		PlayerRuntime classless = new PlayerRuntime();
+		MeleePlan.HitPlan plan = MeleePlan.planHit(null, classless, null, null, 4.0, false, 0, 0.5F);
+		assertEquals(0.0, plan.gain(), 1e-9);
+		assertEquals(0.0, plan.priceOnslaught(), 1e-9);
+
+		PlayerRuntime legionaryRuntime = new PlayerRuntime();
+		// The Legionary carries no on-hit-dealt bar: the hit feeds no bar anywhere.
+		MeleePlan.resolve(legionary(), legionaryRuntime, null, null, 4.0, false, 0, 0.5F);
+		assertEquals(0.0, legionaryRuntime.stacks(momentum()), 1e-9);
+	}
+
+	@Test
 	void literalRatesWithNoMultsInTheWay() {
 		// The Gambler carries no chassis mult, so dealt damage is the basis itself:
 		// basis 4 banks 0.4 Hot Hand points, and a 1-health pool banks 0.1.
