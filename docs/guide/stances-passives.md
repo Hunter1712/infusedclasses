@@ -55,12 +55,14 @@ after 8 seconds.
 Only the current stance works. When you change class, all stances turn
 off.
 
-Every stance number grows with your **rank**. You start as a Tiro. A
-melee killing blow earns rank points: a monster gives 1 point per 20
-health (at least 1, no limit), a player kill gives 5 points, and
-animals give none. At 20 points you become an Optio, at 50 a Centurion.
-Rank-up applies at once. The status display shows your rank and points.
-Dying or changing class starts you back at Tiro with 0 points.
+Every stance number grows with your **rank**. You start as a Tiro.
+Dealing melee damage earns rank points: 1 point per 10 damage, bonus
+damage counting. Damage to animals and other peaceful mobs pays
+nothing. At 60 points you become an Optio, at 200 a Centurion.
+Rank changes apply at once, silently. After 2 minutes without dealing
+damage you lose 1 point every 10 seconds, and you can drop a rank.
+The status display shows your rank and points. Dying or changing class
+starts you back at Tiro with 0 points.
 
 | Rank | Gladius: deal / speed / take | Scutum: armor / toughness / speed / deal / take |
 |------|------------------------------|--------------------------------------------------|

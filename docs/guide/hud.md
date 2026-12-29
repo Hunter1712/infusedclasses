@@ -44,7 +44,7 @@ Extra numbers by class:
 - **Juggernaut:** after Offload, the time left of the speed bonus. After
   Onslaught, the time left of Onslaught.
 - **Legionary:** your stance, with your rank and points beside it (for
-  example, `Tiro 7/20`; at the top it reads `Centurion MAX`). Rotate
+  example, `Tiro . 7`; at the top it reads `Centurion . 200`). Rotate
   itself shows no extra number. After Aequilibrium, the time left of
   Aequilibrium.
 - **Gambler:** after Roulette, the result name (Edge, Ward, Haste,

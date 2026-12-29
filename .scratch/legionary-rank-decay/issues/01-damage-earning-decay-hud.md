@@ -14,11 +14,11 @@ earning (per-kill monster values, player-kill 5) is deleted.
 
 **Status:** ready-for-agent
 
-- [ ] Normal and killing hits bank `damageDealt / 10` points, fractions kept; bonus (crit/stance/oath) damage counts
-- [ ] Non-Legionary attackers, animals, neutrals and shield-eaten hits bank 0; spawner monsters pay
-- [ ] Optio opens at 60 total points, Centurion at 200; banking stops at 200; fractions survive logout and relog exactly
-- [ ] Decay starts after 2 idle minutes at 1.0 point per 10 seconds, can cross gates downward, floors at 0; no decay while logged out; dealing damage restarts the grace
-- [ ] Death and class change still reset to Tiro 0 (same-class re-pick included); switching back starts at Tiro
-- [ ] HUD reads `<rank> . <whole points held>` at every rank including the top; no chat message or sound on any rank change
-- [ ] Picker copy names the 60/200 gates from the same constants the behaviour reads
-- [ ] Tests cover earning fractions, bonus counting, target exclusions, gate boundaries, decay grace/bleed, persistence with fractions, and HUD/wire words
+- [x] Normal and killing hits bank `damageDealt / 10` points, fractions kept; bonus (crit/stance/oath) damage counts
+- [x] Non-Legionary attackers, animals, neutrals and shield-eaten hits bank 0; spawner monsters pay
+- [x] Optio opens at 60 total points, Centurion at 200; banking stops at 200; fractions survive logout and relog exactly
+- [x] Decay starts after 2 idle minutes at 1.0 point per 10 seconds, can cross gates downward, floors at 0; no decay while logged out; dealing damage restarts the grace
+- [x] Death and class change still reset to Tiro 0 (same-class re-pick included); switching back starts at Tiro
+- [x] HUD reads `<rank> . <whole points held>` at every rank including the top; no chat message or sound on any rank change
+- [x] Picker copy names the 60/200 gates from the same constants the behaviour reads
+- [x] Tests cover earning fractions, bonus counting, target exclusions, gate boundaries, decay grace/bleed, persistence with fractions, and HUD/wire words

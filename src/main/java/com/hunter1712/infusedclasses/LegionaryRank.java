@@ -1,25 +1,35 @@
 package com.hunter1712.infusedclasses;
 
 /**
- * The Legionary's three-step climb: Tiro to Optio to Centurion. Points come only
- * from direct melee killing blows, and every stance number reads the rank the
- * total points have opened. Pure table: the persisted choice and the melee hook
- * read it, the status stack speaks it.
+ * The Legionary's three-step climb: Tiro to Optio to Centurion. Points follow
+ * melee damage dealt (1 point per 10 damage, fractions kept inside), every
+ * stance number reads the rank the total points have opened, and idle points
+ * decay after a grace. Pure table: the persisted choice, the melee plan, the
+ * tick and the status stack all read it.
  */
 public enum LegionaryRank {
 	/** The entry rank: a fresh Legionary, weaker with bigger downsides. Opens at 0. */
 	TIRO("Tiro", 0),
-	/** Today's stance numbers, earned at 20 total points. */
-	OPTIO("Optio", 20),
-	/** The top of the climb: stronger, downsides shrunk, at 50 total points. */
-	CENTURION("Centurion", 50);
+	/** Today's stance numbers, earned at 60 total points of damage dealt. */
+	OPTIO("Optio", 60),
+	/** The top of the climb: stronger, downsides shrunk, at 200 total points, where points stop. */
+	CENTURION("Centurion", 200);
 
-	/** Optio opens at 20 total points. */
-	public static final int OPTIO_AT = OPTIO.opensAt;
-	/** Centurion opens at 50 total points, where points stop. */
-	public static final int CENTURION_AT = CENTURION.opensAt;
-	/** A player kill pays this many rank points. */
-	public static final int PLAYER_KILL_POINTS = 5;
+	/** Optio opens at 60 total points. */
+	public static final int OPTIO_AT = 60;
+	/** Centurion opens at 200 total points, where points stop. */
+	public static final int CENTURION_AT = 200;
+	/** Damage dealt per rank point: 1 point per 10 damage. */
+	public static final double DAMAGE_PER_POINT = 10.0;
+	/** Idle grace before decay starts, in millis: 2 minutes without dealing damage. */
+	public static final long DECAY_GRACE_MS = 120_000L;
+	/** Decay rate in points per 10 seconds idle. */
+	public static final double DECAY_PER_10S = 1.0;
+
+	/** Whether a victim pays rank points: players and hostile monsters do; animals and neutrals do not. */
+	public static final boolean PAYING = true;
+	/** Whether a victim pays no rank points: animals, neutrals and ambient mobs. */
+	public static final boolean FREE = false;
 
 	private final String displayName;
 	private final int opensAt;
@@ -39,17 +49,8 @@ public enum LegionaryRank {
 		return opensAt;
 	}
 
-	/** Total points that open the next rank, or the sentinel past the top. */
-	public int nextGate() {
-		return switch (this) {
-			case TIRO -> OPTIO.opensAt;
-			case OPTIO -> CENTURION.opensAt;
-			case CENTURION -> Integer.MAX_VALUE;
-		};
-	}
-
-	/** The rank a total point count has opened: gates at 20 and 50. */
-	public static LegionaryRank forPoints(int points) {
+	/** The rank a total point count has opened: gates at 60 and 200. */
+	public static LegionaryRank forPoints(double points) {
 		if (points >= CENTURION.opensAt) {
 			return CENTURION;
 		}
@@ -59,21 +60,13 @@ public enum LegionaryRank {
 		return TIRO;
 	}
 
-	/**
-	 * Points from one monster killing blow: one per 20 max health, at least one,
-	 * with no cap. Spawner monsters count: the hook reads the victim's own health
-	 * as it stands, never how it was spawned.
-	 */
-	public static int pointsForMonsterKillingBlow(float maxHealth) {
-		return Math.max(1, (int) Math.floor(maxHealth / 20.0F));
+	/** Points one hit's damage dealt banks: damage / 10, floored at 0. */
+	public static double pointsForDamage(double damageDealt) {
+		return Math.max(0.0, damageDealt) / DAMAGE_PER_POINT;
 	}
 
-	/** Total points toward the next gate, stopping at the top: {@code Centurion MAX} there. */
-	public static String hudText(int points) {
-		LegionaryRank rank = forPoints(points);
-		if (rank == CENTURION) {
-			return rank.displayName + " MAX";
-		}
-		return rank.displayName + " " + Math.max(0, points) + "/" + rank.nextGate();
+	/** HUD words: rank, dot, whole points held — the same shape at every rank, `Centurion . 200` at the top. */
+	public static String hudText(double points) {
+		return forPoints(points).displayName + " . " + (int) Math.max(0.0, points);
 	}
 }

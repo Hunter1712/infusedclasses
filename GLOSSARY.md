@@ -275,12 +275,14 @@ _Avoid_: tank stance, shield form
 The Legionary's three-step climb — **Tiro**, **Optio**, **Centurion** — that scales every
 stance number (written stats, dealt mult, taken mult). Optio carries today's stance
 numbers; Tiro is weaker with bigger downsides, Centurion stronger with downsides shrunk.
-Points come only from direct killing blows: a monster gives `max(1, floor(maxHealth / 20))`
-with no cap, a player kill gives 5, and spawner monsters count. Optio opens at 20 total
-points, Centurion at 50, where points stop. Rank and points survive logout; death and a
-class change reset both to Tiro at 0. New numbers apply at once on rank-up, and the HUD
-shows name plus total toward the next gate (`Centurion MAX` at the top) with no
-announcement or sound. Rank points are not stacks (see **Stack**).
+Points follow melee damage dealt (1 point per 10 damage, fractions kept inside; bonus
+damage counts): monsters and players pay, animals and neutrals pay 0, and a
+shield-blocked hit pays 0. Optio opens at 60 total points, Centurion at 200, where
+points stop. After 2 minutes without dealing damage, points decay 1 per 10 seconds —
+decay can drop ranks — with no decay while logged out. Rank and points survive logout;
+death and a class change reset both to Tiro at 0. New numbers apply at once on any rank
+change, and the HUD shows rank, dot, whole points held (`Tiro . 50`,
+`Centurion . 200`) with no announcement or sound. Rank points are not stacks (see **Stack**).
 _Avoid_: level, tier, prestige
 
 **Rotate** (`RotateAbility`):

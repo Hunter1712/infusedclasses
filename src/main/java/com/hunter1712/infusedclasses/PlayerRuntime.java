@@ -36,7 +36,7 @@ public final class PlayerRuntime {
 			RouletteAbility.Outcome rouletteOutcome,
 			RotateAbility.Stance stance,
 			double hotHand,
-			int rankPoints) {
+			double rankPoints) {
 		/** Milliseconds left on a lane, 0 when ready. */
 		public long laneRemaining(Lane lane) {
 			return lanes.get(lane).remainingMs();
@@ -59,7 +59,7 @@ public final class PlayerRuntime {
 			if (!Objects.equals(rouletteOutcome, prev.rouletteOutcome())
 					|| !Objects.equals(stance, prev.stance())
 					|| Double.compare(hotHand, prev.hotHand()) != 0
-					|| rankPoints != prev.rankPoints()) {
+					|| Double.compare(rankPoints, prev.rankPoints()) != 0) {
 				return true;
 			}
 			for (Lane lane : Lane.values()) {
@@ -158,20 +158,28 @@ public final class PlayerRuntime {
 
 	/**
 	 * Mirrors the persisted rank total into this runtime: the first seed per runtime
-	 * lifetime answers, later ones are no-ops, so a kill banks on top of the saved
+	 * lifetime answers, later ones are no-ops, so earnings bank on top of the saved
 	 * total exactly once per session.
 	 */
-	public void seedRankPoints(int points) {
+	public void seedRankPoints(double points) {
 		abilityState.seedRankPoints(points);
 	}
 
-	/** Banks one killing blow's rank points, stopping at the top of the climb. */
-	public void addRankPoints(int points) {
-		abilityState.addRankPoints(points);
+	/** Banks one hit's damage-dealt points and restarts the idle grace, stopping at the top of the climb. */
+	public void addRankPoints(double points, long now) {
+		abilityState.addRankPoints(points, now);
 	}
 
-	/** The mirrored rank total, for the kill write-back to the persisted choice. */
-	public int rankPointsTotal() {
+	/**
+	 * The tick's rank bleed: past the grace, one point per 10 idle seconds, can
+	 * drop ranks. Returns how much was lost so the caller persists the decayed total.
+	 */
+	public double decayRank(long now) {
+		return abilityState.decayRank(now);
+	}
+
+	/** The mirrored rank total, for the persisted write-back. */
+	public double rankPointsTotal() {
 		return abilityState.rankPoints();
 	}
 

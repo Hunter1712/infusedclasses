@@ -27,6 +27,11 @@ public final class PassiveApplier {
 			return;
 		}
 		runtime.decay(def, now);
+		// Rank bleeds on the same tick, past its own grace: the decayed total
+		// writes back at once, so logging out mid-bleed saves what the HUD showed.
+		if (def.hasAbility(ClassRegistry.ROTATE_ABILITY) && runtime.decayRank(now) > 0) {
+			PlayerClassAccess.of(player).setRankPoints(runtime.rankPointsTotal());
+		}
 		for (ConditionalPassive passive : def.passives()) {
 			// The bar owns its rows: each passive names what it writes at a stack count,
 			// so a second bar adds its own row, not a dispatch here.

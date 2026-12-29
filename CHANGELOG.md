@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Legionary rank now follows damage dealt (ADR-0040): 1 point per 10
+  melee damage (bonus damage counting, fractions kept), Optio at 60
+  points, Centurion at 200. Killing blows no longer pay special
+  points. After 2 idle minutes points decay 1 per 10 seconds and can
+  drop ranks; logged-out time does not decay. Rank changes are silent;
+  the HUD shows `Tiro . 50` style points held.
+
 ### Added
 - Legionary rank (ADR-0039): Tiro to Optio to Centurion, earned only by
   direct melee killing blows (monsters by health, player kills worth 5).

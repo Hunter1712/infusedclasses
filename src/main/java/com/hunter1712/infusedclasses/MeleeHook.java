@@ -42,7 +42,7 @@ final class MeleeHook {
 		ServerPlayer attacker = playerMeleeAttacker(entity, source);
 		if (attacker != null) {
 			float landed = HitMitigation.landedOn(entity, source, damageTaken);
-			resolveAttackerHit(attacker, entity, landed, damageTaken, now, false, 0);
+			resolveAttackerHit(attacker, entity, landed, damageTaken, now, false, victimPaysRank(entity));
 		} else if (entity instanceof ServerPlayer victim
 				&& source.getEntity() instanceof LivingEntity mobAttacker
 				&& !(mobAttacker instanceof ServerPlayer)
@@ -74,26 +74,24 @@ final class MeleeHook {
 		double pool = DamagePool.take(entity);
 		ServerPlayer attacker = playerMeleeAttacker(entity, source);
 		if (attacker != null) {
-			resolveAttackerHit(attacker, entity, pool, 0.0F, ModIds.now(), true, rankPointsFor(entity));
+			resolveAttackerHit(attacker, entity, pool, 0.0F, ModIds.now(), true, victimPaysRank(entity));
 		}
 	}
 
 	/**
-	 * Rank points a killing blow pays: a player kill pays five, a hostile monster
-	 * pays by its max health, and anything else — animals, neutrals, ambient —
-	 * pays nothing. The plan decides whether the attacker climbs at all; this only
-	 * values the victim.
+	 * Whether a victim pays rank points at all: players and hostile monsters do;
+	 * animals, neutrals and ambient mobs do not. The plan decides whether the
+	 * attacker climbs; this only marks the victim. How many points a hit banks
+	 * follows the damage it dealt, never the victim's health (ADR-0040).
 	 */
-	private static int rankPointsFor(LivingEntity victim) {
+	private static boolean victimPaysRank(LivingEntity victim) {
 		if (victim instanceof ServerPlayer) {
-			return LegionaryRank.PLAYER_KILL_POINTS;
+			return LegionaryRank.PAYING;
 		}
 		// Enemy covers every hostile monster; NeutralMob cuts the neutrals inside
 		// it (Enderman, ZombifiedPiglin) out, so they pay nothing like animals.
-		if (victim instanceof Enemy && !(victim instanceof NeutralMob)) {
-			return LegionaryRank.pointsForMonsterKillingBlow(victim.getMaxHealth());
-		}
-		return 0;
+		return victim instanceof Enemy && !(victim instanceof NeutralMob)
+				? LegionaryRank.PAYING : LegionaryRank.FREE;
 	}
 
 	/** The attacker shape both hooks share: a direct player melee hit on someone else. */
@@ -122,7 +120,7 @@ final class MeleeHook {
 	 * lethal hit skips only the settle.
 	 */
 	private static void resolveAttackerHit(ServerPlayer attacker, Entity entity, double basis,
-			float damageTaken, long now, boolean lethal, int victimRankPoints) {
+			float damageTaken, long now, boolean lethal, boolean victimPaysRank) {
 		ClassDefinition atkDef = PlayerClassAccess.of(attacker).currentDefinition();
 		// Classless hits settle the universal dice and cost no transient state (ADR-0005):
 		// the plan and the settle both read a null runtime as "no abilities to move".
@@ -135,11 +133,11 @@ final class MeleeHook {
 				? () -> InfusedClasses.runtime(v2) : null;
 		// The plan resolves the whole hit: it decides in field order and settles the
 		// runtime movements in the same order, returning exactly what this entry lands.
-		MeleePlan.Landed landed = MeleePlan.resolve(atkDef, atkRuntime, victimDef, victimRt, basis, lethal, now, roll, victimRankPoints);
+		MeleePlan.Landed landed = MeleePlan.resolve(atkDef, atkRuntime, victimDef, victimRt, basis, lethal, now, roll, victimPaysRank);
 		// The verdict's cue lands once per hit, classless included: a crit replays the
 		// vanilla cue, a betrayal gets its own crack.
 		CritCue.apply(attacker, entity, landed.verdict());
-		// The plan banked killing-blow points: the settled total writes back to the
+		// The plan banked damage points: the settled total writes back to the
 		// persisted choice at once, so the climb survives logout even mid-session;
 		// no announcement or sound rides it.
 		if (landed.bankedRankPoints() > 0 && atkRuntime != null) {

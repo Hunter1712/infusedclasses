@@ -157,8 +157,8 @@ class MeleePlanTest {
 		PlayerRuntime runtime = inStanceAt(RotateAbility.Stance.SCUTUM, LegionaryRank.OPTIO_AT - 1);
 		assertEquals(0.85, dealOf(legionary(), runtime, 0), 1e-9);
 
-		// The killing blow that crosses the gate: the next read is Optio, same stance.
-		runtime.addRankPoints(1);
+		// The hit that crosses the gate: the next read is Optio, same stance.
+		runtime.addRankPoints(1.0, 0);
 		assertEquals(RotateAbility.Stance.SCUTUM, runtime.state(0).stance());
 		assertEquals(RotateAbility.SCUTUM_DEAL_MULT, dealOf(legionary(), runtime, 0), 1e-9);
 	}

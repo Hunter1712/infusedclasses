@@ -80,18 +80,21 @@ turn off.
 
 ### Rank (Tiro, Optio, Centurion)
 
-Your stance numbers grow with your rank. You start as a **Tiro**. Land
-the killing blow with melee to earn rank points:
+Your stance numbers grow with your rank. You start as a **Tiro**. Deal
+melee damage to earn rank points:
 
-- A monster kill gives points by its health: 1 point per 20 health, at
-  least 1 point, with no limit.
-- A player kill gives 5 points.
-- Animals and other peaceful mobs give 0 points.
+- 1 point for every 10 damage you deal. Bonus damage counts too.
+- Damage to monsters and players pays. Damage to animals and other
+  peaceful mobs pays 0.
 
-At 20 total points you become an **Optio**. At 50 points you become a
+At 60 total points you become an **Optio**. At 200 points you become a
 **Centurion**, and points stop. Each rank makes both stances stronger.
-Rank-up applies at once, even in your current stance. There is no
-announcement or sound.
+Rank changes apply at once, even in your current stance. There is no
+message or sound when your rank changes.
+
+If you deal no damage for 2 minutes, you start losing 1 point every
+10 seconds. This can drop your rank. Points do not go down while you
+are logged out.
 
 Your rank and points are saved when you log out. Dying or changing class
 starts you back at Tiro with 0 points.

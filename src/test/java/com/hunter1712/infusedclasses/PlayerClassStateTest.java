@@ -54,30 +54,31 @@ class PlayerClassStateTest {
 		PlayerClasses classes = new PlayerClasses();
 
 		classes.trySetClass(ClassRegistry.LEGIONARY);
-		classes.readRankPoints(35);
+		classes.readRankPoints(137.5);
 
-		assertEquals(35, classes.rankPoints());
+		// Fractions survive exactly: a relog never loses the inside points.
+		assertEquals(137.5, classes.rankPoints(), 1e-9);
 		assertEquals(LegionaryRank.OPTIO, LegionaryRank.forPoints(classes.rankPoints()));
 
-		classes.readRankPoints(-5);
-		assertEquals(0, classes.rankPoints());
+		classes.readRankPoints(-5.0);
+		assertEquals(0.0, classes.rankPoints(), 1e-9);
 	}
 
 	@Test
 	void deathResetsRankAndClassChangeStartsAtTiro() {
 		PlayerClasses oldClasses = new PlayerClasses();
 		oldClasses.trySetClass(ClassRegistry.LEGIONARY);
-		oldClasses.setRankPoints(35);
+		oldClasses.setRankPoints(137.5);
 		PlayerClasses newClasses = new PlayerClasses();
 
 		newClasses.copyFrom(oldClasses);
-		assertEquals(0, newClasses.rankPoints());
+		assertEquals(0.0, newClasses.rankPoints(), 1e-9);
 
-		newClasses.setRankPoints(35);
+		newClasses.setRankPoints(137.5);
 		newClasses.trySetClass(ClassRegistry.JUGGERNAUT);
-		assertEquals(0, newClasses.rankPoints());
+		assertEquals(0.0, newClasses.rankPoints(), 1e-9);
 
 		newClasses.trySetClass(ClassRegistry.LEGIONARY);
-		assertEquals(0, newClasses.rankPoints());
+		assertEquals(0.0, newClasses.rankPoints(), 1e-9);
 	}
 }

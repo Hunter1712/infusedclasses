@@ -42,8 +42,8 @@ class LegionaryTest {
 		assertFalse(copy.contains("next hit"));
 		// The rank table rides the same numbers the behaviour reads.
 		assertTrue(copy.contains("Tiro: Gladius x1.05 damage"));
-		assertTrue(copy.contains("Optio (20 points)"));
-		assertTrue(copy.contains("Centurion (50)"));
+		assertTrue(copy.contains("Optio (60 points)"));
+		assertTrue(copy.contains("Centurion (200)"));
 		assertTrue(copy.contains("x" + ConditionalPassive.amount(AequilibriumAbility.DEAL_MULT)
 				+ " damage"));
 		assertTrue(copy.contains("+" + ConditionalPassive.amount(AequilibriumAbility.PLATE_BONUS) + " armor"));

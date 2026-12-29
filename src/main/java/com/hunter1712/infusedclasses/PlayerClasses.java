@@ -15,7 +15,7 @@ public final class PlayerClasses {
 	public static final String RANK_POINTS_KEY = "LegionaryRankPoints";
 
 	private String classId;
-	private int rankPoints;
+	private double rankPoints;
 
 	public String classId() {
 		return classId;
@@ -25,24 +25,24 @@ public final class PlayerClasses {
 		return classId != null;
 	}
 
-	/** Persisted Legionary rank points: they survive logout, never a death or a class change. */
-	public int rankPoints() {
+	/** Persisted Legionary rank points (fractional, as earned): they survive logout, never a death or a class change. */
+	public double rankPoints() {
 		return rankPoints;
 	}
 
 	/** Sets the persisted rank points, floored at zero so a stale total can never read negative. */
-	public void setRankPoints(int points) {
-		rankPoints = Math.max(0, points);
+	public void setRankPoints(double points) {
+		rankPoints = Math.max(0.0, points);
 	}
 
 	/** Reads the persisted rank total on login; a missing key reads as a fresh Legionary. */
-	public void readRankPoints(int points) {
-		rankPoints = Math.max(0, points);
+	public void readRankPoints(double points) {
+		rankPoints = Math.max(0.0, points);
 	}
 
 	/** Rank points reset to Tiro at 0: death and changing away from Legionary both land here. */
 	public void resetRank() {
-		rankPoints = 0;
+		rankPoints = 0.0;
 	}
 
 	public void readId(String id) {

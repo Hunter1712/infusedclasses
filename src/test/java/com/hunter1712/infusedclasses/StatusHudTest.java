@@ -168,7 +168,7 @@ class StatusHudTest {
 		// Flipping arms nothing: the Rotate line is its word alone, and the rank
 		// rides beside the stance word as the second chip.
 		assertEquals(1, row(snap.build(), 1).chips().size());
-		assertEquals(new StatusHud.Chip("Tiro 7/20", "", true, true), row(snap.build(), 0).chips().get(1));
+		assertEquals(new StatusHud.Chip("Tiro . 7", "", true, true), row(snap.build(), 0).chips().get(1));
 	}
 
 	@Test

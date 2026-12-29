@@ -59,8 +59,8 @@ public record PlayerStatusPayload(
 		return state.rouletteOutcome();
 	}
 
-	/** Persisted Legionary rank total, mirrored into the runtime state: 0 off the Legionary. */
-	public int rankPoints() {
+	/** Persisted Legionary rank total (fractional), mirrored into the runtime state: 0 off the Legionary. */
+	public double rankPoints() {
 		return state.rankPoints();
 	}
 
@@ -112,7 +112,7 @@ public record PlayerStatusPayload(
 		buf.writeLong(p.bar().graceStampMs());
 		writeStance(buf, p.state().stance());
 		buf.writeDouble(p.state().hotHand());
-		buf.writeInt(p.rankPoints());
+		buf.writeDouble(p.rankPoints());
 	}
 
 	/** Reads what {@link #encode} writes, in the same order; ProtocolTest's populated round trip pins the two. */
@@ -128,7 +128,7 @@ public record PlayerStatusPayload(
 		long graceStamp = buf.readLong();
 		RotateAbility.Stance stance = readStance(buf);
 		double hotHand = buf.readDouble();
-		int rankPoints = buf.readInt();
+		double rankPoints = buf.readDouble();
 		PlayerRuntime.State state = new PlayerRuntime.State(lanes, outcome, stance, hotHand, rankPoints);
 		return new PlayerStatusPayload(classId, state,
 				new PlayerRuntime.BarRead(momentumStacks, graceRemaining, graceStamp));

@@ -27,10 +27,10 @@ compilation silently.
       itself (e.g. a ×1.25 crit on a wood sword): health drops by hit
       plus bonus, with one sound, hurt flash and knockback, and later
       hits still compare against the combined total
-- [ ] Legionary rank: a melee killing blow shows the point climb on the
-      next tick with no announcement or sound; animals and neutrals pay
-      nothing; dying, relogging, and changing class reset or restore
-      rank as saved
+- [ ] Legionary rank: melee damage moves the HUD climb on the next tick
+      with no message or sound; animals and neutrals pay nothing; idle
+      2 minutes then points fall 1 per 10 seconds; dying, relogging,
+      and changing class reset or restore rank as saved
 
 ## After playing
 

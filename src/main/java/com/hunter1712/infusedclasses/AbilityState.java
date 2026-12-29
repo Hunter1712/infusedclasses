@@ -6,14 +6,17 @@ package com.hunter1712.infusedclasses;
  * all die with the session. Stance and band hold no clock; Hot Hand carries its own
  * decay stamps, read and bled by {@link PlayerRuntime} the same way passive stacks
  * are. Rank points mirror the persisted total here so the status reads answer from
- * one shape; the choice module owns the saved truth.
+ * one shape; the choice module owns the saved truth. The last-dealt stamp and the
+ * decay clock are session state, so the idle grace restarts on login.
  */
 final class AbilityState {
 	private RotateAbility.Stance stance = RotateAbility.Stance.SCUTUM;
 	private RouletteAbility.Outcome rouletteOutcome = null;
 	private double hotHand = 0.0;
 	private long hotHandNextDecayAt = 0L;
-	private int rankPoints = 0;
+	private double rankPoints = 0.0;
+	private long rankLastDealtAt = 0L;
+	private long rankNextDecayAt = 0L;
 	private boolean rankPointsSeeded = false;
 
 	RotateAbility.Stance stance() {
@@ -36,7 +39,7 @@ final class AbilityState {
 		return hotHand;
 	}
 
-	int rankPoints() {
+	double rankPoints() {
 		return rankPoints;
 	}
 
@@ -45,30 +48,66 @@ final class AbilityState {
 	}
 
 	/** Mirrors the persisted total into this session: the first seed per lifetime answers, later ones are a no-op. */
-	void seedRankPoints(int points) {
+	void seedRankPoints(double points) {
 		if (rankPointsSeeded) {
 			return;
 		}
-		rankPoints = Math.max(0, points);
+		rankPoints = Math.max(0.0, points);
 		rankPointsSeeded = true;
 	}
 
-	/** Banks killing-blow points, stopping at the top of the climb where points stop. */
-	void addRankPoints(int points) {
+	/**
+	 * Banks one hit's damage-dealt points, stopping at the top of the climb, and
+	 * restarts the idle grace: dealing damage is what keeps decay away. A zero
+	 * amount banks nothing and stamps nothing.
+	 */
+	void addRankPoints(double points, long now) {
 		if (points <= 0) {
 			return;
 		}
 		rankPoints = Math.min(LegionaryRank.CENTURION_AT, rankPoints + points);
+		rankLastDealtAt = now;
+		rankNextDecayAt = now + LegionaryRank.DECAY_GRACE_MS;
+	}
+
+	/**
+	 * The tick's rank bleed: past the grace, one point per 10 idle seconds, all
+	 * owed time at once, floored at 0. Returns how much was lost, so the caller
+	 * can write the decayed total back to the persisted choice.
+	 */
+	double decayRank(long now) {
+		if (rankPoints <= 0) {
+			return 0.0;
+		}
+		if (rankNextDecayAt <= 0) {
+			// Seeded points start their grace on the first tick of the session:
+			// login restarts the clock, so no offline decay is ever owed.
+			rankNextDecayAt = now + LegionaryRank.DECAY_GRACE_MS;
+			return 0.0;
+		}
+		if (now <= rankNextDecayAt) {
+			return 0.0;
+		}
+		long overdue = now - rankNextDecayAt;
+		double owed = ((overdue + 9_999L) / 10_000L) * LegionaryRank.DECAY_PER_10S;
+		double lost = Math.min(rankPoints, owed);
+		rankPoints -= lost;
+		rankNextDecayAt = rankPoints <= 0 ? 0L : rankNextDecayAt + (long) (owed / LegionaryRank.DECAY_PER_10S) * 10_000L;
+		return lost;
 	}
 
 	/** Rank points back to Tiro at 0: death and a class change both start over. */
 	void resetRank() {
-		rankPoints = 0;
+		rankPoints = 0.0;
+		rankLastDealtAt = 0L;
+		rankNextDecayAt = 0L;
 	}
 
 	/** Rank and seed flag together back to a fresh Legionary: the respawn half of the reset. */
 	void clearRank() {
-		rankPoints = 0;
+		rankPoints = 0.0;
+		rankLastDealtAt = 0L;
+		rankNextDecayAt = 0L;
 		rankPointsSeeded = false;
 	}
 

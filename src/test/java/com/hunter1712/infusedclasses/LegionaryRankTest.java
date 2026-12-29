@@ -6,95 +6,133 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Legionary rank decisions: the climb's points, gates and HUD words, decided pure so
- * the persisted choice, the melee hook and the status stack all read one table.
+ * Legionary rank decisions: the climb's points, gates, idle decay and HUD words,
+ * decided pure so the persisted choice, the melee plan and the status stack all
+ * read one table.
  */
 class LegionaryRankTest {
 	@Test
 	void rankReadsFromTotalPointsAtTheGates() {
 		assertEquals(LegionaryRank.TIRO, LegionaryRank.forPoints(0));
-		assertEquals(LegionaryRank.TIRO, LegionaryRank.forPoints(19));
-		assertEquals(LegionaryRank.OPTIO, LegionaryRank.forPoints(20));
-		assertEquals(LegionaryRank.OPTIO, LegionaryRank.forPoints(49));
-		assertEquals(LegionaryRank.CENTURION, LegionaryRank.forPoints(50));
+		assertEquals(LegionaryRank.TIRO, LegionaryRank.forPoints(59.4));
+		assertEquals(LegionaryRank.OPTIO, LegionaryRank.forPoints(60));
+		assertEquals(LegionaryRank.OPTIO, LegionaryRank.forPoints(199.9));
+		assertEquals(LegionaryRank.CENTURION, LegionaryRank.forPoints(200));
 		assertEquals(LegionaryRank.CENTURION, LegionaryRank.forPoints(999));
 		// A stale or corrupt total below zero still reads as the entry rank.
 		assertEquals(LegionaryRank.TIRO, LegionaryRank.forPoints(-5));
 	}
 
 	@Test
-	void monsterPointsFollowMaxHealthWithNoCap() {
-		assertEquals(1, LegionaryRank.pointsForMonsterKillingBlow(20.0F));
-		assertEquals(1, LegionaryRank.pointsForMonsterKillingBlow(39.9F));
-		assertEquals(2, LegionaryRank.pointsForMonsterKillingBlow(40.0F));
-		assertEquals(1, LegionaryRank.pointsForMonsterKillingBlow(0.5F));
-		assertEquals(1, LegionaryRank.pointsForMonsterKillingBlow(-5.0F));
-		// No per-kill cap: a 200-health boss pays the full ten.
-		assertEquals(10, LegionaryRank.pointsForMonsterKillingBlow(200.0F));
+	void pointsFollowDamageDealtOnePerTen() {
+		assertEquals(1.0, LegionaryRank.pointsForDamage(10.0), 1e-9);
+		assertEquals(0.4, LegionaryRank.pointsForDamage(4.0), 1e-9);
+		assertEquals(0.0, LegionaryRank.pointsForDamage(0.0), 1e-9);
+		assertEquals(0.0, LegionaryRank.pointsForDamage(-3.0), 1e-9);
 	}
 
 	@Test
-	void playerKillIsWorthFive() {
-		assertEquals(5, LegionaryRank.PLAYER_KILL_POINTS);
-	}
-
-	@Test
-	void hudWordsNameTheRankAndTheClimb() {
-		assertEquals("Tiro 7/20", LegionaryRank.hudText(7));
-		assertEquals("Optio 35/50", LegionaryRank.hudText(35));
-		assertEquals("Centurion MAX", LegionaryRank.hudText(50));
+	void hudWordsShowRankDotAndWholePointsHeld() {
+		assertEquals("Tiro . 7", LegionaryRank.hudText(7));
+		assertEquals("Tiro . 7", LegionaryRank.hudText(7.6));
+		assertEquals("Optio . 137", LegionaryRank.hudText(137));
+		assertEquals("Centurion . 200", LegionaryRank.hudText(200));
 		assertTrue(LegionaryRank.hudText(19).startsWith("Tiro"));
 	}
 
 	@Test
-	void killingBlowBanksRankPointsOnlyForTheLegionary() {
+	void damageBanksFractionsOnlyForTheLegionary() {
 		PlayerRuntime runtime = new PlayerRuntime();
+		runtime.seedRankPoints(0);
 
-		// A monster killing blow: 40 max health pays two points through the plan.
-		MeleePlan.resolve(legionary(), runtime, null, null, 5.0, true, 0, 0.5F, 2);
-		assertEquals(2, runtime.state(0).rankPoints());
+		// A normal 4-base-damage hit at Tiro Scutum deals 4 x 0.85 and banks
+		// 0.34 points; the fraction is kept inside (bonus damage counts).
+		MeleePlan.resolve(legionary(), runtime, null, null, 4.0, false, 0, 0.5F, LegionaryRank.PAYING);
+		assertEquals(0.34, runtime.state(0).rankPoints(), 1e-9);
 
-		// A player kill pays five more; banking stops at the top of the climb.
-		MeleePlan.resolve(legionary(), runtime, null, null, 5.0, true, 0, 0.5F,
-				LegionaryRank.PLAYER_KILL_POINTS);
-		assertEquals(7, runtime.state(0).rankPoints());
-
-		runtime.addRankPoints(1_000);
-		assertEquals(LegionaryRank.CENTURION_AT, runtime.state(0).rankPoints());
-		assertEquals("Centurion MAX", LegionaryRank.hudText(runtime.state(0).rankPoints()));
+		// A killing-blow basis banks the same way: pool lost / 10.
+		MeleePlan.resolve(legionary(), runtime, null, null, 6.0, true, 1_000, 0.5F, LegionaryRank.PAYING);
+		assertEquals(0.94, runtime.state(0).rankPoints(), 1e-9);
 	}
 
 	@Test
-	void nonLethalAndOtherClassKillsBankNothing() {
+	void nonPayingTargetsAndOtherClassesBankNothing() {
 		PlayerRuntime legionary = new PlayerRuntime();
-		// A kill that took no damage (a raised shield ate the hit) banks nothing:
-		// AFTER_DEATH never fires for it, and the plan's rank leg stays shut.
-		MeleePlan.resolve(legionary(), legionary, null, null, 0.0, false, 0, 0.5F, 2);
-		assertEquals(0, legionary.state(0).rankPoints());
-		// A non-lethal hit banks nothing either, whatever the victim was worth.
-		MeleePlan.resolve(legionary(), legionary, null, null, 4.0, false, 0, 0.5F, 2);
-		assertEquals(0, legionary.state(0).rankPoints());
+		// A shield-eaten hit deals no damage and banks nothing.
+		MeleePlan.resolve(legionary(), legionary, null, null, 0.0, false, 0, 0.5F, LegionaryRank.PAYING);
+		assertEquals(0.0, legionary.state(0).rankPoints(), 1e-9);
+		// Damage to a non-paying target (animal, neutral) banks nothing.
+		MeleePlan.resolve(legionary(), legionary, null, null, 4.0, false, 0, 0.5F, LegionaryRank.FREE);
+		assertEquals(0.0, legionary.state(0).rankPoints(), 1e-9);
 
 		PlayerRuntime juggernaut = new PlayerRuntime();
-		MeleePlan.resolve(juggernaut(), juggernaut, null, null, 5.0, true, 0, 0.5F, 2);
-		assertEquals(0, juggernaut.state(0).rankPoints());
+		MeleePlan.resolve(juggernaut(), juggernaut, null, null, 10.0, false, 0, 0.5F, LegionaryRank.PAYING);
+		assertEquals(0.0, juggernaut.state(0).rankPoints(), 1e-9);
 
 		PlayerRuntime classless = new PlayerRuntime();
-		MeleePlan.resolve(null, classless, null, null, 5.0, true, 0, 0.5F, 2);
-		assertEquals(0, classless.state(0).rankPoints());
+		MeleePlan.resolve(null, classless, null, null, 10.0, false, 0, 0.5F, LegionaryRank.PAYING);
+		assertEquals(0.0, classless.state(0).rankPoints(), 1e-9);
+	}
+
+	@Test
+	void idleDecayStartsAfterTheGraceAndCanDropRanks() {
+		PlayerRuntime runtime = new PlayerRuntime();
+		runtime.seedRankPoints(65);
+
+		// The first tick arms the grace (login restarts it, so no offline decay
+		// is ever owed); inside the grace nothing is lost.
+		runtime.decayRank(0);
+		runtime.decayRank(119_000);
+		assertEquals(65, runtime.state(0).rankPoints(), 1e-9);
+
+		// The grace moment itself loses nothing; the first point lands 10
+		// seconds past it, one per 10 seconds after that.
+		runtime.decayRank(120_000);
+		assertEquals(65, runtime.state(0).rankPoints(), 1e-9);
+		runtime.decayRank(129_999);
+		assertEquals(64, runtime.state(0).rankPoints(), 1e-9);
+		runtime.decayRank(130_000);
+		assertEquals(64, runtime.state(0).rankPoints(), 1e-9);
+		runtime.decayRank(140_000);
+		assertEquals(63, runtime.state(0).rankPoints(), 1e-9);
+		// 60 seconds more: five whole points, dropping below the Optio gate to Tiro.
+		runtime.decayRank(190_000);
+		assertEquals(58, runtime.state(0).rankPoints(), 1e-9);
+		assertEquals(LegionaryRank.TIRO, LegionaryRank.forPoints(runtime.state(0).rankPoints()));
+
+		// Dealing damage restarts the grace: the bleed clock starts again.
+		runtime.addRankPoints(12.0, 200_000);
+		assertEquals(70, runtime.state(0).rankPoints(), 1e-9);
+		runtime.decayRank(319_999);
+		assertEquals(70, runtime.state(0).rankPoints(), 1e-9);
+		runtime.decayRank(330_000);
+		assertEquals(69, runtime.state(0).rankPoints(), 1e-9);
+	}
+
+	@Test
+	void decayFloorsAtZeroAndBankingStopsAtTheTop() {
+		PlayerRuntime runtime = new PlayerRuntime();
+		runtime.seedRankPoints(3);
+		runtime.decayRank(0);
+		runtime.decayRank(10_000_000);
+		assertEquals(0.0, runtime.state(0).rankPoints(), 1e-9);
+
+		runtime.addRankPoints(1_000.0, 0);
+		assertEquals(LegionaryRank.CENTURION_AT, runtime.state(0).rankPoints(), 1e-9);
+		assertEquals("Centurion . 200", LegionaryRank.hudText(runtime.state(0).rankPoints()));
 	}
 
 	@Test
 	void seededPointsSurviveToTheNextLifetimeAndResetClearsThem() {
 		PlayerRuntime runtime = new PlayerRuntime();
-		runtime.seedRankPoints(35);
+		runtime.seedRankPoints(137.5);
 		// The first seed per lifetime answers; a later one never re-banks.
-		runtime.seedRankPoints(35);
-		assertEquals(35, runtime.state(0).rankPoints());
-		assertEquals("Optio 35/50", LegionaryRank.hudText(runtime.state(0).rankPoints()));
+		runtime.seedRankPoints(137.5);
+		assertEquals(137.5, runtime.state(0).rankPoints(), 1e-9);
+		assertEquals("Optio . 137", LegionaryRank.hudText(runtime.state(0).rankPoints()));
 
 		runtime.resetAll();
-		assertEquals(0, runtime.state(0).rankPoints());
+		assertEquals(0.0, runtime.state(0).rankPoints(), 1e-9);
 	}
 
 	@Test
@@ -104,7 +142,7 @@ class LegionaryRankTest {
 		PlayerStatusPayload status = PlayerStatusPayload.of(legionary(), runtime, runtime.state(0), 0);
 
 		java.util.List<StatusHud.Row> rows = StatusHud.rows(status, 0);
-		assertEquals("Tiro 7/20", rows.get(0).chips().get(1).label());
+		assertEquals("Tiro . 7", rows.get(0).chips().get(1).label());
 	}
 
 	private static ClassDefinition legionary() {

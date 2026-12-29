@@ -59,10 +59,10 @@ public final class MeleePlan {
 	 */
 	public record HitPlan(boolean bump, double gain, double priceOnslaught, double bank,
 			double deal, double take, double combined, CritRoll.Result dice,
-			ConditionalPassive bar, int rankPoints) {
+			ConditionalPassive bar, double rankPoints) {
 		/** The plan of a hit that earned nothing: no peek, no verdict, neutral mults. */
 		static HitPlan none() {
-			return new HitPlan(false, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, CritRoll.Result.NONE, null, 0);
+			return new HitPlan(false, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, CritRoll.Result.NONE, null, 0.0);
 		}
 	}
 
@@ -71,7 +71,7 @@ public final class MeleePlan {
 	 * and the rank points this hit banked — 0 when the plan decided no climb, so the
 	 * entry never re-derives the plan's rank gate.
 	 */
-	public record Landed(CritRoll.Verdict verdict, double combined, int bankedRankPoints) {
+	public record Landed(CritRoll.Verdict verdict, double combined, double bankedRankPoints) {
 	}
 
 	/**
@@ -84,20 +84,16 @@ public final class MeleePlan {
 	 * the universal crit rule. Every landed hit rolls for every class, classless
 	 * included. The stamped mults price what the settle lands, not this reported basis.
 	 */
-	/** A normal hit's plan: no killing blow, so no rank points ride it. */
+	/** A normal hit's plan: rank points ride the damage dealt itself. */
 	static HitPlan planHit(ClassDefinition atkDef, PlayerRuntime atkRuntime, ClassDefinition victimDef,
 			Supplier<PlayerRuntime> victimRuntime, double basis, boolean lethal, long now, float roll) {
-		return planHit(atkDef, atkRuntime, victimDef, victimRuntime, basis, lethal, now, roll, 0);
+		return planHit(atkDef, atkRuntime, victimDef, victimRuntime, basis, lethal, now, roll, LegionaryRank.PAYING);
 	}
 
-	/** A killing blow's plan: the victim's rank points ride the settle, valued by the hook. */
+	/** A hit's plan: the hook marks whether the victim pays rank points at all. */
 	static HitPlan planHit(ClassDefinition atkDef, PlayerRuntime atkRuntime, ClassDefinition victimDef,
-			Supplier<PlayerRuntime> victimRuntime, double basis, boolean lethal, long now, float roll, int victimRankPoints) {
-		// Rank points only ride a killing blow by the Legionary: a blocked hit never
-		// reaches AFTER_DEATH, and a non-Legionary never climbs. The victim's value
-		// rides in from the hook, so a huge capped bank still stops at the top.
-		int rankPoints = basis > 0 && lethal && climbsRank(atkDef) ? victimRankPoints : 0;
-		if (basis <= 0 && rankPoints == 0) {
+			Supplier<PlayerRuntime> victimRuntime, double basis, boolean lethal, long now, float roll, boolean victimPaysRank) {
+		if (basis <= 0) {
 			return HitPlan.none();
 		}
 		PlayerRuntime.State state = atkRuntime == null ? null : atkRuntime.state(now);
@@ -122,6 +118,10 @@ public final class MeleePlan {
 				? dealt / OnslaughtAbility.DAMAGE_PER_STACK : 0.0;
 		// The gain reads the bar's own earn rate, so copy and behaviour cannot drift apart.
 		double gain = bar == null ? 0.0 : dealt * bar.amountFor(Trigger.ON_HIT_DEALT);
+		// Rank follows damage dealt like every other earner (ADR-0040): the Legionary
+		// banking on a paying victim only; a free victim banks nothing.
+		double rankPoints = climbsRank(atkDef) && victimPaysRank
+				? LegionaryRank.pointsForDamage(dealt) : 0.0;
 		return new HitPlan(bump, gain, priceOnslaught,
 				dealt / CritRule.DAMAGE_PER_POINT, deal, take, combined, dice, bar, rankPoints);
 	}
@@ -134,16 +134,16 @@ public final class MeleePlan {
 	 * one seam between the plan and the entry, so nothing lands a hit that was not
 	 * resolved. A hit that took no damage resolves the empty plan and moves nothing.
 	 */
-	/** A normal hit: no killing blow, so no rank points ride it. */
+	/** A normal hit: rank points ride the damage dealt itself. */
 	public static Landed resolve(ClassDefinition atkDef, PlayerRuntime atkRuntime, ClassDefinition victimDef,
 			Supplier<PlayerRuntime> victimRuntime, double basis, boolean lethal, long now, float roll) {
-		return resolve(atkDef, atkRuntime, victimDef, victimRuntime, basis, lethal, now, roll, 0);
+		return resolve(atkDef, atkRuntime, victimDef, victimRuntime, basis, lethal, now, roll, LegionaryRank.PAYING);
 	}
 
-	/** A killing blow: the victim's rank points ride the settle, valued by the hook. */
+	/** A hit: the hook marks whether the victim pays rank points at all. */
 	public static Landed resolve(ClassDefinition atkDef, PlayerRuntime atkRuntime, ClassDefinition victimDef,
-			Supplier<PlayerRuntime> victimRuntime, double basis, boolean lethal, long now, float roll, int victimRankPoints) {
-		HitPlan plan = planHit(atkDef, atkRuntime, victimDef, victimRuntime, basis, lethal, now, roll, victimRankPoints);
+			Supplier<PlayerRuntime> victimRuntime, double basis, boolean lethal, long now, float roll, boolean victimPaysRank) {
+		HitPlan plan = planHit(atkDef, atkRuntime, victimDef, victimRuntime, basis, lethal, now, roll, victimPaysRank);
 		settle(atkRuntime, atkDef, plan, now);
 		return new Landed(plan.dice().verdict(), plan.combined(), plan.rankPoints());
 	}
@@ -167,7 +167,7 @@ public final class MeleePlan {
 			}
 		}
 		if (plan.rankPoints() > 0) {
-			runtime.addRankPoints(plan.rankPoints());
+			runtime.addRankPoints(plan.rankPoints(), now);
 		}
 		if (plan.priceOnslaught() > 0 && plan.bar() != null) {
 			// The Onslaught price: the plan's damage-based amount per landed hit, and a
