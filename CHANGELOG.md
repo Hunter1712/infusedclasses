@@ -8,17 +8,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
-- Gambler crits are capped lower: +10% crit chance per Hot Hand point (was
-  +15%), locked at 60% (was 95%), so a crit peaks instead of staying permanent.
-- Earnings now follow damage dealt (ADR-0038): Momentum gains 1 stack per
-  10 damage, Onslaught hits cost 1 stack per 5 damage, and Hot Hand points
-  grow the same way. Swing charge no longer scales them, so bare hands no
-  longer out-fill a sword. A killing blow earns by the health and absorption
-  the target had left.
-- Every landed hit counts (ADR-0037's part gain stands; the charge scaling
-  above supersedes its numbers): a weak swing can crit, being hit gives no
-  stacks, Streak is Hot Hand (decays after 5 seconds with no hit), and counts
-  show one decimal.
 - Player text now uses simple English (ADR-0036): the guide, the read-me,
   the store listing, and in-game descriptions (class card, status display,
   chat lines) are rewritten for new players. Ability and mechanic names
@@ -56,6 +45,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   suggestions are `SuggestLiteralString` literals (raw lambdas crash world
   load). Loader pin moves to 0.20.1 (Fabric API 0.170.1 requires loader
   `>=0.20.0`).
+
+## [0.6.1] - 2026-12-29
+
+### Changed
+- Gambler crits are capped lower: +10% crit chance per Hot Hand point (was
+  +15%), locked at 60% (was 95%), so a crit peaks instead of staying permanent.
+- Earnings now follow damage dealt (ADR-0038): Momentum gains 1 stack per
+  10 damage, Onslaught hits cost 1 stack per 5 damage, and Hot Hand points
+  grow the same way. Swing charge no longer scales them, so bare hands no
+  longer out-fill a sword. A killing blow earns by the health and absorption
+  the target had left.
+- Every landed hit counts (ADR-0037's part gain stands; the charge scaling
+  above supersedes its numbers): a weak swing can crit, being hit gives no
+  stacks, Streak is Hot Hand (decays after 5 seconds with no hit), and counts
+  show one decimal.
 
 ## [0.6.0] - 2026-11-02
 
