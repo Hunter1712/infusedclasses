@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- Gambler crits are capped lower: +10% crit chance per Hot Hand point (was
+  +15%), locked at 60% (was 95%), so a crit peaks instead of staying permanent.
 - Earnings now follow damage dealt (ADR-0038): Momentum gains 1 stack per
   10 damage, Onslaught hits cost 1 stack per 5 damage, and Hot Hand points
   grow the same way. Swing charge no longer scales them, so bare hands no

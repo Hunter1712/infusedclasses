@@ -451,9 +451,9 @@ Hot Hand reset target cannot drift from the chance base.
 _Avoid_: crit config, dice passive
 
 **Crooked Dice**:
-The Gambler's crit rule: 15% crit at ×1.5, 5% betrayal at ×0.5, +15
-percentage points of crit chance per Hot Hand point. The crit band locks at 95%
-from 5.3 points; betrayal stays 5% forever.
+The Gambler's crit rule: 15% crit at ×1.5, 5% betrayal at ×0.5, +10
+percentage points of crit chance per Hot Hand point. The crit band locks at 60%
+from 4.5 points; betrayal stays 5% forever.
 _Avoid_: luck passive
 
 **Betrayal**:
@@ -462,9 +462,9 @@ deal ×0.5. It never grows and is never removable, and it still feeds Hot Hand.
 _Avoid_: backlash, mishap
 
 **Hot Hand** (`CritRule`, `AbilityState`):
-The Gambler's ramp, replacing Streak (ADR-0037): +15 percentage points of crit chance per
+The Gambler's ramp, replacing Streak (ADR-0037): +10 percentage points of crit chance per
 point. A non-crit hit adds 1 point per 10 damage dealt (a betrayal counts as one, by the damage it dealt; a killing blow banks by pool lost); any crit
-resets it to 0. Points stop at the cap (5.3, where the band locks at 95%) — no over-bank.
+resets it to 0. Points stop at the cap (4.5, where the band locks at 60%) — no over-bank.
 After 5s without a hit the points decay 1.0 per second (the shared decay rule; all owed time
 lost at once), wiped by class switch, respawn and relog. Shown as a part number with one decimal.
 _Avoid_: charge, counter, streak

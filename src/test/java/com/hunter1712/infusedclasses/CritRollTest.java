@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * Crit roll decisions: one landed hit's verdict, with boundary rolls and no random
  * source. The universal baseline and the Gambler's Crooked Dice are both pinned,
- * including the Hot Hand bands, the 95/5 lock and the All In lift.
+ * including the Hot Hand bands, the 60% lock and the All In lift.
  */
 class CritRollTest {
 	private static final CritRule UNIVERSAL = CritRule.universal();
@@ -77,19 +77,21 @@ class CritRollTest {
 
 	@Test
 	void hotHandLoadsTheCritBandAndLocksAtTheCap() {
-		// 3 points: the crit band tops out at 0.65.
-		assertEquals(CritRoll.Verdict.CRIT, roll(DICE, 3.0, 0.64F).verdict());
-		assertEquals(CritRoll.Verdict.NORMAL, roll(DICE, 3.0, 0.66F).verdict());
+		// 3 points at +10pp each: the crit band tops out at 0.05 + 0.45 = 0.50.
+		assertEquals(CritRoll.Verdict.CRIT, roll(DICE, 3.0, 0.49F).verdict());
+		assertEquals(CritRoll.Verdict.NORMAL, roll(DICE, 3.0, 0.51F).verdict());
 
-		// A part point loads part of the band: 0.65 points top the crit band at 0.2975.
-		assertEquals(CritRoll.Verdict.CRIT, roll(DICE, 0.65, 0.29F).verdict());
-		assertEquals(CritRoll.Verdict.NORMAL, roll(DICE, 0.65, 0.30F).verdict());
+		// A part point loads part of the band: 0.65 points top the crit band at 0.265.
+		assertEquals(CritRoll.Verdict.CRIT, roll(DICE, 0.65, 0.26F).verdict());
+		assertEquals(CritRoll.Verdict.NORMAL, roll(DICE, 0.65, 0.27F).verdict());
 
-		// 4 points: still a normal band above 0.80; at the cap the normal band is gone.
-		assertEquals(CritRoll.Verdict.NORMAL, roll(DICE, 4.0, 0.81F).verdict());
-		assertEquals(CritRoll.Verdict.CRIT, roll(DICE, 5.0, 0.94F).verdict());
-		assertEquals(CritRoll.Verdict.CRIT, roll(DICE, DICE.hotHandCap(), 0.9999F).verdict());
-		assertEquals(CritRoll.Verdict.CRIT, roll(DICE, 9.0, 0.9999F).verdict());
+		// 4.5 points lock the band at the 60% cap; the normal band above it stays.
+		assertEquals(CritRoll.Verdict.NORMAL, roll(DICE, 4.0, 0.66F).verdict());
+		assertEquals(CritRoll.Verdict.CRIT, roll(DICE, 5.0, 0.64F).verdict());
+		assertEquals(CritRoll.Verdict.NORMAL, roll(DICE, 5.0, 0.66F).verdict());
+		assertEquals(CritRoll.Verdict.CRIT, roll(DICE, DICE.hotHandCap(), 0.64F).verdict());
+		assertEquals(CritRoll.Verdict.NORMAL, roll(DICE, DICE.hotHandCap(), 0.66F).verdict());
+		assertEquals(4.5, DICE.hotHandCap(), 1e-9);
 		// Betrayal keeps its fixed 5% forever: the lock never swallows it.
 		assertEquals(CritRoll.Verdict.BETRAYAL, roll(DICE, 9.0, 0.049F).verdict());
 	}
@@ -116,13 +118,14 @@ class CritRollTest {
 		assertEquals("On a hit: 15% chance of a critical hit for x1.5 damage. "
 				+ "5% chance of a weak hit for x0.5 damage.", DICE.crookedDiceDesc());
 		assertEquals("A non-critical hit adds 1 Hot Hand per 10 damage dealt "
-				+ "(+15% crit per point, up to 95%). "
+				+ "(+10% crit per point, up to 60%). "
 				+ "Weak hits count too. A crit resets it. "
 				+ "After 5s without a hit, you lose 1.0 per second.",
 				DICE.hotHandDesc());
 		assertTrue(DICE.hasDice());
 		assertTrue(DICE.hotHandDesc().length() <= 200, "the Hot Hand line stays short");
-		assertEquals(0.95, DICE.critChance() + DICE.hotHandStep() * DICE.hotHandCap(), 1e-9,
+		assertEquals(0.60, DICE.critChance() + DICE.hotHandStep() * DICE.hotHandCap(), 1e-9,
 				"the cap is where the band locks");
+		assertEquals(0.60, CritRoll.CRIT_CAP, 1e-9);
 	}
 }
