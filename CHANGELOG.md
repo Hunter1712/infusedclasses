@@ -14,7 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   other earner and no longer pay special
   points. After 2 idle minutes points decay 1 per 10 seconds and can
   drop ranks; logged-out time does not decay. Rank changes are silent;
-  the HUD shows `Tiro . 50` style points held.
+  the HUD shows `Tiro · 50.0` style points held.
 
 ### Added
 - Legionary rank (ADR-0039): Tiro to Optio to Centurion, earned only by

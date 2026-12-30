@@ -33,10 +33,10 @@ class LegionaryRankTest {
 
 	@Test
 	void hudWordsShowRankDotAndWholePointsHeld() {
-		assertEquals("Tiro . 7", LegionaryRank.hudText(7));
-		assertEquals("Tiro . 7", LegionaryRank.hudText(7.6));
-		assertEquals("Optio . 137", LegionaryRank.hudText(137));
-		assertEquals("Centurion . 200", LegionaryRank.hudText(200));
+		assertEquals("Tiro · 7.0", LegionaryRank.hudText(7));
+		assertEquals("Tiro · 7.6", LegionaryRank.hudText(7.6));
+		assertEquals("Optio · 137.0", LegionaryRank.hudText(137));
+		assertEquals("Centurion · 200.0", LegionaryRank.hudText(200));
 		assertTrue(LegionaryRank.hudText(19).startsWith("Tiro"));
 	}
 
@@ -128,7 +128,7 @@ class LegionaryRankTest {
 	@Test
 	void staleTotalsClampAtTheTop() {
 		// A corrupt or legacy total over the top gate reads as the top, never past it.
-		assertEquals("Centurion . 200", LegionaryRank.hudText(999.0));
+		assertEquals("Centurion · 200.0", LegionaryRank.hudText(999.0));
 		PlayerClasses classes = new PlayerClasses();
 		classes.readRankPoints(999.0);
 		assertEquals(200.0, classes.rankPoints(), 1e-9);
@@ -144,7 +144,7 @@ class LegionaryRankTest {
 
 		runtime.addRankPoints(1_000.0, 0);
 		assertEquals(LegionaryRank.CENTURION_AT, runtime.state(0).rankPoints(), 1e-9);
-		assertEquals("Centurion . 200", LegionaryRank.hudText(runtime.state(0).rankPoints()));
+		assertEquals("Centurion · 200.0", LegionaryRank.hudText(runtime.state(0).rankPoints()));
 	}
 
 	@Test
@@ -154,7 +154,7 @@ class LegionaryRankTest {
 		// The first seed per lifetime answers; a later one never re-banks.
 		runtime.seedRankPoints(137.5);
 		assertEquals(137.5, runtime.state(0).rankPoints(), 1e-9);
-		assertEquals("Optio . 137", LegionaryRank.hudText(runtime.state(0).rankPoints()));
+		assertEquals("Optio · 137.5", LegionaryRank.hudText(runtime.state(0).rankPoints()));
 
 		runtime.resetAll();
 		assertEquals(0.0, runtime.state(0).rankPoints(), 1e-9);
@@ -167,7 +167,7 @@ class LegionaryRankTest {
 		PlayerStatusPayload status = PlayerStatusPayload.of(legionary(), runtime, runtime.state(0), 0);
 
 		java.util.List<StatusHud.Row> rows = StatusHud.rows(status, 0);
-		assertEquals("Tiro . 7", rows.get(0).chips().get(1).label());
+		assertEquals("Tiro · 7.0", rows.get(0).chips().get(1).label());
 	}
 
 	private static ClassDefinition legionary() {

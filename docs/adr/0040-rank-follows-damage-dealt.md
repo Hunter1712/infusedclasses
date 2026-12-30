@@ -26,7 +26,7 @@ also had no idle pressure: once earned, points sat forever.
    ranks. No decay while logged out — the grace restarts on login and
    points save as they were. Death and class change still wipe to Tiro 0.
 4. **Silent:** no chat message or sound on rank-up or rank-down. The HUD
-   shows rank, dot, whole points held (`Tiro . 50`, `Centurion . 200`),
+   shows rank, dot, points held to one decimal (`Tiro · 50.0`, `Centurion · 200.0`),
    the same shape at every rank.
 
 ## Consequences

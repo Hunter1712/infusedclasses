@@ -21,7 +21,7 @@ to measure: they also land through the saved-pool path and skip the settle.
 Rank points follow damage dealt, like every other earner:
 
 - 1 point per 10 damage dealt by direct melee, fractions kept inside (4
-  damage = 0.4 points held; the HUD shows whole points held). Bonus damage
+  damage = 0.4 points held; the HUD shows points held to one decimal). Bonus damage
   counts on ordinary hits (crit x1.25, oath, stance mults): a stronger rank
   deals more, so it earns faster — kept deliberately. A killing blow earns
   by its pool lost, like every other earner (ADR-0038/0040); the settle
@@ -40,7 +40,7 @@ Rank points follow damage dealt, like every other earner:
   is the only signal.
 - **Persistence unchanged:** rank and points survive logout; death and a
   class change still wipe to Tiro 0 (full wipe, re-confirmed in the grill).
-- **HUD:** rank name, dot, whole points held — `Tiro . 50`, `Centurion . 200`
+- **HUD:** rank name, dot, points held to one decimal — `Tiro · 50.0`, `Centurion · 200.0`
   at the top. Same shape every rank, no MAX word.
 
 ## User Stories
@@ -82,9 +82,9 @@ Rank points follow damage dealt, like every other earner:
     so that Optio 137 returns as Optio 137.
 18. As a Legionary, I want rank-up and rank-down to be silent, so that the
     HUD is my only signal and chat stays quiet.
-19. As a Legionary, I want the HUD to read `Tiro . 50` (rank, dot, points
+19. As a Legionary, I want the HUD to read `Tiro · 50.0` (rank, dot, points
     held), so that the number means the same thing at every rank.
-20. As a Legionary, I want the top rank to read `Centurion . 200`, so that
+20. As a Legionary, I want the top rank to read `Centurion · 200.0`, so that
     the HUD shape is consistent where MAX would end it.
 21. As a Legionary, I want rank changes to apply the stance numbers at once,
     so that earning back a rank restores the stronger stance immediately.
@@ -116,8 +116,8 @@ Rank points follow damage dealt, like every other earner:
   (respawn copy resets; accepted pick resets persisted and runtime). No
   offline decay: the grace stamp is session state, so relog restarts it.
 - **Silent** — no announcement on any rank change, up or down. The HUD text
-  is the only announcement: `<Rank> . <whole points held>`, top rank
-  `Centurion . 200`.
+  is the only announcement: `<Rank> . <points held to one decimal>`, top rank
+  `Centurion · 200.0`.
 - **Copy follows the table:** rank gates in picker copy build from the
   rank constants (60/200), never literals.
 

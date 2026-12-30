@@ -65,9 +65,13 @@ public enum LegionaryRank {
 		return Math.max(0.0, damageDealt) / DAMAGE_PER_POINT;
 	}
 
-	/** HUD words: rank, dot, whole points held — the same shape at every rank, `Centurion . 200` at the top. */
+	/**
+	 * HUD words: rank, middle dot, points held to one decimal — the same shape at
+	 * every rank, `Centurion · 200.0` at the top. The middle dot matches the chip
+	 * joiner, so the rank never reads as a sentence end.
+	 */
 	public static String hudText(double points) {
-		return forPoints(points).displayName + " . " + (int) clamp(points);
+		return forPoints(points).displayName + " \u00b7 " + ConditionalPassive.oneDecimal(clamp(points));
 	}
 
 	/** The total inside the climb: floored at 0, capped at the top gate, so a stale save can never read past it. */

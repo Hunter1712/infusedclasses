@@ -95,7 +95,7 @@ message or sound when your rank changes.
 If you deal no damage for 2 minutes, you start losing 1 point every
 10 seconds. This can drop your rank. Points do not go down while you
 are logged out. The status display shows your rank and points, for
-example `Tiro . 50`.
+example `Tiro · 50.0`.
 
 Your rank and points are saved when you log out. Dying or changing class
 starts you back at Tiro with 0 points.

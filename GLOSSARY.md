@@ -281,8 +281,8 @@ shield-blocked hit pays 0. Optio opens at 60 total points, Centurion at 200, whe
 points stop. A killing blow earns by its pool lost, like Momentum (ADR-0040). After 2 minutes without dealing damage, points decay 1 per 10 seconds —
 decay can drop ranks — with no decay while logged out. Rank and points survive logout;
 death and a class change reset both to Tiro at 0. New numbers apply at once on any rank
-change, and the HUD shows rank, dot, whole points held (`Tiro . 50`,
-`Centurion . 200`) with no announcement or sound. Rank points are not stacks (see **Stack**).
+change, and the HUD shows rank, dot, points held to one decimal (`Tiro · 50.0`,
+`Centurion · 200.0`) with no announcement or sound. Rank points are not stacks (see **Stack**).
 _Avoid_: level, tier, prestige
 
 **Rotate** (`RotateAbility`):
