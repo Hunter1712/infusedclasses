@@ -22,8 +22,11 @@ every balance pass tuned two cooldowns.
    is a separate decision, not this one.
 2. **The V bind stays; the R bind goes.** The one key keeps the
    `ultimate` key id so existing keybindings survive, and the words
-   Signature and Ultimate retire with the two-slot vocabulary. The wire
-   slot enum keeps its shape with one member; a classless press fires
+   Signature and Ultimate retire with the two-slot vocabulary — player
+   copy and the controls label say "skill"; only the key id keeps the
+   old word. The slot wire carries nothing: `SlotPayload` is an empty
+   intent whose strict codec rejects any byte, so a stale client's
+   slot name fails decode instead of firing. A classless press fires
    nothing.
 3. **Kept skills keep their numbers.** Offload pays the same 5 Momentum
    on the same 10s lane; Rotate keeps its 8s lock; Roulette keeps its

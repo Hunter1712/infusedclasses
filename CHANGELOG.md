@@ -22,6 +22,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   drop ranks; logged-out time does not decay. Rank changes are silent;
   the HUD shows `Tiro · 50.0` style points held.
 
+### Added
+- Legionary rank (ADR-0039): Tiro to Optio to Centurion, earned only by
+  direct melee killing blows (monsters by health, player kills worth 5).
+  Every stance number scales with rank; Optio keeps the old numbers.
+  Rank and points survive logout; death and class change reset to Tiro.
+  The status display shows rank and points beside the stance.
+
+### Changed
 - Review fixes for the rank rework: neutral monsters pay no rank points,
   re-picking the same class resets rank like any class change, and the
   Tiro Scutum card no longer promises a toughness bonus that is zero.
@@ -66,13 +74,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `>=0.20.0`).
 
 ## [0.6.1] - 2026-12-29
-
-### Added
-- Legionary rank (ADR-0039): Tiro to Optio to Centurion, earned only by
-  direct melee killing blows (monsters by health, player kills worth 5).
-  Every stance number scales with rank; Optio keeps the old numbers.
-  Rank and points survive logout; death and class change reset to Tiro.
-  The status display shows rank and points beside the stance.
 
 ### Changed
 - Gambler crits are capped lower: +10% crit chance per Hot Hand point (was

@@ -261,8 +261,7 @@ _Avoid_: execute, heal button, second ability
 
 **Legionary** (`ClassRegistry`):
 The second playable class: `infusedclasses:legionary`, display `Legionary`,
-accent bronze `0xFFB87333`, tagline `Sword and shield`, actives Rotate and the
-Aequilibrium oath ultimate. It carries no conditional passives and no flip buffs:
+accent bronze `0xFFB87333`, tagline `Sword and shield`, active Rotate. It carries no conditional passives and no flip buffs:
 its stances are rank-scaled auras on the runtime (see **Legionary rank**), not stacks,
 and the play lives in the fired actives and the climb. Every Legionary enters in `Scutum`
 at rank **Tiro**.
@@ -371,7 +370,7 @@ post-shield amount the damage hook reports, put through armor, resistance and
 enchantments the way the hit itself paid them (`HitMitigation`), so a blocked hit
 settles nothing. The bonus hurt rides `infusedclasses:settle`, whose tag files keep
 armor, effects and shields from pricing mitigation a second time. Every attacker-side mult — chassis,
-stance, wheel, oath, window, dice — arrives as the one combined mult, so the
+stance, wheel and dice — arrives as the one combined mult, so the
 settle is the single landing point.
 Vanilla drops any same-tick
 follow-up that does not beat `lastHurt`, so the extra goes in with that memory
@@ -518,8 +517,7 @@ past its grace at 1.0 per second (and the Hot Hand points past theirs) and catch
 a price without re-stamping.
 `clear` drops one class's
 stacks; cooldowns and windows are lane-keyed (`Lane`): the one
-`arm`/`rotate`/`roulette` set arms both together, `endWindow` ends a window
-early, only an ability `fire` calls the arm set, and `resetAll` readies every lane for the
+`arm`/`rotate`/`roulette` set arms both together, only an ability `fire` calls the arm set, and `resetAll` readies every lane for the
 adapter's switch and
 respawn. Each ability names its window constant once, at its arm site; reads take only the
 clock. Callers and tests

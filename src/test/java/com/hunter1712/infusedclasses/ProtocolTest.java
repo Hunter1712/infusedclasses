@@ -11,6 +11,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class ProtocolTest {
 	@Test
@@ -87,8 +88,7 @@ class ProtocolTest {
 		try {
 			buf.writeBytes(new byte[] {0, 9});
 			buf.writeCharSequence("SIGNATURE", java.nio.charset.StandardCharsets.UTF_8);
-			org.junit.jupiter.api.Assertions.assertThrows(Exception.class,
-					() -> SlotPayload.STREAM_CODEC.decode(buf));
+			assertThrows(IllegalStateException.class, () -> SlotPayload.STREAM_CODEC.decode(buf));
 		} finally {
 			buf.release();
 		}

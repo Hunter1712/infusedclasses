@@ -6,8 +6,8 @@ import java.util.function.Predicate;
 import java.util.function.ToLongFunction;
 
 /**
- * The ability roster: one row per ability the mod fires, and the one place its lane, its
- * slot, its gating id, its word, its fire and the stack's view of it live. Consumers walk
+ * The ability roster: one row per ability the mod fires, and the one place its lane,
+ * its gating id, its word, its fire and the stack's view of it live. Consumers walk
  * the rows — {@code /class info}, the HUD's rows decision, {@link BindMorph} and
  * {@link SlotPresses} — so an ability's facts cannot drift between them. Both lane reads
  * derive from the row's {@link Lane}, so a row cannot draw one lane and count down another.
