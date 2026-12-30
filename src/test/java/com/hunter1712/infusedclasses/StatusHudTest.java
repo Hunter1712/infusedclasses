@@ -107,22 +107,21 @@ class StatusHudTest {
 	}
 
 	@Test
-	void readyJuggernautShowsTwoDimWordLanes() {
+	void readyJuggernautShowsOneDimWordLane() {
 		assertEquals(List.of(
-				new StatusHud.Row(List.of(ready(AbilityRoster.OFFLOAD.name()))),
-				new StatusHud.Row(List.of(ready(AbilityRoster.ONSLAUGHT.name())))),
+				new StatusHud.Row(List.of(ready(AbilityRoster.OFFLOAD.name())))),
 				rows(new Snap().build(), 0));
 	}
 
 	@Test
 	void coolingLanesLightUpWithWholeSecondNumbers() {
-		long[] remaining = {60_000, 59_999, 10_000, 9_999, 1_000, 999, 1};
-		String[] text = {"60s", "60s", "10s", "10s", "1s", "1s", "1s"};
+		long[] remaining = {10_000, 9_999, 1_000, 999, 1};
+		String[] text = {"10s", "10s", "1s", "1s", "1s"};
 		for (int i = 0; i < remaining.length; i++) {
-			Snap snap = new Snap().lane(Lane.ONSLAUGHT, remaining[i]);
-			assertEquals(text[i], chip(snap.build(), 1, 0).value(), "onslaught " + remaining[i] + "ms");
-			assertTrue(chip(snap.build(), 1, 0).lit());
-			assertEquals(AbilityRoster.ONSLAUGHT.name(), chip(snap.build(), 1, 0).label());
+			Snap snap = new Snap().lane(Lane.OFFLOAD, remaining[i]);
+			assertEquals(text[i], chip(snap.build(), 0, 0).value(), "offload " + remaining[i] + "ms");
+			assertTrue(chip(snap.build(), 0, 0).lit());
+			assertEquals(AbilityRoster.OFFLOAD.name(), chip(snap.build(), 0, 0).label());
 		}
 	}
 
@@ -148,14 +147,6 @@ class StatusHudTest {
 		// The rider counts with elapsed; the window expiring drops it.
 		assertEquals(rider("", "3s"), rows(snap.build(), 2_000).get(0).chips().get(1));
 		assertEquals(1, rows(snap.build(), 5_000).get(0).chips().size());
-	}
-
-	@Test
-	void onslaughtWindowRiderCountsDownUntilTheWindowEnds() {
-		Snap snap = new Snap().window(Lane.ONSLAUGHT, 15_000);
-		assertEquals(rider("", "15s"), chip(snap.build(), 1, 1));
-		assertEquals(rider("", "1s"), rows(snap.build(), 14_000).get(1).chips().get(1));
-		assertEquals(1, rows(snap.build(), 15_000).get(1).chips().size());
 	}
 
 	@Test
@@ -200,17 +191,17 @@ class StatusHudTest {
 		snap.stacks = 12;
 		snap.grace = 4_200;
 
-		assertEquals(new StatusHud.Chip(MOMENTUM, "12.0 \u00b7 5s", true, false), chip(snap.build(), 2, 0));
+		assertEquals(new StatusHud.Chip(MOMENTUM, "12.0 \u00b7 5s", true, false), chip(snap.build(), 1, 0));
 		assertEquals(new StatusHud.Chip(MOMENTUM, "12.0 \u00b7 4s", true, false),
-				rows(snap.build(), 1_000).get(2).chips().get(0));
+				rows(snap.build(), 1_000).get(1).chips().get(0));
 
 		// Part stacks show one decimal, so a fractional bar is visible currency.
 		snap.stacks = 12.6;
-		assertEquals(new StatusHud.Chip(MOMENTUM, "12.6 \u00b7 5s", true, false), chip(snap.build(), 2, 0));
+		assertEquals(new StatusHud.Chip(MOMENTUM, "12.6 \u00b7 5s", true, false), chip(snap.build(), 1, 0));
 
 		snap.stacks = 0;
 		snap.grace = 0;
-		assertEquals(2, rows(snap.build(), 0).size());
+		assertEquals(1, rows(snap.build(), 0).size());
 	}
 
 	@Test
@@ -218,17 +209,17 @@ class StatusHudTest {
 		Snap snap = new Snap();
 
 		snap.stacks = 15;
-		assertEquals(rider("Steady", ""), chip(snap.build(), 2, 1));
+		assertEquals(rider("Steady", ""), chip(snap.build(), 1, 1));
 
 		snap.stacks = 30;
-		assertEquals(rider("Braced", ""), chip(snap.build(), 2, 1));
+		assertEquals(rider("Braced", ""), chip(snap.build(), 1, 1));
 
 		snap.stacks = 45;
-		assertEquals(rider("Rooted", ""), chip(snap.build(), 2, 1));
+		assertEquals(rider("Rooted", ""), chip(snap.build(), 1, 1));
 
 		// The reserve above the top checkpoint stays Rooted.
 		snap.stacks = Momentum.MAX_STACKS;
-		assertEquals(rider("Rooted", ""), chip(snap.build(), 2, 1));
+		assertEquals(rider("Rooted", ""), chip(snap.build(), 1, 1));
 	}
 
 	@Test
@@ -236,7 +227,7 @@ class StatusHudTest {
 		Snap snap = new Snap();
 		snap.stacks = 14;
 
-		assertEquals(1, row(snap.build(), 2).chips().size());
+		assertEquals(1, row(snap.build(), 1).chips().size());
 	}
 
 	@Test
@@ -247,8 +238,8 @@ class StatusHudTest {
 		PlayerStatusPayload status = snap.build();
 
 		// The grace spent out while the snapshot still carries stacks: bare stacks, no `0s`.
-		assertEquals(new StatusHud.Chip(MOMENTUM, "12.0", true, false), rows(status, 4_200).get(2).chips().get(0));
-		assertEquals(new StatusHud.Chip(MOMENTUM, "12.0", true, false), rows(status, 9_000).get(2).chips().get(0));
+		assertEquals(new StatusHud.Chip(MOMENTUM, "12.0", true, false), rows(status, 4_200).get(1).chips().get(0));
+		assertEquals(new StatusHud.Chip(MOMENTUM, "12.0", true, false), rows(status, 9_000).get(1).chips().get(0));
 	}
 
 	@Test
@@ -257,14 +248,14 @@ class StatusHudTest {
 		snap.classId = GAMBLER;
 		snap.hotHand = 3.0;
 
-		assertEquals(new StatusHud.Chip(CritRule.HOT_HAND, "3.0", true, false), chip(snap.build(), 2, 0));
+		assertEquals(new StatusHud.Chip(CritRule.HOT_HAND, "3.0", true, false), chip(snap.build(), 1, 0));
 
 		// Part points show one decimal, like the Momentum counts.
 		snap.hotHand = 2.5;
-		assertEquals(new StatusHud.Chip(CritRule.HOT_HAND, "2.5", true, false), chip(snap.build(), 2, 0));
+		assertEquals(new StatusHud.Chip(CritRule.HOT_HAND, "2.5", true, false), chip(snap.build(), 1, 0));
 
 		snap.hotHand = 0.0;
-		assertEquals(2, rows(snap.build(), 0).size());
+		assertEquals(1, rows(snap.build(), 0).size());
 	}
 
 	@Test
@@ -277,35 +268,20 @@ class StatusHudTest {
 		Snap scutum = new Snap();
 		scutum.classId = LEGIONARY;
 		assertEquals(new StatusHud.Chip(RotateAbility.Stance.SCUTUM.displayName(), "", true, false), chip(scutum.build(), 0, 0));
-		// Stance row, signature row, ultimate row: no state rows for a Legionary.
-		assertEquals(3, rows(scutum.build(), 0).size());
+		// Stance row, skill row: no state rows for a Legionary.
+		assertEquals(2, rows(scutum.build(), 0).size());
 	}
 
 	@Test
-	void ultimateRidersAreBareNumbers() {
-		Snap oath = new Snap();
-		oath.classId = LEGIONARY;
-		oath.window(Lane.OATH, 6_000);
-		assertEquals(rider("", "6s"), chip(oath.build(), 2, 1));
-
-		Snap allIn = new Snap();
-		allIn.classId = GAMBLER;
-		allIn.window(Lane.ALL_IN, 15_000);
-		assertEquals(rider("", "15s"), chip(allIn.build(), 1, 1));
-	}
-
-	@Test
-	void slotRowsDrawTheRowsTheSlotsFire() {
-		// The Gambler's signature line is the wheel's row and its ultimate line All In's —
-		// the same shape the binds fire from, so the stack cannot draw another ability.
+	void theSkillRowDrawsTheRowTheBindFires() {
+		// The Gambler's one line is the wheel's row — the same row the bind fires from,
+		// so the stack cannot draw another ability.
 		Snap gambler = new Snap();
 		gambler.classId = GAMBLER;
 		gambler.lane(Lane.ROULETTE, 25_000);
-		gambler.lane(Lane.ALL_IN, 75_000);
 
 		assertEquals(List.of(
-				new StatusHud.Row(List.of(lane(RouletteAbility.NAME, "25s"))),
-				new StatusHud.Row(List.of(lane(AllInAbility.NAME, "75s")))),
+				new StatusHud.Row(List.of(lane(RouletteAbility.NAME, "25s")))),
 				rows(gambler.build(), 0));
 	}
 }

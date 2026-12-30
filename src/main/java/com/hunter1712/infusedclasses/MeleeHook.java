@@ -106,15 +106,13 @@ final class MeleeHook {
 
 	/**
 	 * One attacker melee hit: the plan resolves the whole hit in field order (deciding,
-	 * then settling the gain, dice movement, rank bank and Onslaught price on the
-	 * runtime), and this entry lands exactly what the resolve returned — the verdict's
-	 * cue and the combined mult (chassis, stance, wheel, oath, window and dice). The
-	 * sequence lives behind the seam so the hook cannot reorder or half-apply it. A
-	 * direct melee hit builds stacks for any class carrying an on-hit-dealt bar, by the
-	 * damage it dealt (ADR-0038), and a hit that dealt no damage earns and spends
-	 * nothing — and a hit inside a live Onslaught window pays the ultimate's mult
-	 * instead of feeding, its price by damage dealt. Classless players settle the
-	 * universal crit and nothing else: the entry draws one roll per landed hit for
+	 * then settling the gain, dice movement and rank bank on the runtime), and this
+	 * entry lands exactly what the resolve returned — the verdict's cue and the
+	 * combined mult (chassis, stance, wheel and dice). The sequence lives behind the
+	 * seam so the hook cannot reorder or half-apply it. A direct melee hit builds
+	 * stacks for any class carrying an on-hit-dealt bar, by the damage it dealt
+	 * (ADR-0038), and a hit that dealt no damage earns nothing. Classless players settle
+	 * the universal crit and nothing else: the entry draws one roll per landed hit for
 	 * every player, classless included, and sweeps draw per swept target. Self-damage
 	 * excluded by the attacker check, projectiles and spells by the direct check. A
 	 * lethal hit skips only the settle.
@@ -146,8 +144,8 @@ final class MeleeHook {
 		if (lethal) {
 			return;
 		}
-		// Every attacker-side mult folds into combined: chassis, stance, wheel, oath,
-		// window and dice, times the victim's take; the settle turns what the hook
+		// Every attacker-side mult folds into combined: chassis, stance, wheel and
+		// dice, times the victim's take; the settle turns what the hook
 		// reported into what landed and scales that once. Rank-scaled stance mults
 		// and a crit x1.25: see HitPlan.combined. A hit that took no damage lands
 		// 0 x mult, which is nothing.

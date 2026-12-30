@@ -21,9 +21,7 @@ class BalanceBudgetTest {
 	void everyConvertedDamageRowDeclaresTheIronSwordMatch() {
 		List<Double> converted = List.of(
 				Burden.DEAL_MULT,
-				RotateAbility.GLADIUS_DEAL_MULT,
-				AequilibriumAbility.DEAL_MULT,
-				OnslaughtAbility.DEAL_MULT);
+				RotateAbility.GLADIUS_DEAL_MULT);
 
 		for (double mult : converted) {
 			assertEquals(1.0 + 1.0 / IRON_SWORD_DAMAGE, mult, 0.02,
@@ -32,13 +30,11 @@ class BalanceBudgetTest {
 	}
 
 	@Test
-	void theFourConvertedRowsAgreeWithEachOther() {
+	void theConvertedRowsAgreeWithEachOther() {
 		double chassis = ClassRegistry.byId(ClassRegistry.JUGGERNAUT).chassisDealMult();
 
 		assertEquals(Burden.DEAL_MULT, chassis, 1e-9);
 		assertEquals(Burden.DEAL_MULT, RotateAbility.GLADIUS_DEAL_MULT, 1e-9);
-		assertEquals(Burden.DEAL_MULT, AequilibriumAbility.DEAL_MULT, 1e-9);
-		assertEquals(Burden.DEAL_MULT, OnslaughtAbility.DEAL_MULT, 1e-9);
 	}
 
 	@Test
@@ -53,10 +49,9 @@ class BalanceBudgetTest {
 	@Test
 	void theTuningRoundHoldsItsDeclaredRows() {
 		// The sheet's candidate set: Juggernaut -0.4 swing, Gladius take x1.2, Gambler
-		// 15% crit base and x1.75 All In. The model measures; these pin what it measured.
+		// 15% crit base. The model measures; these pin what it measured.
 		assertEquals(-0.4, Burden.SWING_PENALTY, 1e-9);
 		assertEquals(1.2, RotateAbility.GLADIUS_TAKEN_MULT, 1e-9);
 		assertEquals(0.15, CritRule.crookedDice().critChance(), 1e-9);
-		assertEquals(1.75, AllInAbility.CRIT_MULT, 1e-9);
 	}
 }

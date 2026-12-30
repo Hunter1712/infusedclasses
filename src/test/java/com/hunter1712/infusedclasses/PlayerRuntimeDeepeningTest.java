@@ -118,17 +118,6 @@ class PlayerRuntimeDeepeningTest {
 	}
 
 	@Test
-	void endWindowDropsTheWindowAndLeavesTheLaneCooling() {
-		PlayerRuntime runtime = new PlayerRuntime();
-		assertTrue(runtime.arm(Lane.ONSLAUGHT, 0, OnslaughtAbility.WINDOW_TICKS * 50L));
-
-		runtime.endWindow(Lane.ONSLAUGHT);
-
-		assertEquals(0, runtime.state(0).lane(Lane.ONSLAUGHT).windowRemainingMs());
-		assertEquals(Lane.ONSLAUGHT.cooldownMs(), runtime.state(0).laneRemaining(Lane.ONSLAUGHT));
-	}
-
-	@Test
 	void hotHandBumpsResetsAndWipesWithTheClass() {
 		PlayerRuntime runtime = new PlayerRuntime();
 		double cap = CritRule.crookedDice().hotHandCap();
@@ -197,36 +186,21 @@ class PlayerRuntimeDeepeningTest {
 		PlayerRuntime runtime = new PlayerRuntime();
 		long base = 1_000L;
 		assertTrue(runtime.arm(Lane.OFFLOAD, base, OffloadAbility.WINDOW_TICKS * 50L));
-		assertTrue(runtime.arm(Lane.ONSLAUGHT, base, OnslaughtAbility.WINDOW_TICKS * 50L));
 		assertTrue(runtime.rotate(base, RotateAbility.Stance.GLADIUS));
-		assertTrue(runtime.arm(Lane.OATH, base, AequilibriumAbility.WINDOW_TICKS * 50L));
 		assertTrue(runtime.roulette(base, RouletteAbility.Outcome.EDGE));
-		assertTrue(runtime.arm(Lane.ALL_IN, base, AllInAbility.WINDOW_TICKS * 50L));
 
 		assertEquals(5_000, runtime.state(base).lane(Lane.OFFLOAD).windowRemainingMs());
 		assertEquals(1, runtime.state(base + 4_999).lane(Lane.OFFLOAD).windowRemainingMs());
 		assertEquals(0, runtime.state(base + 5_000).lane(Lane.OFFLOAD).windowRemainingMs());
-
-		assertEquals(15_000, runtime.state(base).lane(Lane.ONSLAUGHT).windowRemainingMs());
-		assertEquals(1, runtime.state(base + 14_999).lane(Lane.ONSLAUGHT).windowRemainingMs());
-		assertEquals(0, runtime.state(base + 15_000).lane(Lane.ONSLAUGHT).windowRemainingMs());
 
 		// Rotate arms only its lock: no window lives on the lane at any clock.
 		assertEquals(0, runtime.state(base).lane(Lane.ROTATE).windowRemainingMs());
 		assertEquals(0, runtime.state(base + 4_999).lane(Lane.ROTATE).windowRemainingMs());
 		assertEquals(0, runtime.state(base + 5_000).lane(Lane.ROTATE).windowRemainingMs());
 
-		assertEquals(6_000, runtime.state(base).lane(Lane.OATH).windowRemainingMs());
-		assertEquals(1, runtime.state(base + 5_999).lane(Lane.OATH).windowRemainingMs());
-		assertEquals(0, runtime.state(base + 6_000).lane(Lane.OATH).windowRemainingMs());
-
 		assertEquals(10_000, runtime.state(base).lane(Lane.ROULETTE).windowRemainingMs());
 		assertEquals(1, runtime.state(base + 9_999).lane(Lane.ROULETTE).windowRemainingMs());
 		assertEquals(0, runtime.state(base + 10_000).lane(Lane.ROULETTE).windowRemainingMs());
-
-		assertEquals(15_000, runtime.state(base).lane(Lane.ALL_IN).windowRemainingMs());
-		assertEquals(1, runtime.state(base + 14_999).lane(Lane.ALL_IN).windowRemainingMs());
-		assertEquals(0, runtime.state(base + 15_000).lane(Lane.ALL_IN).windowRemainingMs());
 
 		PlayerRuntime dead = new PlayerRuntime();
 		for (Lane lane : Lane.values()) {
@@ -238,9 +212,7 @@ class PlayerRuntimeDeepeningTest {
 	void resetWipesEveryWindowAndTheStance() {
 		PlayerRuntime runtime = new PlayerRuntime();
 		assertTrue(runtime.arm(Lane.OFFLOAD, 0, OffloadAbility.WINDOW_TICKS * 50L));
-		assertTrue(runtime.arm(Lane.ONSLAUGHT, 0, OnslaughtAbility.WINDOW_TICKS * 50L));
 		assertTrue(runtime.rotate(0, RotateAbility.Stance.GLADIUS));
-		assertTrue(runtime.arm(Lane.OATH, 0, AequilibriumAbility.WINDOW_TICKS * 50L));
 
 		runtime.resetAll();
 
@@ -249,20 +221,6 @@ class PlayerRuntimeDeepeningTest {
 			assertEquals(0, runtime.state(0).laneRemaining(lane), lane.name());
 		}
 		assertEquals(RotateAbility.Stance.SCUTUM, runtime.state(0).stance());
-	}
-
-	@Test
-	void allInWindowIsFifteenSecondsAndResetWipesIt() {
-		PlayerRuntime runtime = new PlayerRuntime();
-
-		assertTrue(runtime.arm(Lane.ALL_IN, 0, AllInAbility.WINDOW_TICKS * 50L));
-		assertTrue(runtime.state(14_999).lane(Lane.ALL_IN).windowRemainingMs() > 0);
-		assertFalse(runtime.state(15_000).lane(Lane.ALL_IN).windowRemainingMs() > 0);
-
-		runtime.resetAll();
-
-		assertFalse(runtime.state(0).lane(Lane.ALL_IN).windowRemainingMs() > 0);
-		assertEquals(0, runtime.state(0).laneRemaining(Lane.ALL_IN));
 	}
 
 	@Test

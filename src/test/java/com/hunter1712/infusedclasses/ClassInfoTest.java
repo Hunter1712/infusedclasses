@@ -32,8 +32,8 @@ class ClassInfoTest {
 	}
 
 	@Test
-	void freshJuggernautShowsBothLanesReady() {
-		assertEquals(List.of("Class: Juggernaut", "Offload: ready", "Onslaught: ready"),
+	void freshJuggernautShowsItsOneLaneReady() {
+		assertEquals(List.of("Class: Juggernaut", "Offload: ready"),
 				texts(juggernaut(), new PlayerRuntime(), 0));
 	}
 
@@ -41,9 +41,8 @@ class ClassInfoTest {
 	void coolingJuggernautPinsOneDecimal() {
 		PlayerRuntime runtime = new PlayerRuntime();
 		runtime.arm(Lane.OFFLOAD, 0, OffloadAbility.WINDOW_TICKS * 50L);
-		runtime.arm(Lane.ONSLAUGHT, 0, OnslaughtAbility.WINDOW_TICKS * 50L);
 
-		assertEquals(List.of("Class: Juggernaut", "Offload: 3.4s", "Onslaught: 53.4s"),
+		assertEquals(List.of("Class: Juggernaut", "Offload: 3.4s"),
 				texts(juggernaut(), runtime, 6_600));
 	}
 
@@ -52,13 +51,13 @@ class ClassInfoTest {
 		PlayerRuntime runtime = new PlayerRuntime();
 		runtime.arm(Lane.OFFLOAD, 0, OffloadAbility.WINDOW_TICKS * 50L);
 
-		assertEquals(List.of("Class: Juggernaut", "Offload: ready", "Onslaught: ready"),
+		assertEquals(List.of("Class: Juggernaut", "Offload: ready"),
 				texts(juggernaut(), runtime, Lane.OFFLOAD.cooldownMs()));
 	}
 
 	@Test
-	void freshLegionaryShowsRotateOathAndScutum() {
-		assertEquals(List.of("Class: Legionary", "Rotate: ready", "Aequilibrium: ready", "Stance: Scutum"),
+	void freshLegionaryShowsRotateAndScutum() {
+		assertEquals(List.of("Class: Legionary", "Rotate: ready", "Stance: Scutum"),
 				texts(legionary(), new PlayerRuntime(), 0));
 	}
 
@@ -66,15 +65,14 @@ class ClassInfoTest {
 	void coolingLegionaryPinsOneDecimalAndTheFlippedStance() {
 		PlayerRuntime runtime = new PlayerRuntime();
 		runtime.rotate(0, RotateAbility.Stance.GLADIUS);
-		runtime.arm(Lane.OATH, 0, AequilibriumAbility.WINDOW_TICKS * 50L);
 
-		assertEquals(List.of("Class: Legionary", "Rotate: 1.4s", "Aequilibrium: 43.4s", "Stance: Gladius"),
+		assertEquals(List.of("Class: Legionary", "Rotate: 1.4s", "Stance: Gladius"),
 				texts(legionary(), runtime, 6_600));
 	}
 
 	@Test
-	void freshGamblerShowsBothLanesReadyAndNoStance() {
-		assertEquals(List.of("Class: Gambler", "Roulette: ready", "All In: ready"),
+	void freshGamblerShowsItsOneLaneReadyAndNoStance() {
+		assertEquals(List.of("Class: Gambler", "Roulette: ready"),
 				texts(gambler(), new PlayerRuntime(), 0));
 	}
 
@@ -82,9 +80,8 @@ class ClassInfoTest {
 	void coolingGamblerPinsOneDecimal() {
 		PlayerRuntime runtime = new PlayerRuntime();
 		runtime.roulette(0, RouletteAbility.Outcome.EDGE);
-		runtime.arm(Lane.ALL_IN, 0, AllInAbility.WINDOW_TICKS * 50L);
 
-		assertEquals(List.of("Class: Gambler", "Roulette: 18.4s", "All In: 68.4s"),
+		assertEquals(List.of("Class: Gambler", "Roulette: 18.4s"),
 				texts(gambler(), runtime, 6_600));
 	}
 
@@ -126,7 +123,6 @@ class ClassInfoTest {
 		List<String> legionary = texts(legionary(), new PlayerRuntime(), 0);
 		assertTrue(legionary.contains("Stance: Scutum"));
 		assertFalse(legionary.contains("Offload: ready"));
-		assertFalse(legionary.contains("Onslaught: ready"));
 
 		List<String> gambler = texts(gambler(), new PlayerRuntime(), 0);
 		assertFalse(gambler.contains("Stance: Scutum"));
@@ -135,13 +131,13 @@ class ClassInfoTest {
 
 	@Test
 	void aCustomDefinitionComposesByItsOwnActives() {
-		ClassDefinition onslaughtOnly = new ClassDefinition(
+		ClassDefinition offloadOnly = new ClassDefinition(
 				"infusedclasses:test", "Test",
 				List.of(), List.of(), 0, "",
-				List.of(new ClassDefinition.ActiveAbility(ClassRegistry.ONSLAUGHT_ABILITY, "Onslaught", "test copy")),
+				List.of(new ClassDefinition.ActiveAbility(ClassRegistry.OFFLOAD_ABILITY, "Offload", "test copy")),
 				CritRule.universal());
 
-		assertEquals(List.of("Class: Test", "Onslaught: ready"), texts(onslaughtOnly, new PlayerRuntime(), 0));
+		assertEquals(List.of("Class: Test", "Offload: ready"), texts(offloadOnly, new PlayerRuntime(), 0));
 	}
 
 	@Test

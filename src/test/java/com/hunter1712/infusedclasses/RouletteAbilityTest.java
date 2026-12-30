@@ -141,7 +141,7 @@ class RouletteAbilityTest {
 	void descIsGeneratedFromTheNumbers() {
 		assertEquals("Lasts 10s: Edge (25%) x1.25 damage, Ward (25%) +2 armor, "
 				+ "Haste (25%) +0.02 move speed, Jackpot (10%) all three, Bust (10%) x0.75 damage, "
-				+ "Zero (5%) nothing. Use your Signature key. Ready after 25s.",
+				+ "Zero (5%) nothing. Press your skill key. Ready after 25s.",
 				RouletteAbility.desc());
 	}
 }

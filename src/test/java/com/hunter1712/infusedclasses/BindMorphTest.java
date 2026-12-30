@@ -8,9 +8,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
- * Bind morph decisions: what a reused slot bind means, without players or packets.
- * The walk picks roster rows by their own slot; a further class reusing either slot adds
- * actives, not branches.
+ * Bind morph decisions: what the one reused bind means, without players or packets.
+ * The walk picks the class's own roster row; a class carrying no active fires nothing
+ * (ADR-0041).
  */
 class BindMorphTest {
 	private static ClassDefinition defWith(ClassDefinition.ActiveAbility... actives) {
@@ -22,71 +22,39 @@ class BindMorphTest {
 		return new ClassDefinition.ActiveAbility(ability, name, "test copy");
 	}
 
-	private static AbilityRoster.Row signature(ClassDefinition def) {
-		return BindMorph.slotFor(def, AbilityRoster.Slot.SIGNATURE);
-	}
-
-	private static AbilityRoster.Row ultimate(ClassDefinition def) {
-		return BindMorph.slotFor(def, AbilityRoster.Slot.ULTIMATE);
+	@Test
+	void theBindIsWheelForGamblersRotateForLegionariesOffloadForEveryoneElse() {
+		assertEquals(AbilityRoster.ROULETTE, BindMorph.rowFor(ClassRegistry.byId(ClassRegistry.GAMBLER)));
+		assertEquals(AbilityRoster.ROTATE, BindMorph.rowFor(ClassRegistry.byId(ClassRegistry.LEGIONARY)));
+		assertEquals(AbilityRoster.OFFLOAD, BindMorph.rowFor(ClassRegistry.byId(ClassRegistry.JUGGERNAUT)));
 	}
 
 	@Test
-	void signatureSlotIsWheelForGamblersRotateForLegionariesOffloadForEveryoneElse() {
-		assertEquals(AbilityRoster.ROULETTE, signature(ClassRegistry.byId(ClassRegistry.GAMBLER)));
-		assertEquals(AbilityRoster.ROTATE, signature(ClassRegistry.byId(ClassRegistry.LEGIONARY)));
-		assertEquals(AbilityRoster.OFFLOAD, signature(ClassRegistry.byId(ClassRegistry.JUGGERNAUT)));
-		assertEquals(AbilityRoster.OFFLOAD, signature(null));
+	void aClasslessPressFiresNothing() {
+		assertNull(BindMorph.rowFor(null));
 	}
 
 	@Test
-	void ultimateSlotIsAllInForGamblersAequilibriumForLegionariesOnslaughtForEveryoneElse() {
-		assertEquals(AbilityRoster.ALL_IN, ultimate(ClassRegistry.byId(ClassRegistry.GAMBLER)));
-		assertEquals(AbilityRoster.AEQUILIBRIUM, ultimate(ClassRegistry.byId(ClassRegistry.LEGIONARY)));
-		assertEquals(AbilityRoster.ONSLAUGHT, ultimate(ClassRegistry.byId(ClassRegistry.JUGGERNAUT)));
-		assertEquals(AbilityRoster.ONSLAUGHT, ultimate(null));
-	}
-
-	@Test
-	void morphKeysOnTheRowsSlotNotOnClassNames() {
+	void morphKeysOnTheRowsTheClassCarries() {
 		ClassDefinition rotateOnly = defWith(active(ClassRegistry.ROTATE_ABILITY, "Rotate"));
-		ClassDefinition otherWithoutRotate = defWith(active(ClassRegistry.AEQUILIBRIUM_ABILITY, "Aequilibrium"));
-		ClassDefinition allInOnly = defWith(active(ClassRegistry.ALL_IN_ABILITY, "All In"));
+		ClassDefinition noActive = defWith();
 
-		assertEquals(AbilityRoster.ROTATE, signature(rotateOnly));
-		assertEquals(AbilityRoster.OFFLOAD, signature(otherWithoutRotate));
-		// The ultimate is picked by the class's own ultimate ability, never lent from the
-		// signature row: Aequilibrium without Rotate now fires Aequilibrium, and Rotate
-		// alone only falls back to Onslaught — which its definition cannot fire (ADR-0026).
-		assertEquals(AbilityRoster.ONSLAUGHT, ultimate(rotateOnly));
-		assertEquals(AbilityRoster.AEQUILIBRIUM, ultimate(otherWithoutRotate));
-		assertEquals(AbilityRoster.ALL_IN, ultimate(allInOnly));
-		assertEquals(AbilityRoster.OFFLOAD, signature(allInOnly));
-		// The drawn rows follow the same walk: what the class carries is what it draws.
-		assertEquals(AbilityRoster.ROTATE, BindMorph.shape(rotateOnly).signatureRow());
-		assertNull(BindMorph.shape(rotateOnly).ultimateRow());
-		assertEquals(AbilityRoster.AEQUILIBRIUM, BindMorph.shape(otherWithoutRotate).ultimateRow());
-		assertNull(BindMorph.shape(otherWithoutRotate).signatureRow());
+		assertEquals(AbilityRoster.ROTATE, BindMorph.rowFor(rotateOnly));
+		assertNull(BindMorph.rowFor(noActive));
 	}
 
-	/** Two slot-shaped actives: the class's own active order decides, the same answer the bind fires. */
+	/** The class's own active order decides, the same answer the bind fires. */
 	@Test
-	void theFirstActiveNamingASlotWins() {
+	void theFirstActiveWins() {
 		ClassDefinition offloadThenRotate = defWith(
 				active(ClassRegistry.OFFLOAD_ABILITY, "Offload"),
 				active(ClassRegistry.ROTATE_ABILITY, "Rotate"));
 		ClassDefinition rotateThenOffload = defWith(
 				active(ClassRegistry.ROTATE_ABILITY, "Rotate"),
 				active(ClassRegistry.OFFLOAD_ABILITY, "Offload"));
-		ClassDefinition allInThenOnslaught = defWith(
-				active(ClassRegistry.ALL_IN_ABILITY, "All In"),
-				active(ClassRegistry.ONSLAUGHT_ABILITY, "Onslaught"));
 
-		assertEquals(AbilityRoster.OFFLOAD, signature(offloadThenRotate));
-		assertEquals(AbilityRoster.OFFLOAD, BindMorph.shape(offloadThenRotate).signatureRow());
+		assertEquals(AbilityRoster.OFFLOAD, BindMorph.rowFor(offloadThenRotate));
 		// Order is the class's own actives, not the roster's.
-		assertEquals(AbilityRoster.ROTATE, signature(rotateThenOffload));
-		assertEquals(AbilityRoster.ROTATE, BindMorph.shape(rotateThenOffload).signatureRow());
-		assertEquals(AbilityRoster.ALL_IN, ultimate(allInThenOnslaught));
-		assertEquals(AbilityRoster.ALL_IN, BindMorph.shape(allInThenOnslaught).ultimateRow());
+		assertEquals(AbilityRoster.ROTATE, BindMorph.rowFor(rotateThenOffload));
 	}
 }

@@ -46,7 +46,7 @@ ability exposes its own row (`X.windowFamily()`) beside the modifiers it spells,
 window ability adds its family there instead of editing the applier. The tick reconciles each
 family once after the bar and always-on passes — a held marker writes what is wanted and removes the
 rest, so the write and remove sides cannot drift; an absent marker sweeps everything the family
-could write. The four families are the Legionary stance, Aequilibrium's oath window, the wheel's
+could write. The three families are the Legionary stance, the wheel's
 live spin, and Offload's loosened pair.
 _Avoid_: aura group, modifier set, buff family
 
@@ -69,25 +69,23 @@ play path; effect ids resolve at their single use sites — Offload's pair in it
 (`OffloadAbility.HASTE_ID`/`SPEED_ID`) — never behind shared
 lookups with one caller each. A result with nothing to grant and nothing
 to say — a wrong-class, on-cooldown or no-stacks press — lands nothing.
-A fired-or-fizzle press lands through `announceAndCast` alone: the Juggernaut pair, Roulette
-and the two ultimates all arm inside their decision and route their fanfare through the shared
-path. Class-choice rejections and accepts route through `announce` with the `actionBar` flag.
+A fired-or-fizzle press lands through `announceAndCast` alone: Offload and Roulette
+arm inside their decision and route their fanfare through the shared path; Rotate
+announces without one. Class-choice rejections and accepts route through `announce` with the `actionBar` flag.
 _Avoid_: ability system, effect handler
 
 **Ability roster** (`AbilityRoster`):
-The one table of the abilities the mod fires: a row per ability carrying its `Lane`, its
-`Slot` (signature or ultimate), the id that gates it, its Title Case word (the ability module's
+The one table of the abilities the mod fires: a row per ability carrying its `Lane`,
+the id that gates it, its Title Case word (the ability module's
 own `NAME`), the rider rules that draw beside its lane, whether a fired press plays the cast
 fanfare, and its pure `fire`. Both lane reads derive from the row's lane — the `State` read
 server-side, the payload read client-side (ADR-0023) — so a row cannot draw one lane and count
 down another. `/class info` draws a lane line per row the class carries, the HUD's rows
 decision draws each lane line, word and countdown and riders included, from the row, and
-`BindMorph` resolves what a reused slot means by walking the class's own actives to the first
-row whose slot matches (`slotFor(def, slot)`) and returns the rows to draw (`shape(def)`);
-`SlotPresses` fires that same row. A word, a lane read, a rider rule, a fire or a bind cannot
-drift between the consumers. The ultimate is the class's own ultimate ability, never lent from
-the signature row (ADR-0026) — a class carrying neither slot ability draws no slot lines and
-falls back to Offload and Onslaught. A new ability adds a row; a test
+`BindMorph` resolves what the one bind means by walking the class's own actives to the first
+row it names (`rowFor(def)`); `SlotPresses` fires that same row, and the HUD draws it. A word,
+a lane read, a rider rule, a fire or a bind cannot drift between the consumers. A class carrying
+no active draws no lane line and fires nothing (ADR-0041). A new ability adds a row; a test
 pins that every registered active id has one.
 _Avoid_: ability list, lane table, ability registry
 
@@ -101,7 +99,7 @@ _Avoid_: fire helper, trigger wrapper
 
 **Chat line** (`ChatLine`):
 The text and the chat style a decision returns for the server entry to send verbatim.
-Onslaught's fire line is `Onslaught!` in red, Offload's is `Offload!` in yellow. Fire lines and fizzles
+Offload's fire line is `Offload!` in yellow. Fire lines and fizzles
 speak only what happened: a press on cooldown says nothing, so `ChatLine.cooldown`
 (`%.1fs`, one decimal) stays the `/class info` lane shape (ADR-0017, whose silence
 carried at ADR-0019). Its wording, rounding and locale are decided with the ability (or class-choice outcome),
@@ -134,13 +132,13 @@ A playable archetype, registered once with its id, display name, passives, alway
 accent colour, tagline, the actives list (one row per fired active: its ability id, name and
 picker description). A class is data: it carries no player and no state of its own. The first passive on a
 trigger is found with `passiveForTrigger`, never by list position. Juggernaut, Legionary and Gambler are the three
-playable classes today: `Juggernaut`, Offload (`infusedclasses:offload`) plus Onslaught
-(`infusedclasses:onslaught`), accent `0xFFE74C3C`,
-tagline `Fights close and hits hard`, actives `Offload` and `Onslaught`, with picker copy
+playable classes today: `Juggernaut`, Offload (`infusedclasses:offload`),
+accent `0xFFE74C3C`,
+tagline `Fights close and hits hard`, active `Offload`, with picker copy
 generated from the ability constants, so the numbers
-cannot drift from behaviour; `Legionary` (see below), Rotate and the Aequilibrium
-oath ultimate, accent `0xFFB87333`, tagline `Sword and shield`;
-`Gambler` (see below), Roulette plus All In and a crit rule that doubles as its
+cannot drift from behaviour; `Legionary` (see below), Rotate,
+accent `0xFFB87333`, tagline `Sword and shield`;
+`Gambler` (see below), Roulette and a crit rule that doubles as its
 passives, accent `0xFFD4AF37`, tagline `Your hits depend on luck`.
 Juggernaut carries no max-health bonus (vanilla 20 HP): Burden is the heavy chassis and
 Momentum is the one bar the kit earns and spends.
@@ -155,8 +153,22 @@ _Avoid_: unavailable class, future class, hidden class
 **Active** (`ClassDefinition.ActiveAbility`):
 One playable active on a class card: its ability id, name and picker description in one row.
 The id is what `hasAbility` reads, so a card row and its gate cannot drift apart. A class
-carries one per active — Juggernaut carries Offload and Onslaught — so names never join with `+`.
+carries one per active — Juggernaut carries Offload — so names never join with `+`.
 _Avoid_: ability (ambiguous with the gating id), spell
+
+**One active per class** (`AbilityRoster`, ADR-0041):
+The settle of the two-bind kit: each class carries exactly one pressable Active, fired by
+the one surviving bind (the ultimate key id, V by default); passives are not actives and
+stay. Juggernaut keeps Offload (same 5-Momentum price, 10s lane, 5s window), Legionary
+keeps Rotate (same 8s lock), Gambler keeps Roulette (same bands, 25s lane) until a new
+skill replaces it by its own decision. Onslaught, Aequilibrium and All In are deleted
+fully — code, roster rows, card copy, HUD rows and tests; their three lane values stay
+on the wire at a zero wait until a wire-shape pass (ADR-0041) — so Momentum is earned
+on every hit and crits always pay the crit rule's own mult. A classless press fires
+nothing. The Signature/Ultimate slot words and the printed fallbacks retire with ADR-0016,
+ADR-0026 and ADR-0029's slot walk; the roster row still owns lane, word, riders, fanfare
+and fire.
+_Avoid_: signature skill, ultimate skill (dead vocabulary after ADR-0041)
 
 **Always-on passive** (`ClassDefinition.AlwaysOn`):
 One chassis row that is written while the class is held and never earned: the name, the picker
@@ -199,8 +211,8 @@ _Avoid_: charge, level
 
 **Cooldown** (`Lane`, `Cooldowns`):
 The wait after an ability fires, tracked per player, also transient. `Lane` is the one enum
-of the six windows — Offload 10s, Onslaught 60s, Rotate 8s, the Legionary shared oath 50s, the
-Gambler's Roulette 25s and All In 75s — and each value owns its own length
+of the six wire fields — Offload 10s, Rotate 8s, Roulette 25s live; Onslaught, oath and
+All In stay at 0ms, deleted with their skills (ADR-0041) — and each value owns its own length
 (`cooldownMs()`), so a seventh window is one value plus its arm site. `Cooldowns` is the
 lane-keyed `use(lane, now)` / `remaining(lane, now)` / `reset()` triad: `use` fires only when
 that lane is ready and reports it, `remaining` reports the milliseconds left, 0 when ready,
@@ -208,13 +220,12 @@ and `reset` readies every lane again for class switch and respawn. The window ri
 lane on the transient runtime: a fired press arms the lane and stamps the window together
 (`PlayerRuntime.arm`; `rotate` and `roulette` arm the two landings that carry more), the
 state reads each lane as one `LaneRead` (cooldown, window remainder, live flag), and
-switch and respawn clear all of it. Offload's window, Aequilibrium, the Roulette
-outcome and All In are timed (peeked while live, never consumed); Onslaught's lasts the
-window or its bar, whichever empties first.
+switch and respawn clear all of it. Offload's window and the Roulette
+outcome are timed (peeked while live, never consumed).
 _Avoid_: timer
 
 **Offload** (`OffloadAbility`):
-The Juggernaut's spender on `R`: pays a flat 5 Momentum (`COST_STACKS`), arms its own 10s
+The Juggernaut's spender: pays a flat 5 Momentum (`COST_STACKS`), arms its own 10s
 lane and stamps a 5s window (`WINDOW_TICKS`) of looser swings and a quicker step
 (+0.2 attack speed `infusedclasses:offload_haste`, +0.01 move speed
 `infusedclasses:offload_speed`). Below the price it fizzles with a `No Momentum` line when
@@ -235,7 +246,7 @@ Rotate carries no cast sound and announces without fanfare.
 _Avoid_: cast time, wind-up
 
 **Onslaught** (`OnslaughtAbility`):
-The Juggernaut's ultimate on `V`: needs 10.0 Momentum (`MIN_STACKS`), arms its own 60s lane
+Deleted by ADR-0041; kept here only as the retired record. The Juggernaut's ultimate on `V`: needs 10.0 Momentum (`MIN_STACKS`), arms its own 60s lane
 and a 15s window (`WINDOW_TICKS`). Inside it every hit deals x1.15 melee (`DEAL_MULT`)
 and each landed hit spends 1 stack per 5 damage dealt (`DAMAGE_PER_STACK`), and nothing feeds the bar.
 The window lasts the bar and the window, whichever empties first: a spend down to
@@ -286,17 +297,17 @@ change, and the HUD shows rank, dot, points held to one decimal (`Tiro · 50.0`,
 _Avoid_: level, tier, prestige
 
 **Rotate** (`RotateAbility`):
-The Legionary's stance toggle on `R`: flips `Gladius`/`Scutum` any time off the
+The Legionary's stance toggle: flips `Gladius`/`Scutum` any time off the
 rotate lane's 8s lock (`Lane.ROTATE`), no build-up, no stacks, and nothing on landing.
 Picking a stance applies its aura at its current **Legionary rank** at once; leaving
 removes it at once. Firing announces the new stance (`Gladius!`
-red / `Scutum!` gray) with no cast word; rejects arm nothing. The `R` bind is
-the Signature bind, shared by every class, so binds survive the class.
+red / `Scutum!` gray) with no cast word; rejects arm nothing. The one skill bind is
+shared by every class, so the key survives the class.
 Decided in the trigger/fire gate-and-arm shape.
 _Avoid_: swap stance, transform
 
 **Aequilibrium** (`AequilibriumAbility`):
-The Legionary's clean oath ultimate on `V`: melee dealt x1.15 (`DEAL_MULT`) + +3.0 armor
+Deleted by ADR-0041; kept here only as the retired record. The Legionary's clean oath ultimate on `V`: melee dealt x1.15 (`DEAL_MULT`) + +3.0 armor
 (`infusedclasses:aequilibrium_plate`) for 6s (`WINDOW_TICKS`), in either stance,
 on the shared 50s oath lane (`Lane.OATH`). The edge is a deal mult the melee plan reads
 while the window is live (never a written attribute); the plate rides the stance applier.
@@ -307,13 +318,13 @@ _Avoid_: ultimate, finisher
 
 **Gambler** (`ClassRegistry`):
 The third playable class: `infusedclasses:gambler`, display `Gambler`, accent
-gold `0xFFD4AF37`, tagline `Your hits depend on luck`, actives Roulette plus All In,
+gold `0xFFD4AF37`, tagline `Your hits depend on luck`, active Roulette,
 and a crit rule (see below) that doubles as its passives: Crooked Dice and
 Hot Hand render as its `Passives` lines, and the wheel is its utility.
 _Avoid_: casino class, luck build
 
 **Roulette** (`RouletteAbility`):
-The Gambler's free spin on `R`, 25s lane: one roll over six bands — Edge
+The Gambler's free spin, 25s lane: one roll over six bands — Edge
 ×1.25 damage (25%), Ward +2 armor (25%), Haste +0.02 speed (25%), Jackpot
 all three stats (10%), Bust ×0.75 melee (10%), Zero (5%) — the stat
 effects last 10s, and nothing touches HP. Fired spins announce their
@@ -323,7 +334,7 @@ melee plan.
 _Avoid_: wheel button, gamble skill
 
 **All In** (`AllInAbility`):
-The Gambler's ultimate on `V`, 75s lane: crits deal ×1.75 instead of ×1.5 for
+Deleted by ADR-0041; kept here only as the retired record. The Gambler's ultimate on `V`, 75s lane: crits deal ×1.75 instead of ×1.5 for
 15s. The dice rules never bend: betrayal, Hot Hand resets and every band stay as
 they are.
 _Avoid_: double damage, ultimate form
@@ -332,13 +343,12 @@ _Avoid_: double damage, ultimate form
 The decision of what one melee hit earns and settles, taken from definitions,
 transient state and what the hit took: how much the swing earns (by the damage it dealt
 since ADR-0038; a hit that dealt no damage earns nothing and reads
-no state at all), the Onslaught price (1 stack per 5 damage dealt, inside a live window),
+no state at all),
 the chassis deal mult (every always-on row's `dealMult`, on any hit), the stance deal and take
-mults (1.0 for anyone else), the wheel's live deal mult and the oath window's deal mult.
+mults (1.0 for anyone else), and the wheel's live deal mult.
 `planHit` is the pure half:
-it decides the whole hit in field order — bump (suppressed while Onslaught is live),
-Onslaught price, dice verdict, combined mult (chassis x stance x
-wheel x oath x onslaught x take x dice) — peeking
+it decides the whole hit in field order — stack gain, dice verdict, combined mult
+(chassis x stance x wheel x take x dice) — peeking
 only. `resolve` plans through it and settles the runtime movements in the same order at the
 same moment, returning `Landed(verdict, combined)` for the entry to land, so the
 pairing the plan saw is the pairing that lands and empty hits never touch a window; the
@@ -391,8 +401,7 @@ _Avoid_: recursion flag, lock
 The adapter that makes the player's attributes agree with the Legionary stance through the
 stance's own family (`RotateAbility.windowFamily`): only the current stance's modifiers sit on
 the player, the other stance's come off, same write-only-on-change shape as the always-on and
-bar passes. Aequilibrium's plate is its own family on the shared oath window
-(`AequilibriumAbility.windowFamily`, its edge a deal mult, never written); the wheel's live spin
+bar passes. The wheel's live spin
 and Offload's loosened pair are theirs (`RouletteAbility.windowFamily`,
 `OffloadAbility.windowFamily`). Each family carries its full modifier set, so the write and
 remove sides cannot drift. Leaving the class
@@ -400,14 +409,12 @@ takes them all off through `onClassChanged`, which removes exactly `PassiveSweep
 _Avoid_: stance system, aura updater
 
 **Bind morph** (`BindMorph`):
-The decision of what a slot bind means for a class: the signature slot (`R`)
+The decision of what the one bind means for a class: it
 arrives as the rotate intent for Legionaries, the roulette intent for Gamblers,
-and Offload for everyone else; the ultimate slot (`V`) arrives as the
-oath ultimate for Legionaries in any stance, All In for Gamblers, and Onslaught for
-everyone else. One ultimate per class, never lent from the signature row (ADR-0026): one walk
-of the class's own actives picks the roster row whose `AbilityRoster.Slot` matches, so the same
-row answers what the slot fires and what the stack draws (`shape(def)`): the keys fire from the
-same walk, and the HUD's slot lines read the same rows.
+and Offload for everyone else. One skill per class (ADR-0041): one walk
+of the class's own actives picks the first roster row it names, so the same
+row answers what the key fires and what the stack draws (`rowFor(def)`): the key fires from the
+same walk, and the HUD's skill line reads the same row.
 The intent receivers wire; `SlotPresses` fires the picked row's own `fire` and announces through
 the shared path — this decides.
 _Avoid_: key routing, bind table
@@ -415,8 +422,7 @@ _Avoid_: key routing, bind table
 **Part gain**:
 The rule that replaced the stack gate (ADR-0037), scoped by ADR-0038: every landed hit counts,
 whatever its swing charge — a weak swing rolls crit and betrayal at the rule's unchanged chances.
-The earnings themselves follow damage dealt, not charge (see `Conditional passive`, `Hot Hand`,
-`Onslaught`).
+The earnings themselves follow damage dealt, not charge (see `Conditional passive`, `Hot Hand`).
 Spam earns slowly instead of zero; `Momentum` grace reads 5s to cover the swing timer.
 _Avoid_: swing check, charge requirement, stack gate, full swing
 
@@ -424,7 +430,7 @@ _Avoid_: swing check, charge requirement, stack gate, full swing
 
 **Crit roll** (`CritRoll`):
 The decision of one landed hit's verdict — crit, betrayal or
-normal — from the class's crit rule, the current Hot Hand, the All In window
+normal — from the class's crit rule, the current Hot Hand
 and a roll the caller drew. Every landed hit rolls (ADR-0037: crit chances
 unchanged; Hot Hand movement follows damage dealt, ADR-0038); a hit that took no damage rolls nothing.
 The universal baseline is 10%
@@ -683,7 +689,7 @@ _Avoid_: card widget, draw helper
 **Status HUD** (`StatusHud`, `StatusHudElement`):
 The one thing on screen that shows class state: a vertical text stack anchored to the left
 screen edge, the block vertically centred. One row per chip family — the Legionary's stance,
-the signature lane, the ultimate lane, then the state rows (Momentum with its checkpoint
+the one skill lane, then the state rows (Momentum with its checkpoint
 word, Hot Hand; counts show one decimal) — with the anchored
 chip's name first and its number after it, and riders after the number as dotted counts. The
 names are the glossary's own nouns in Title Case, never keys. Countdowns are whole seconds,
@@ -724,8 +730,8 @@ _Avoid_: state packet, sync payload
 
 **Tick pass** (`TickPass`):
 The server tick's one steady-state sequence per classed player: one `State` read, the passive
-applier, the drained-Onslaught window end, a re-read only when that end actually closed the
-window, then the snapshot the emission guard compares. The wiring loops the players and sends;
+applier, a re-read so the bleed shows the same tick, then the snapshot the emission guard
+compares. The wiring loops the players and sends;
 the order lives here, so the re-read cannot be forgotten or run on a quiet tick.
 _Avoid_: tick loop, update pass
 
@@ -755,14 +761,12 @@ clears what the old class earned and resets the cooldown, so no stale modifier s
 _Avoid_: select packet
 
 **Slot intent** (`SlotPayload`):
-The client's one `infusedclasses:slot` intent for both reused binds, carrying the slot it
-pressed. The signature key (`key.infusedclasses.signature`, consumed each client tick as `R`)
-sends `SIGNATURE`; the ultimate key (`V`) sends `ULTIMATE`. One payload, one receiver — the
-slot, not a second packet type, says which bind fired. The server validates class, stacks and
-cooldown; rejected presses leave the lane and the window untouched. For a Juggernaut the
-signature press fires Offload and the ultimate Onslaught; for a Legionary they arrive as the
-rotate intent and the oath intent (Aequilibrium in any stance); for a Gambler as the Roulette
-spin and All In, so binds survive the class.
+The client's one `infusedclasses:slot` intent: the player pressed the one skill
+bind (the `ultimate` key id, V by default; ADR-0041). The payload carries no slot word, so
+one payload and one receiver serve every class and the key survives the class. The server
+validates class, stacks and cooldown; rejected presses leave the lane and the window
+untouched; a classless press fires nothing. For a Juggernaut the press fires Offload; for a
+Legionary it arrives as the rotate intent; for a Gambler as the Roulette spin.
 _Avoid_: key packet, Rush intent, Rend intent
 
 **Picker grant** (`PickerGrants`):

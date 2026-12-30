@@ -132,15 +132,6 @@ public final class PlayerRuntime {
 		return true;
 	}
 
-	/**
-	 * Ends a lane's window early, its cooldown untouched: the owner of a window whose
-	 * duration is not purely the clock (Onslaught lasts its bar too) says when it is over.
-	 * Nothing owed is spilled — a timed window's rate is read while it lives and nowhere else.
-	 */
-	public void endWindow(Lane lane) {
-		windows.clear(lane);
-	}
-
 	/** One non-crit hit banks the given Hot Hand points, stopping at the rule's cap. */
 	public void bumpHotHand(double amount, long now, double cap) {
 		abilityState.bumpHotHand(amount, now, cap);
@@ -239,8 +230,7 @@ public final class PlayerRuntime {
 	/**
 	 * The tick's bleed: the shared decay rate per whole second past the grace, for every
 	 * passive on the class and for the Hot Hand points. The applier runs this before
-	 * reconciling, so a drained bar reconciles to the row it names now and the Onslaught
-	 * end reads the same count.
+	 * reconciling, so a drained bar reconciles to the row it names now.
 	 */
 	public void decay(ClassDefinition def, long now) {
 		passiveStacks.decay(def, now);

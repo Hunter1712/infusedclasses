@@ -1,6 +1,5 @@
 package com.hunter1712.infusedclasses;
 
-
 import java.util.List;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -13,17 +12,11 @@ import java.util.function.ToLongFunction;
  * {@link SlotPresses} — so an ability's facts cannot drift between them. Both lane reads
  * derive from the row's {@link Lane}, so a row cannot draw one lane and count down another.
  *
- * <p>A row owns both halves a slot bind needs: its {@link Slot} and its pure fire, so the
- * bind walk picks a row rather than an id a second table would map back. The lane read
- * stays split in two (ADR-0023); riders are spelled over their own row's lane's window.
+ * <p>One active per class (ADR-0041): the bind walk picks a row rather than an id a
+ * second table would map back. The lane read stays split in two (ADR-0023); riders are
+ * spelled over their own row's lane's window.
  */
 public final class AbilityRoster {
-	/** The two reused binds every class shares. */
-	public enum Slot {
-		SIGNATURE,
-		ULTIMATE
-	}
-
 	/** One ability's fire as the row carries it; the float is the press's one roll, read by the wheel only. */
 	@FunctionalInterface
 	public interface Fire {
@@ -31,11 +24,11 @@ public final class AbilityRoster {
 	}
 
 	/**
-	 * One ability's shared facts: the lane it runs on, the slot it belongs to, the id that
-	 * gates it, its Title Case word, the rider rules that draw beside its lane line, whether
-	 * a fired press plays the cast fanfare, and its fire.
+	 * One ability's shared facts: the lane it runs on, the id that gates it, its Title
+	 * Case word, the rider rules that draw beside its lane line, whether a fired press
+	 * plays the cast fanfare, and its fire.
 	 */
-	public record Row(Lane lane, Slot slot, String ability, String name, List<Rider> riders,
+	public record Row(Lane lane, String ability, String name, List<Rider> riders,
 			boolean fans, Fire fire) {
 		/** The lane read over the runtime state: the server-side half of the stack's view. */
 		public long laneRemaining(PlayerRuntime.State state) {
@@ -69,31 +62,21 @@ public final class AbilityRoster {
 	}
 
 	/** Offload: the loosened window draws its countdown while it lives, spent or not; the price is already paid. */
-	public static final Row OFFLOAD = new Row(Lane.OFFLOAD, Slot.SIGNATURE, ClassRegistry.OFFLOAD_ABILITY,
+	public static final Row OFFLOAD = new Row(Lane.OFFLOAD, ClassRegistry.OFFLOAD_ABILITY,
 			OffloadAbility.NAME, List.of(window(Lane.OFFLOAD)), true,
 			(def, runtime, now, roll) -> OffloadAbility.fire(def, runtime, now));
-
-	/** Onslaught: the window draws its countdown while it lives; both ends of it are bar-side. */
-	public static final Row ONSLAUGHT = new Row(Lane.ONSLAUGHT, Slot.ULTIMATE, ClassRegistry.ONSLAUGHT_ABILITY,
-			OnslaughtAbility.NAME, List.of(window(Lane.ONSLAUGHT)), true,
-			(def, runtime, now, roll) -> OnslaughtAbility.fire(def, runtime, now));
 
 	/**
 	 * Rotate: a pure stance toggle with no rider — flipping arms nothing, so the row
 	 * draws its word and countdown alone. Its fire is the one that announces without
 	 * fanfare: the toggle carries no cast sound.
 	 */
-	public static final Row ROTATE = new Row(Lane.ROTATE, Slot.SIGNATURE, ClassRegistry.ROTATE_ABILITY,
+	public static final Row ROTATE = new Row(Lane.ROTATE, ClassRegistry.ROTATE_ABILITY,
 			RotateAbility.NAME, List.of(),
 			false, (def, runtime, now, roll) -> RotateAbility.fire(def, runtime, now));
 
-	/** Aequilibrium: the window draws while it lives; it rides the shared oath lane. */
-	public static final Row AEQUILIBRIUM = new Row(Lane.OATH, Slot.ULTIMATE, ClassRegistry.AEQUILIBRIUM_ABILITY,
-			AequilibriumAbility.NAME, List.of(window(Lane.OATH)), true,
-			(def, runtime, now, roll) -> AequilibriumAbility.fire(def, runtime, now));
-
 	/** The wheel's rider: Zero is the dead band and draws nothing, every other band draws its name. */
-	public static final Row ROULETTE = new Row(Lane.ROULETTE, Slot.SIGNATURE, ClassRegistry.ROULETTE_ABILITY,
+	public static final Row ROULETTE = new Row(Lane.ROULETTE, ClassRegistry.ROULETTE_ABILITY,
 			RouletteAbility.NAME,
 			List.of(new Rider(
 					status -> status.rouletteOutcome() != null
@@ -102,13 +85,8 @@ public final class AbilityRoster {
 					status -> status.rouletteOutcome() == null ? "" : status.rouletteOutcome().label())),
 			true, RouletteAbility::fire);
 
-	/** All In: the ultimate's window, persistent like Aequilibrium's. */
-	public static final Row ALL_IN = new Row(Lane.ALL_IN, Slot.ULTIMATE, ClassRegistry.ALL_IN_ABILITY,
-			AllInAbility.NAME, List.of(window(Lane.ALL_IN)), true,
-			(def, runtime, now, roll) -> AllInAbility.fire(def, runtime, now));
-
 	/** Rows in lane order: the order {@code /class info} prints and the classes carry their actives in. */
-	private static final List<Row> ALL = List.of(OFFLOAD, ONSLAUGHT, ROTATE, AEQUILIBRIUM, ROULETTE, ALL_IN);
+	private static final List<Row> ALL = List.of(OFFLOAD, ROTATE, ROULETTE);
 
 	private AbilityRoster() {
 	}

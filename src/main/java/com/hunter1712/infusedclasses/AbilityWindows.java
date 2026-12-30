@@ -4,8 +4,8 @@ import java.util.EnumMap;
 
 /**
  * One ability window per lane: a press timestamp plus the duration stamped at arm time.
- * A window is timed and peeked, never owed; its spend is decided by whoever reads it
- * (the melee plan prices Onslaught off the live window). Pure logic, no Minecraft types.
+ * A window is timed and peeked, never owed; its spend is decided by whoever reads it.
+ * Pure logic, no Minecraft types.
  */
 final class AbilityWindows {
 	private final EnumMap<Lane, Window> windows = new EnumMap<>(Lane.class);
@@ -29,11 +29,6 @@ final class AbilityWindows {
 	/** Whether the lane's window is live: timed windows read their flag while live. */
 	boolean hasPending(Lane lane, long now) {
 		return windows.get(lane).isLive(now);
-	}
-
-	/** Clears the lane's window; its cooldown is untouched. */
-	void clear(Lane lane) {
-		windows.get(lane).clear();
 	}
 
 	/** Clears every window: switch and respawn never inherit a window. */

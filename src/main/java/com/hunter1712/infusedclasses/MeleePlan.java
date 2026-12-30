@@ -47,22 +47,19 @@ public final class MeleePlan {
 	}
 
 	/**
-	 * What one melee hit earns and settles, decided in field order: the stack gain (bars
-	 * feed only outside an Onslaught window, by damage dealt), the Onslaught price
-	 * (by damage dealt), the Hot Hand bank (by damage dealt), then the chassis,
-	 * stance, wheel, oath and window mults. The Onslaught mult pays on any
-	 * hit inside its window. Resolving applies the movements in the same order and
-	 * returns the stamped verdict and combined mult to land. Window flags are peeked
-	 * here, at the same {@code now}. A hit that dealt no damage (a
-	 * raised shield ate it, or a kill with no saved pool) earns nothing: it reads no
-	 * state, materialises no victim runtime and draws no verdict, so nothing settles.
+	 * What one melee hit earns and settles, decided in field order: the stack gain (by
+	 * damage dealt), the Hot Hand bank (by damage dealt), then the chassis, stance and
+	 * wheel mults. Resolving applies the movements in the same order and returns the
+	 * stamped verdict and combined mult to land. A hit that dealt no damage (a raised
+	 * shield ate it, or a kill with no saved pool) earns nothing: it reads no state,
+	 * materialises no victim runtime and draws no verdict, so nothing settles.
 	 */
-	public record HitPlan(boolean bump, double gain, double priceOnslaught, double bank,
+	public record HitPlan(double gain, double bank,
 			double deal, double take, double combined, CritRoll.Result dice,
 			ConditionalPassive bar, double rankPoints, boolean rankTouch) {
 		/** The plan of a hit that earned nothing: no peek, no verdict, neutral mults. */
 		static HitPlan none() {
-			return new HitPlan(false, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, CritRoll.Result.NONE, null, 0.0, false);
+			return new HitPlan(0.0, 0.0, 1.0, 1.0, 1.0, CritRoll.Result.NONE, null, 0.0, false);
 		}
 	}
 
@@ -99,25 +96,17 @@ public final class MeleePlan {
 			return HitPlan.none();
 		}
 		PlayerRuntime.State state = atkRuntime == null ? null : atkRuntime.state(now);
-		// The one on-hit-dealt bar, resolved once: the peek, the feed and the price spend share it.
+		// The one on-hit-dealt bar, resolved once: the peek and the feed share it.
 		ConditionalPassive bar = momentumBar(atkDef);
-		double stacks = bar == null || atkRuntime == null ? 0.0 : atkRuntime.stacks(bar);
-		boolean onslaughtLive = OnslaughtAbility.windowLive(state);
-		// No bar feeds while the ultimate is live: the hit pays instead of earning.
-		boolean bump = !onslaughtLive;
 		double deal = chassisDeal(atkDef) * stanceDeal(atkDef, state)
-				* RouletteAbility.dealMult(state) * AequilibriumAbility.dealMult(state)
-				* OnslaughtAbility.dealMult(state, stacks);
+				* RouletteAbility.dealMult(state);
 		double take = victimDef == null || victimRuntime == null ? 1.0 : takeFor(victimDef, victimRuntime, now);
 		CritRule rule = atkDef == null ? CritRule.universal() : atkDef.critRule();
-		boolean allIn = state != null && state.lane(Lane.ALL_IN).windowRemainingMs() > 0;
-		CritRoll.Result dice = CritRoll.roll(rule, state == null ? 0.0 : state.hotHand(), roll, allIn);
+		CritRoll.Result dice = CritRoll.roll(rule, state == null ? 0.0 : state.hotHand(), roll);
 		double combined = deal * take * dice.mult();
 		// Earnings follow damage dealt: a normal hit scales its landed estimate by the
 		// combined mult so bonus damage counts; a killing blow earns by its pool lost.
 		double dealt = lethal ? basis : basis * combined;
-		double priceOnslaught = OnslaughtAbility.liveFor(state, stacks)
-				? dealt / OnslaughtAbility.DAMAGE_PER_STACK : 0.0;
 		// The gain reads the bar's own earn rate, so copy and behaviour cannot drift apart.
 		double gain = bar == null ? 0.0 : dealt * bar.amountFor(Trigger.ON_HIT_DEALT);
 		// Rank follows damage dealt like every other earner (ADR-0040): the Legionary
@@ -126,17 +115,17 @@ public final class MeleePlan {
 		double rankPoints = climbsRank(atkDef) && victimPaysRank
 				? LegionaryRank.pointsForDamage(dealt) : 0.0;
 		boolean rankTouch = climbsRank(atkDef) && dealt > 0;
-		return new HitPlan(bump, gain, priceOnslaught,
+		return new HitPlan(gain,
 				dealt / CritRule.DAMAGE_PER_POINT, deal, take, combined, dice, bar, rankPoints, rankTouch);
 	}
 
 	/**
 	 * Decision and settle in one: plans the hit through {@link #planHit} and settles the
 	 * runtime movements in the plan's field order — the stack bump, the dice movement,
-	 * the rank bank, then the Onslaught price — all at the same {@code now} the plan
-	 * peeked them. Returns the crit verdict to cue and the combined mult to settle. The
-	 * one seam between the plan and the entry, so nothing lands a hit that was not
-	 * resolved. A hit that took no damage resolves the empty plan and moves nothing.
+	 * then the rank bank — all at the same {@code now} the plan peeked them. Returns the
+	 * crit verdict to cue and the combined mult to settle. The one seam between the plan
+	 * and the entry, so nothing lands a hit that was not resolved. A hit that took no
+	 * damage resolves the empty plan and moves nothing.
 	 */
 	/** A normal hit: rank points ride the damage dealt itself. */
 	public static Landed resolve(ClassDefinition atkDef, PlayerRuntime atkRuntime, ClassDefinition victimDef,
@@ -157,7 +146,7 @@ public final class MeleePlan {
 		if (runtime == null || plan == null) {
 			return;
 		}
-		if (plan.bump() && plan.bar() != null) {
+		if (plan.bar() != null) {
 			// Feeds the plan's damage-based gain exactly to the bar the plan resolved,
 			// so the settle cannot bump what the plan did not earn.
 			runtime.feedStacks(plan.bar(), plan.gain(), now);
@@ -174,13 +163,6 @@ public final class MeleePlan {
 			runtime.addRankPoints(plan.rankPoints(), now);
 		} else if (plan.rankTouch()) {
 			runtime.touchRank(now);
-		}
-		if (plan.priceOnslaught() > 0 && plan.bar() != null) {
-			// The Onslaught price: the plan's damage-based amount per landed hit, and a
-			// bar reaching empty ends the window there — the ultimate lasts the bar and
-			// the window, whichever empties first.
-			runtime.spendStacks(plan.bar(), plan.priceOnslaught());
-			OnslaughtAbility.endIfDrained(runtime, plan.bar());
 		}
 	}
 }

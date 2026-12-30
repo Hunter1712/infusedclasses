@@ -15,11 +15,10 @@ import java.util.Locale;
  * and never keys — a remapped key cannot make the stack lie, and a name reads without a
  * legend. The words are the owners' own: the {@link AbilityRoster} carries the ability
  * names, the stance its display name, the passive and the crit rule their own. Row order
- * is fixed: the anchored stance (Legionary), the signature row, the ultimate row, then
- * the state rows (Momentum with its checkpoint rider, Hot Hand; counts show one decimal).
- * The two slot rows are the class's shape —
- * {@link BindMorph#shape} — the same value the keys fire from, so the stack cannot draw
- * one ultimate while the key fires another. Each lane line is its roster row's: the word,
+ * is fixed: the anchored stance (Legionary), the one skill row, then the state rows
+ * (Momentum with its checkpoint rider, Hot Hand; counts show one decimal). The skill
+ * row is the class's fired row — {@link BindMorph#rowFor} — so the stack cannot draw one
+ * skill while the key fires another. Each lane line is its roster row's: the word,
  * the countdown, and whatever riders the row's rules draw beside them — usually a dotted
  * bare window number, since one window per lane needs no word; the Roulette band rider is
  * the one rider that keeps its word, because which band spun is the information. A
@@ -62,10 +61,8 @@ public final class StatusHud {
 					new Chip(stance.displayName(), "", true, false),
 					new Chip(LegionaryRank.hudText(status.rankPoints()), "", true, true))));
 		}
-		// The class's shape draws both slot lines: the rows of the very targets the binds fire.
-		BindMorph.Shape shape = BindMorph.shape(def);
-		rows.add(laneRow(status, shape.signatureRow(), elapsed));
-		rows.add(laneRow(status, shape.ultimateRow(), elapsed));
+		// The class's one skill row: the very row the key fires.
+		rows.add(laneRow(status, BindMorph.rowFor(def), elapsed));
 		ConditionalPassive momentum = def.passiveForTrigger(Trigger.ON_HIT_DEALT);
 		if (momentum != null && status.bar().stacks() > 0) {
 			List<Chip> chips = new ArrayList<>();

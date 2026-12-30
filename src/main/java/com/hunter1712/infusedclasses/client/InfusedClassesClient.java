@@ -4,7 +4,6 @@ import com.hunter1712.infusedclasses.ClassConfirmedPayload;
 import com.hunter1712.infusedclasses.ModIds;
 import com.hunter1712.infusedclasses.OpenClassScreenPayload;
 import com.hunter1712.infusedclasses.PlayerStatusPayload;
-import com.hunter1712.infusedclasses.AbilityRoster;
 import com.hunter1712.infusedclasses.SelectClassPayload;
 import com.hunter1712.infusedclasses.SlotPayload;
 import net.fabricmc.api.ClientModInitializer;
@@ -20,7 +19,6 @@ import com.mojang.blaze3d.platform.InputConstants;
 
 /** Client: opens picker on server signal, sends class pick and ability keys as intents. */
 public class InfusedClassesClient implements ClientModInitializer {
-	private static KeyMapping signatureKey;
 	private static KeyMapping ultimateKey;
 
 	@Override
@@ -47,8 +45,6 @@ public class InfusedClassesClient implements ClientModInitializer {
 		// The stack on screen: one element under its own id; what draws and what hides lives inside it.
 		HudElementRegistry.addLast(StatusHudElement.ID, new StatusHudElement());
 
-		signatureKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-				"key.infusedclasses.signature", InputConstants.Type.KEYBOARD, InputConstants.KEY_R, Category.GAMEPLAY));
 		ultimateKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
 				"key.infusedclasses.ultimate", InputConstants.Type.KEYBOARD, InputConstants.KEY_V, Category.GAMEPLAY));
 
@@ -56,11 +52,8 @@ public class InfusedClassesClient implements ClientModInitializer {
 			if (client.player == null) {
 				return;
 			}
-			while (signatureKey.consumeClick()) {
-				ClientPlayNetworking.send(new SlotPayload(AbilityRoster.Slot.SIGNATURE));
-			}
 			while (ultimateKey.consumeClick()) {
-				ClientPlayNetworking.send(new SlotPayload(AbilityRoster.Slot.ULTIMATE));
+				ClientPlayNetworking.send(new SlotPayload());
 			}
 		});
 	}

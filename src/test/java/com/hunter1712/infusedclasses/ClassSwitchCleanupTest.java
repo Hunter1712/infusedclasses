@@ -41,9 +41,9 @@ class ClassSwitchCleanupTest {
 	}
 
 	@Test
-	void legionaryToGamblerTakesOffTheStanceAurasAndTheOathWindowPair() {
+	void legionaryToGamblerTakesOffTheStanceAuras() {
 		assertEquals(List.of("gladius_alacrity", "scutum_plate", "scutum_toughness",
-				"scutum_weight", "aequilibrium_plate"),
+				"scutum_weight"),
 				ids(legionary(), gambler()));
 	}
 
@@ -69,20 +69,8 @@ class ClassSwitchCleanupTest {
 				"burden_swing", "offload_haste", "offload_speed"),
 				ids(juggernaut(), null));
 		assertEquals(List.of("gladius_alacrity", "scutum_plate", "scutum_toughness",
-				"scutum_weight", "aequilibrium_plate"),
+				"scutum_weight"),
 				ids(legionary(), null));
-	}
-
-	@Test
-	void aClassCarryingAequilibriumWithoutRotateStillSweepsItsPlate() {
-		ClassDefinition aeqOnly = new ClassDefinition("infusedclasses:aeq_only",
-				"Aeq Only", List.of(), List.of(), 0, "",
-				List.of(new ClassDefinition.ActiveAbility(ClassRegistry.AEQUILIBRIUM_ABILITY, "Aequilibrium", "copy")),
-				CritRule.universal());
-
-		// The oath window family belongs to Aequilibrium, not to the stance: its plate
-		// sweeps for a class that never marks Rotate.
-		assertEquals(List.of("aequilibrium_plate"), ids(aeqOnly, null));
 	}
 
 	@Test

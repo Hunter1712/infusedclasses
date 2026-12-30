@@ -2,7 +2,7 @@ package com.hunter1712.infusedclasses;
 
 /**
  * Crit decisions: the verdict of one landed hit, decided purely from the class's crit
- * rule, the current Hot Hand, the All In window and a roll the caller drew. Every landed
+ * rule, the current Hot Hand and a roll the caller drew. Every landed
  * hit rolls at the rule's unchanged chances (ADR-0037); a hit that took no damage never
  * reaches here. No decision module touches a random source, so boundaries are assertable
  * in plain JUnit. Vanilla crits are retired at the mixin; this replaces them for every
@@ -42,19 +42,16 @@ public final class CritRoll {
 	/**
 	 * Rolls one landed hit: betrayal band first, then the crit band (chance loaded by
 	 * the Hot Hand points, locked at the cap), remainder normal. Every landed hit rolls;
-	 * a hit that took no damage never reaches here. A live All In window lifts the crit
-	 * multiplier and bends nothing else: betrayal keeps its band and its mult, a crit
-	 * still resets the Hot Hand.
+	 * a hit that took no damage never reaches here.
 	 */
-	public static Result roll(CritRule rule, double hotHand, float roll, boolean allIn) {
+	public static Result roll(CritRule rule, double hotHand, float roll) {
 		if (roll < rule.betrayalChance()) {
 			return new Result(Verdict.BETRAYAL, rule.betrayalMult(), movement(rule, Movement.BUMP));
 		}
 		double critUpTo = rule.betrayalChance()
 				+ Math.min(CRIT_CAP, rule.critChance() + rule.hotHandStep() * hotHand);
 		if (roll < critUpTo) {
-			return new Result(Verdict.CRIT, allIn ? AllInAbility.CRIT_MULT : rule.critMult(),
-					movement(rule, Movement.RESET));
+			return new Result(Verdict.CRIT, rule.critMult(), movement(rule, Movement.RESET));
 		}
 		return new Result(Verdict.NORMAL, 1.0, movement(rule, Movement.BUMP));
 	}

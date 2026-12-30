@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Legionary decisions: stance toggle, the oath ultimate, and the mult matrix.
+ * Legionary decisions: stance toggle and the mult matrix.
  * Adapters own the attributes and sounds; this pins what they are told.
  */
 class LegionaryTest {
@@ -19,14 +19,14 @@ class LegionaryTest {
 	}
 
 	@Test
-	void registryCarriesLegionaryWithTwoActives() {
+	void registryCarriesLegionaryWithRotateOnly() {
 		ClassDefinition def = legionary();
 
 		assertEquals("Legionary", def.displayName());
 		assertEquals(0xFFB87333, def.accentColor());
-		assertEquals(List.of(ClassRegistry.ROTATE_ABILITY, ClassRegistry.AEQUILIBRIUM_ABILITY),
+		assertEquals(List.of(ClassRegistry.ROTATE_ABILITY),
 				def.actives().stream().map(ClassDefinition.ActiveAbility::id).toList());
-		assertEquals(List.of("Rotate", "Aequilibrium"),
+		assertEquals(List.of("Rotate"),
 				def.actives().stream().map(ClassDefinition.ActiveAbility::name).toList());
 	}
 
@@ -36,7 +36,7 @@ class LegionaryTest {
 				.map(ClassPresentation.CardLine::text).toList();
 		String copy = String.join("\n", lines);
 
-		assertTrue(copy.contains("Use your Signature key. Ready again after " + (Lane.ROTATE.cooldownMs() / 1000) + "s"));
+		assertTrue(copy.contains("Press your skill key. Ready again after " + (Lane.ROTATE.cooldownMs() / 1000) + "s"));
 		assertFalse(copy.contains("switch to Gladius"));
 		assertFalse(copy.contains("switch to Scutum"));
 		assertFalse(copy.contains("next hit"));
@@ -44,11 +44,6 @@ class LegionaryTest {
 		assertTrue(copy.contains("Tiro: Gladius x1.05 damage"));
 		assertTrue(copy.contains("Optio (60 points)"));
 		assertTrue(copy.contains("Centurion (200)"));
-		assertTrue(copy.contains("x" + ConditionalPassive.amount(AequilibriumAbility.DEAL_MULT)
-				+ " damage"));
-		assertTrue(copy.contains("+" + ConditionalPassive.amount(AequilibriumAbility.PLATE_BONUS) + " armor"));
-		assertTrue(copy.contains("Use your Ultimate key. Ready again after " + (Lane.OATH.cooldownMs() / 1000) + "s"));
-		assertTrue(copy.contains("In any stance"));
 		assertFalse(copy.contains("knockback"));
 		assertFalse(copy.contains("Announces"));
 		assertFalse(copy.contains("Whoosh"));
@@ -68,8 +63,6 @@ class LegionaryTest {
 		assertEquals(Lane.ROTATE.cooldownMs(), runtime.state(0).laneRemaining(Lane.ROTATE));
 		// A pure toggle: flipping arms nothing on the lane window.
 		assertEquals(0, runtime.state(0).lane(Lane.ROTATE).windowRemainingMs());
-		// The rotate lane is its own: oath stays ready.
-		assertEquals(0, runtime.state(0).laneRemaining(Lane.OATH));
 	}
 
 	@Test
@@ -117,56 +110,13 @@ class LegionaryTest {
 	}
 
 	@Test
-	void aequilibriumFiresInEitherStanceAndLocksOath() {
-		PlayerRuntime scutum = new PlayerRuntime();
-		AbilityOutcome first = AequilibriumAbility.fire(legionary(), scutum, 0);
-
-		assertTrue(first.fired());
-		assertEquals("Aequilibrium!", first.announcement().text());
-		assertEquals(Lane.OATH.cooldownMs(), scutum.state(0).laneRemaining(Lane.OATH));
-		assertTrue(scutum.state(0).lane(Lane.OATH).windowRemainingMs() > 0);
-
-		PlayerRuntime gladius = new PlayerRuntime();
-		gladius.rotate(0, RotateAbility.Stance.GLADIUS);
-		assertTrue(AequilibriumAbility.fire(legionary(), gladius, 0).fired());
-
-		AbilityOutcome rejected = AequilibriumAbility.fire(legionary(), scutum, 1_000);
-		assertFalse(rejected.fired());
-		assertNull(rejected.announcement());
-		assertEquals(Lane.OATH.cooldownMs() - 1_000, scutum.state(1_000).laneRemaining(Lane.OATH));
-	}
-
-	@Test
-	void aequilibriumWindowLivesSixSeconds() {
-		PlayerRuntime runtime = new PlayerRuntime();
-		AequilibriumAbility.fire(legionary(), runtime, 0);
-
-		assertTrue(runtime.state(0).lane(Lane.OATH).windowRemainingMs() > 0);
-		assertTrue(runtime.state(5_999).lane(Lane.OATH).windowRemainingMs() > 0);
-		assertFalse(runtime.state(6_000).lane(Lane.OATH).windowRemainingMs() > 0);
-	}
-
-	@Test
-	void wrongClassArmsNothing() {
-		PlayerRuntime runtime = new PlayerRuntime();
-
-		assertFalse(AequilibriumAbility.fire(ClassRegistry.byId(ClassRegistry.JUGGERNAUT), runtime, 0).fired());
-		assertFalse(AequilibriumAbility.fire(null, runtime, 0).fired());
-		assertEquals(0, runtime.state(0).laneRemaining(Lane.OATH));
-		assertFalse(runtime.state(0).lane(Lane.OATH).windowRemainingMs() > 0);
-	}
-
-	@Test
 	void resetClearsWindowsLanesAndStance() {
 		PlayerRuntime runtime = new PlayerRuntime();
 		runtime.rotate(0, RotateAbility.Stance.GLADIUS);
-		AequilibriumAbility.fire(legionary(), runtime, 0);
 		RotateAbility.fire(legionary(), runtime, 10_000);
 		runtime.resetAll();
 
-		assertEquals(0, runtime.state(0).laneRemaining(Lane.OATH));
 		assertEquals(0, runtime.state(0).laneRemaining(Lane.ROTATE));
-		assertFalse(runtime.state(0).lane(Lane.OATH).windowRemainingMs() > 0);
 		assertEquals(RotateAbility.Stance.SCUTUM, runtime.state(0).stance());
 	}
 
@@ -174,9 +124,8 @@ class LegionaryTest {
 	void stanceAurasAreSingleSourced() {
 		var gladius = RotateAbility.auraFor(RotateAbility.Stance.GLADIUS);
 		var scutum = RotateAbility.auraFor(RotateAbility.Stance.SCUTUM);
-		var window = AequilibriumAbility.windowFamily().all();
 
-		// What the applier writes is what it removes: two auras plus the window plate.
+		// What the applier writes is what it removes: the two stance auras.
 		assertEquals(
 				java.util.List.of(RotateAbility.GLADIUS_ALACRITY_ID),
 				gladius.stream().map(PassiveEffect.Modifier::modifierId).toList());
@@ -184,12 +133,8 @@ class LegionaryTest {
 				java.util.List.of(RotateAbility.SCUTUM_PLATE_ID, RotateAbility.SCUTUM_TOUGHNESS_ID,
 						RotateAbility.SCUTUM_WEIGHT_ID),
 				scutum.stream().map(PassiveEffect.Modifier::modifierId).toList());
-		assertEquals(
-				java.util.List.of(AequilibriumAbility.PLATE_ID),
-				window.stream().map(PassiveEffect.Modifier::modifierId).toList());
 		assertEquals(0.3, gladius.get(0).amount());
 		assertEquals(3.0, scutum.get(0).amount());
 		assertEquals(-0.005, scutum.get(2).amount());
-		assertEquals(AequilibriumAbility.PLATE_BONUS, window.get(0).amount());
 	}
 }

@@ -12,16 +12,16 @@ package com.hunter1712.infusedclasses;
 public enum Lane {
 	/** Juggernaut Offload lane: one Momentum spend per 10s. */
 	OFFLOAD(10_000L),
-	/** Juggernaut Onslaught lane: the ultimate's 60s wait. */
-	ONSLAUGHT(60_000L),
+	/** Deleted with Onslaught (ADR-0041): kept only so the wire keeps its lane fields. */
+	ONSLAUGHT(0L),
 	/** Rotate lock in millis: 8s between stance flips. Owned by the lane that enforces it. */
 	ROTATE(8_000L),
-	/** The Legionary shared oath lane: 50s, owned solely by Aequilibrium. */
-	OATH(50_000L),
+	/** Deleted with Aequilibrium (ADR-0041): kept only so the wire keeps its lane fields. */
+	OATH(0L),
 	/** Gambler Roulette lane: one free spin per 25s. */
 	ROULETTE(25_000L),
-	/** Gambler All In lane: the ultimate's 75s wait. */
-	ALL_IN(75_000L);
+	/** Deleted with All In (ADR-0041): kept only so the wire keeps its lane fields. */
+	ALL_IN(0L);
 
 	private final long cooldownMs;
 

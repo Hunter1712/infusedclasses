@@ -36,7 +36,6 @@ class ClassRegistryTest {
 		assertEquals("Your hits depend on luck", gambler.tagline());
 		assertEquals(0xFFD4AF37, gambler.accentColor());
 		assertTrue(gambler.hasAbility(ClassRegistry.ROULETTE_ABILITY));
-		assertTrue(gambler.hasAbility(ClassRegistry.ALL_IN_ABILITY));
 		assertTrue(gambler.critRule().hasDice());
 	}
 
@@ -132,7 +131,6 @@ class ClassRegistryTest {
 		ClassDefinition juggernaut = ClassRegistry.byId(ClassRegistry.JUGGERNAUT);
 
 		assertTrue(juggernaut.hasAbility(ClassRegistry.OFFLOAD_ABILITY));
-		assertTrue(juggernaut.hasAbility(ClassRegistry.ONSLAUGHT_ABILITY));
 		assertFalse(juggernaut.hasAbility(ClassRegistry.ROTATE_ABILITY));
 		assertFalse(juggernaut.hasAbility(null));
 	}

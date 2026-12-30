@@ -34,21 +34,17 @@ class PlayerStatusTest {
 		PlayerRuntime runtime = new PlayerRuntime();
 		long now = 1_000L;
 		assertTrue(runtime.arm(Lane.OFFLOAD, now, OffloadAbility.WINDOW_TICKS * 50L));
-		assertTrue(runtime.arm(Lane.ONSLAUGHT, now, OnslaughtAbility.WINDOW_TICKS * 50L));
 
 		PlayerStatusPayload payload = snapshot(juggernaut(), runtime, now);
 
 		assertEquals("infusedclasses:juggernaut", payload.classId());
 		assertEquals(Lane.OFFLOAD.cooldownMs(), payload.lane(Lane.OFFLOAD).remainingMs());
-		assertEquals(Lane.ONSLAUGHT.cooldownMs(), payload.lane(Lane.ONSLAUGHT).remainingMs());
 		assertEquals(0, payload.lane(Lane.ROTATE).remainingMs());
 		assertEquals(0, payload.lane(Lane.OATH).remainingMs());
 		assertEquals(0, payload.lane(Lane.ROULETTE).remainingMs());
 		assertEquals(0, payload.lane(Lane.ALL_IN).remainingMs());
 		assertEquals(5_000, payload.lane(Lane.OFFLOAD).windowRemainingMs());
 		assertTrue(payload.lane(Lane.OFFLOAD).windowPending());
-		assertEquals(15_000, payload.lane(Lane.ONSLAUGHT).windowRemainingMs());
-		assertTrue(payload.lane(Lane.ONSLAUGHT).windowPending());
 		assertEquals(0, payload.lane(Lane.ROTATE).windowRemainingMs());
 		assertFalse(payload.lane(Lane.ROTATE).windowPending());
 		assertEquals(RotateAbility.Stance.SCUTUM, payload.state().stance());
@@ -114,7 +110,6 @@ class PlayerStatusTest {
 		PlayerRuntime runtime = new PlayerRuntime();
 		long now = 1_000L;
 		runtime.rotate(now, RotateAbility.Stance.GLADIUS);
-		assertTrue(runtime.arm(Lane.OATH, now, AequilibriumAbility.WINDOW_TICKS * 50L));
 
 		PlayerStatusPayload payload = snapshot(legionary(), runtime, now);
 
@@ -122,16 +117,13 @@ class PlayerStatusTest {
 		// Rotate arms only its lock: no window, no pending one-shot.
 		assertEquals(0, payload.lane(Lane.ROTATE).windowRemainingMs());
 		assertFalse(payload.lane(Lane.ROTATE).windowPending());
-		assertEquals(Lane.OATH.cooldownMs(), payload.lane(Lane.OATH).remainingMs());
-		assertEquals(6_000, payload.lane(Lane.OATH).windowRemainingMs());
 	}
 
 	@Test
-	void builderReadsGamblerOutcomeHotHandAndAllIn() {
+	void builderReadsGamblerOutcomeHotHand() {
 		PlayerRuntime runtime = new PlayerRuntime();
 		long now = 1_000L;
 		assertTrue(runtime.roulette(now, RouletteAbility.Outcome.JACKPOT));
-		assertTrue(runtime.arm(Lane.ALL_IN, now, AllInAbility.WINDOW_TICKS * 50L));
 		runtime.bumpHotHand(1.0, now, CritRule.crookedDice().hotHandCap());
 
 		PlayerStatusPayload payload = snapshot(gambler(), runtime, now);
@@ -139,8 +131,6 @@ class PlayerStatusTest {
 		assertEquals(RouletteAbility.Outcome.JACKPOT, payload.rouletteOutcome());
 		assertEquals(10_000, payload.lane(Lane.ROULETTE).windowRemainingMs());
 		assertEquals(Lane.ROULETTE.cooldownMs(), payload.lane(Lane.ROULETTE).remainingMs());
-		assertEquals(15_000, payload.lane(Lane.ALL_IN).windowRemainingMs());
-		assertEquals(Lane.ALL_IN.cooldownMs(), payload.lane(Lane.ALL_IN).remainingMs());
 		assertEquals(1.0, payload.state().hotHand(), 1e-9);
 	}
 
@@ -212,9 +202,6 @@ class PlayerStatusTest {
 
 		assertTrue(snapshot(gambler(), spinning, 0).movedSince(ready));
 
-		// All In armed.
-		assertTrue(spinning.arm(Lane.ALL_IN, 0, AllInAbility.WINDOW_TICKS * 50L));
-		assertTrue(snapshot(gambler(), spinning, 0).movedSince(beforeSpin));
 	}
 
 	@Test

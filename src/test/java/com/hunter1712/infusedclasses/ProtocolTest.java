@@ -80,6 +80,21 @@ class ProtocolTest {
 	}
 
 	@Test
+	void staleSlotNameIsRejectedNotFired() {
+		// The one-skill wire (ADR-0041) carries no slot word: a stale client's
+		// "SIGNATURE" string must fail decode, never fire the skill.
+		ByteBuf buf = Unpooled.buffer();
+		try {
+			buf.writeBytes(new byte[] {0, 9});
+			buf.writeCharSequence("SIGNATURE", java.nio.charset.StandardCharsets.UTF_8);
+			org.junit.jupiter.api.Assertions.assertThrows(Exception.class,
+					() -> SlotPayload.STREAM_CODEC.decode(buf));
+		} finally {
+			buf.release();
+		}
+	}
+
+	@Test
 	void unitPayloadsCodecRoundTrips() {
 		ByteBuf buf = Unpooled.buffer();
 		try {
@@ -98,12 +113,8 @@ class ProtocolTest {
 			assertEquals(new ClassConfirmedPayload(), decoded3);
 
 			buf.clear();
-			SlotPayload.STREAM_CODEC.encode(buf, new SlotPayload(AbilityRoster.Slot.ULTIMATE));
-			assertEquals(new SlotPayload(AbilityRoster.Slot.ULTIMATE), SlotPayload.STREAM_CODEC.decode(buf));
-
-			buf.clear();
-			SlotPayload.STREAM_CODEC.encode(buf, new SlotPayload(AbilityRoster.Slot.SIGNATURE));
-			assertEquals(new SlotPayload(AbilityRoster.Slot.SIGNATURE), SlotPayload.STREAM_CODEC.decode(buf));
+			SlotPayload.STREAM_CODEC.encode(buf, new SlotPayload());
+			assertEquals(new SlotPayload(), SlotPayload.STREAM_CODEC.decode(buf));
 		} finally {
 			buf.release();
 		}

@@ -5,7 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Rotate decisions: the Legionary's stance toggle on {@code R}. Pure gate-and-arm
+ * Rotate decisions: the Legionary's stance toggle on {@code V}. Pure gate-and-arm
  * shape with no build-up and no fizzle on stance: any stance fires off cooldown,
  * firing flips the transient runtime stance and arms only the rotate lane.
  * The stance auras themselves are applied by the passive applier; the deal/take
@@ -167,7 +167,7 @@ public final class RotateAbility {
 	/** Picker copy for the toggle, generated from the numbers so it cannot drift from behaviour. */
 	public static String desc() {
 		return "Switch stance. Every number grows with your rank. Gladius hits heavier, "
-				+ "Scutum plates harder. Use your Signature key. Ready again after "
+				+ "Scutum plates harder. Press your skill key. Ready again after "
 				+ (Lane.ROTATE.cooldownMs() / 1000) + "s.";
 	}
 

@@ -4,7 +4,7 @@ package com.hunter1712.infusedclasses;
 import java.util.List;
 
 /**
- * Roulette decisions: the Gambler's free wheel on {@code R}. Pure gate-and-arm shape
+ * Roulette decisions: the Gambler's free wheel on {@code V}. Pure gate-and-arm shape
  * on its own 25s lane: one roll over six stat bands, good and bad, no HP cost anywhere.
  * Fired spins announce their outcome, arm the lane and stamp the 10s outcome window;
  * rejects arm and spend nothing. Ward and Haste stat the player through the passive
@@ -88,7 +88,7 @@ public final class RouletteAbility {
 				+ "%) +" + ConditionalPassive.amount(HASTE_SPEED) + " move speed, Jackpot ("
 				+ Outcome.JACKPOT.percent() + "%) all three, Bust (" + Outcome.BUST.percent()
 				+ "%) x" + ConditionalPassive.amount(BUST_MULT) + " damage, Zero (" + Outcome.ZERO.percent()
-				+ "%) nothing. Use your Signature key. Ready after "
+				+ "%) nothing. Press your skill key. Ready after "
 				+ (Lane.ROULETTE.cooldownMs() / 1000) + "s.";
 	}
 

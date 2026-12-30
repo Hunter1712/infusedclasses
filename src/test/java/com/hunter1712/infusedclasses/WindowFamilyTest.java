@@ -43,20 +43,6 @@ class WindowFamilyTest {
 	}
 
 	@Test
-	void oathFamilyWantsItsPlateOnlyWhileItsWindowIsLive() {
-		PlayerRuntime runtime = new PlayerRuntime();
-		WindowFamily family = AequilibriumAbility.windowFamily();
-
-		assertEquals(ClassRegistry.AEQUILIBRIUM_ABILITY, family.marker());
-		assertEquals(List.of(), family.wanted().apply(runtime.state(0)));
-
-		runtime.arm(Lane.OATH, 0, AequilibriumAbility.WINDOW_TICKS * 50L);
-		assertEquals(family.all(), family.wanted().apply(runtime.state(0)));
-		// The window's read is the state's, so it drops at its boundary like every other window.
-		assertEquals(List.of(), family.wanted().apply(runtime.state(6_000)));
-	}
-
-	@Test
 	void wheelWantsOnlyItsLiveSpin() {
 		PlayerRuntime runtime = new PlayerRuntime();
 		WindowFamily family = RouletteAbility.windowFamily();

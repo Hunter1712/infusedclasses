@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- One skill per class (ADR-0041): the V key is now the only skill key.
+  Juggernaut keeps Offload, Legionary keeps Rotate, Gambler keeps
+  Roulette, each with the same numbers as before. Onslaught,
+  Aequilibrium, and All In are removed, so Momentum is earned on every
+  hit and crits always pay the normal crit damage. The R key does
+  nothing now.
 - Legionary rank now follows damage dealt (ADR-0040): 1 point per 10
   melee damage (bonus damage counting, fractions kept), Optio at 60
   points, Centurion at 200. Killing blows earn by pool lost like every
@@ -16,14 +22,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   drop ranks; logged-out time does not decay. Rank changes are silent;
   the HUD shows `Tiro · 50.0` style points held.
 
-### Added
-- Legionary rank (ADR-0039): Tiro to Optio to Centurion, earned only by
-  direct melee killing blows (monsters by health, player kills worth 5).
-  Every stance number scales with rank; Optio keeps the old numbers.
-  Rank and points survive logout; death and class change reset to Tiro.
-  The status display shows rank and points beside the stance.
-
-### Changed
 - Review fixes for the rank rework: neutral monsters pay no rank points,
   re-picking the same class resets rank like any class change, and the
   Tiro Scutum card no longer promises a toughness bonus that is zero.
@@ -68,6 +66,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `>=0.20.0`).
 
 ## [0.6.1] - 2026-12-29
+
+### Added
+- Legionary rank (ADR-0039): Tiro to Optio to Centurion, earned only by
+  direct melee killing blows (monsters by health, player kills worth 5).
+  Every stance number scales with rank; Optio keeps the old numbers.
+  Rank and points survive logout; death and class change reset to Tiro.
+  The status display shows rank and points beside the stance.
 
 ### Changed
 - Gambler crits are capped lower: +10% crit chance per Hot Hand point (was

@@ -9,14 +9,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * Crit roll decisions: one landed hit's verdict, with boundary rolls and no random
  * source. The universal baseline and the Gambler's Crooked Dice are both pinned,
- * including the Hot Hand bands, the 60% lock and the All In lift.
+ * including the Hot Hand bands and the 60% lock.
  */
 class CritRollTest {
 	private static final CritRule UNIVERSAL = CritRule.universal();
 	private static final CritRule DICE = CritRule.crookedDice();
 
 	private static CritRoll.Result roll(CritRule rule, double hotHand, float roll) {
-		return CritRoll.roll(rule, hotHand, roll, false);
+		return CritRoll.roll(rule, hotHand, roll);
 	}
 
 	@Test
@@ -43,12 +43,12 @@ class CritRollTest {
 	void weakHitsRollAtTheRulesUnchangedChances() {
 		// Part gain (ADR-0037): a half-charge hit still rolls betrayal, crit and normal
 		// at the same bands; damage is already low at low charge.
-		CritRoll.Result betrayal = CritRoll.roll(DICE, 4, 0.0F, false);
+		CritRoll.Result betrayal = CritRoll.roll(DICE, 4, 0.0F);
 		assertEquals(CritRoll.Verdict.BETRAYAL, betrayal.verdict());
 		assertEquals(0.5, betrayal.mult(), 1e-9);
 		assertEquals(CritRoll.Movement.BUMP, betrayal.movement());
 
-		CritRoll.Result crit = CritRoll.roll(UNIVERSAL, 0, 0.05F, false);
+		CritRoll.Result crit = CritRoll.roll(UNIVERSAL, 0, 0.05F);
 		assertEquals(CritRoll.Verdict.CRIT, crit.verdict());
 		assertEquals(1.25, crit.mult(), 1e-9);
 	}
@@ -94,23 +94,6 @@ class CritRollTest {
 		assertEquals(4.5, DICE.hotHandCap(), 1e-9);
 		// Betrayal keeps its fixed 5% forever: the lock never swallows it.
 		assertEquals(CritRoll.Verdict.BETRAYAL, roll(DICE, 9.0, 0.049F).verdict());
-	}
-
-	@Test
-	void allInLiftsTheCritMultAndBendsNothingElse() {
-		CritRoll.Result crit = CritRoll.roll(DICE, 0, 0.10F, true);
-		CritRoll.Result betrayal = CritRoll.roll(DICE, 0, 0.01F, true);
-		CritRoll.Result normal = CritRoll.roll(DICE, 0, 0.5F, true);
-
-		assertEquals(CritRoll.Verdict.CRIT, crit.verdict());
-		assertEquals(AllInAbility.CRIT_MULT, crit.mult(), 1e-9);
-		assertEquals(CritRoll.Movement.RESET, crit.movement());
-		assertEquals(CritRoll.Verdict.BETRAYAL, betrayal.verdict());
-		assertEquals(0.5, betrayal.mult(), 1e-9);
-		assertEquals(CritRoll.Movement.BUMP, betrayal.movement());
-		assertEquals(CritRoll.Verdict.NORMAL, normal.verdict());
-		assertEquals(1.0, normal.mult(), 1e-9);
-		assertEquals(CritRoll.Movement.BUMP, normal.movement());
 	}
 
 	@Test

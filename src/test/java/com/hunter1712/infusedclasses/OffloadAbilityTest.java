@@ -132,6 +132,6 @@ class OffloadAbilityTest {
 		assertTrue(copy.contains("Spend 5 Momentum"));
 		assertTrue(copy.contains("+0.2 attack speed"));
 		assertTrue(copy.contains("+0.01 move speed"));
-		assertTrue(copy.contains("Use your Signature key. Ready again after 10s"));
+		assertTrue(copy.contains("Press your skill key. Ready again after 10s"));
 	}
 }

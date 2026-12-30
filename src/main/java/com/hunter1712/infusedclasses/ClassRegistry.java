@@ -9,24 +9,18 @@ import java.util.Map;
 
 /**
  * All classes. Adding a class = one definition here. Juggernaut carries Burden (the
- * always-on heavy chassis) plus one Momentum bar, and the Offload/Onslaught pair that
- * spends it. Legionary carries Rotate and the Aequilibrium oath ultimate; its stances
- * are transient auras, not passives. Gambler carries the free Roulette wheel and All
- * In, with Crooked Dice and Hot Hand generated from its crit rule and rendering as its
- * passives.
+ * always-on heavy chassis) plus one Momentum bar, spent by its one active, Offload.
+ * Legionary carries Rotate; its stances are transient auras, not passives. Gambler
+ * carries the free Roulette wheel, with Crooked Dice and Hot Hand generated from its
+ * crit rule and rendering as its passives.
  */
 public final class ClassRegistry {
 	public static final String JUGGERNAUT = ModIds.MOD_ID + ":juggernaut";
 	public static final String OFFLOAD_ABILITY = ModIds.MOD_ID + ":offload";
-	public static final String ONSLAUGHT_ABILITY =
-			ModIds.MOD_ID + ":onslaught";
 	public static final String LEGIONARY = ModIds.MOD_ID + ":legionary";
 	public static final String ROTATE_ABILITY = ModIds.MOD_ID + ":rotate";
-	public static final String AEQUILIBRIUM_ABILITY =
-			ModIds.MOD_ID + ":aequilibrium";
 	public static final String GAMBLER = ModIds.MOD_ID + ":gambler";
 	public static final String ROULETTE_ABILITY = ModIds.MOD_ID + ":roulette";
-	public static final String ALL_IN_ABILITY = ModIds.MOD_ID + ":all_in";
 	/** ponytail: attribute ids rather than vanilla holders, so the passive stays bootstrap-free. */
 	public static final AttributeRef ARMOR = new AttributeRef("minecraft:armor");
 	public static final AttributeRef ATTACK_SPEED = new AttributeRef("minecraft:attack_speed");
@@ -44,11 +38,8 @@ public final class ClassRegistry {
 				List.of(Burden.chassis()),
 				0xFFE74C3C,
 				"Fights close and hits hard",
-				List.of(
-						new ClassDefinition.ActiveAbility(
-								OFFLOAD_ABILITY, OffloadAbility.NAME, OffloadAbility.desc()),
-						new ClassDefinition.ActiveAbility(
-								ONSLAUGHT_ABILITY, OnslaughtAbility.NAME, OnslaughtAbility.desc())),
+				List.of(new ClassDefinition.ActiveAbility(
+						OFFLOAD_ABILITY, OffloadAbility.NAME, OffloadAbility.desc())),
 				CritRule.universal()));
 
 		register(new ClassDefinition(
@@ -58,10 +49,8 @@ public final class ClassRegistry {
 				List.of(),
 				0xFFB87333,
 				"Sword and shield",
-				List.of(
-						new ClassDefinition.ActiveAbility(ROTATE_ABILITY, RotateAbility.NAME, RotateAbility.desc()),
-						new ClassDefinition.ActiveAbility(
-								AEQUILIBRIUM_ABILITY, AequilibriumAbility.NAME, AequilibriumAbility.desc())),
+				List.of(new ClassDefinition.ActiveAbility(
+						ROTATE_ABILITY, RotateAbility.NAME, RotateAbility.desc())),
 				CritRule.universal()));
 
 		register(new ClassDefinition(
@@ -71,10 +60,8 @@ public final class ClassRegistry {
 				List.of(),
 				0xFFD4AF37,
 				"Your hits depend on luck",
-				List.of(
-						new ClassDefinition.ActiveAbility(
-								ROULETTE_ABILITY, RouletteAbility.NAME, RouletteAbility.desc()),
-						new ClassDefinition.ActiveAbility(ALL_IN_ABILITY, AllInAbility.NAME, AllInAbility.desc())),
+				List.of(new ClassDefinition.ActiveAbility(
+						ROULETTE_ABILITY, RouletteAbility.NAME, RouletteAbility.desc())),
 				CritRule.crookedDice()));
 	}
 

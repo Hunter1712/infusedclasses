@@ -3,9 +3,11 @@
 	"id": "infusedclasses",
 	"version": "${version}",
 	"name": "Infused Classes",
-	"description": "Character classes for Minecraft. Pick a class when you join. Juggernaut: build Momentum, spend it with Offload and Onslaught. Legionary: switch stances with Rotate, use Aequilibrium. Gambler: roll dice with Roulette and Crooked Dice, then go All In.",
+	"description": "Character classes for Minecraft. Pick a class when you join. Juggernaut: build Momentum, spend it with Offload. Legionary: switch stances with Rotate. Gambler: roll dice with Roulette and Crooked Dice.",
 	"icon": "assets/infusedclasses/icon.png",
-	"authors": ["hunter1712"],
+	"authors": [
+		"hunter1712"
+	],
 	"contact": {
 		"homepage": "https://github.com/Hunter1712/infusedclasses",
 		"sources": "https://github.com/Hunter1712/infusedclasses",

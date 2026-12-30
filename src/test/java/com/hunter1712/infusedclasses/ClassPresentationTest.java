@@ -16,7 +16,7 @@ class ClassPresentationTest {
 
 		assertEquals(0xFFE74C3C, juggernaut.accentColor());
 		assertEquals("Fights close and hits hard", juggernaut.tagline());
-		assertEquals(List.of("Offload", "Onslaught"),
+		assertEquals(List.of("Offload"),
 				juggernaut.actives().stream().map(ClassDefinition.ActiveAbility::name).toList());
 	}
 
@@ -42,9 +42,7 @@ class ClassPresentationTest {
 		assertTrue(texts.contains("Steady at 15 \u2014 " + momentum.tierDesc(momentum.tiers().get(0))));
 		assertTrue(texts.stream().anyMatch(t -> t.contains("Max " + ConditionalPassive.amount(momentum.maxStacks()) + ".")));
 		assertTrue(texts.stream().anyMatch(t -> t.startsWith("Offload \u2014 ")
-				&& t.contains("Use your Signature key. Ready again after " + (Lane.OFFLOAD.cooldownMs() / 1000) + "s")));
-		assertTrue(texts.stream().anyMatch(t -> t.startsWith("Onslaught \u2014 ")
-				&& t.contains("costs 1 Momentum per 5 damage dealt")));
+				&& t.contains("Press your skill key. Ready again after " + (Lane.OFFLOAD.cooldownMs() / 1000) + "s")));
 		assertFalse(texts.stream().anyMatch(t -> t.contains("Roots")));
 	}
 
@@ -70,19 +68,18 @@ class ClassPresentationTest {
 		List<ClassPresentation.CardLine> lines = ClassPresentation.cardLinesFor(legionary);
 		List<String> texts = lines.stream().map(ClassPresentation.CardLine::text).toList();
 
-		// No flip buffs: the rank line is the only passive-section row, and both
-		// actives sit under Abilities as pressed keys.
+		// No flip buffs: the rank line is the only passive-section row, and the one
+		// active sits under Abilities as a pressed key.
 		assertFalse(texts.contains("No passive abilities"));
 		assertTrue(texts.stream().anyMatch(t -> t.startsWith("Legionary rank \u2014 ")));
 		assertTrue(texts.stream().anyMatch(t -> t.startsWith("Rotate \u2014 ")));
-		assertTrue(texts.stream().anyMatch(t -> t.startsWith("Aequilibrium \u2014 ")));
 		assertFalse(texts.stream().anyMatch(t -> t.startsWith("Impetus")));
 		assertFalse(texts.stream().anyMatch(t -> t.startsWith("Testudo")));
 		for (ClassPresentation.CardLine line : lines) {
 			if (line.text().startsWith("Legionary rank \u2014 ")) {
 				assertEquals(ClassPresentation.LineKind.PASSIVE, line.kind());
 			}
-			if (line.text().startsWith("Rotate \u2014 ") || line.text().startsWith("Aequilibrium \u2014 ")) {
+			if (line.text().startsWith("Rotate \u2014 ")) {
 				assertEquals(ClassPresentation.LineKind.ABILITY, line.kind());
 			}
 		}
@@ -100,7 +97,6 @@ class ClassPresentationTest {
 		assertTrue(texts.contains(CritRule.CROOKED_DICE + " \u2014 " + dice.crookedDiceDesc()));
 		assertTrue(texts.contains(CritRule.HOT_HAND + " \u2014 " + dice.hotHandDesc()));
 		assertTrue(texts.contains("Roulette \u2014 " + RouletteAbility.desc()));
-		assertTrue(texts.contains("All In \u2014 " + AllInAbility.desc()));
 		// The dice lines are passives, not actives: they render above the Actives header.
 		int activeHeader = texts.indexOf("Abilities (press a key)");
 		assertTrue(texts.indexOf(CritRule.HOT_HAND + " \u2014 " + dice.hotHandDesc()) < activeHeader);
@@ -149,7 +145,6 @@ class ClassPresentationTest {
 		assertTrue(lines.get(7).text().startsWith("Offload \u2014 "));
 		assertEquals(ClassPresentation.LineKind.ABILITY, lines.get(7).kind());
 		assertEquals(CardPalette.accentText(0xFFE74C3C), lines.get(7).style().color());
-		assertTrue(lines.get(8).text().startsWith("Onslaught \u2014 "));
 	}
 
 	@Test
@@ -210,7 +205,7 @@ class ClassPresentationTest {
 				List.of(),
 				List.of(),
 				0xFFFFFFFF, "tag",
-				List.of(new ClassDefinition.ActiveAbility(ClassRegistry.ONSLAUGHT_ABILITY, "Ability line", "Does a thing.")),
+				List.of(new ClassDefinition.ActiveAbility(ClassRegistry.OFFLOAD_ABILITY, "Ability line", "Does a thing.")),
 				CritRule.universal());
 
 		List<ClassPresentation.CardLine> lines = ClassPresentation.cardLinesFor(def);

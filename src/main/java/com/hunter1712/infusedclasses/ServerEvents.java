@@ -60,8 +60,8 @@ final class ServerEvents {
 			return true;
 		});
 
-		// Server tick: the passive pass, the drained-window end and the snapshot are one
-		// named sequence; this only loops the players and sends.
+		// Server tick: the passive pass and the snapshot are one named sequence; this
+		// only loops the players and sends.
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			long now = ModIds.now();
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
@@ -98,12 +98,6 @@ final class ServerEvents {
 				}));
 
 		ServerPlayNetworking.registerGlobalReceiver(SlotPayload.TYPE, (payload, context) -> context.server()
-				.execute(() -> {
-					if (payload.slot() == AbilityRoster.Slot.ULTIMATE) {
-						SlotPresses.pressUltimate(context.player());
-					} else {
-						SlotPresses.pressSignature(context.player());
-					}
-				}));
+				.execute(() -> SlotPresses.press(context.player())));
 	}
 }

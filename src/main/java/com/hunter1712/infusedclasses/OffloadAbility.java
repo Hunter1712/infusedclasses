@@ -4,7 +4,7 @@ package com.hunter1712.infusedclasses;
 import java.util.List;
 
 /**
- * Offload decisions: the Juggernaut's spender on {@code R}. Pure gate-and-arm shape:
+ * Offload decisions: the Juggernaut's spender on {@code V}. Pure gate-and-arm shape:
  * the press spends a flat 5 Momentum, arms its own 10s lane and stamps a 5s window of
  * looser swings and a quicker step. Below the price it fizzles with a {@code Not enough Momentum}
  * line when the lane is ready and arms nothing; a wrong-class press and one during the
@@ -43,7 +43,7 @@ public final class OffloadAbility {
 	public static String desc() {
 		return "Spend " + ConditionalPassive.amount(COST_STACKS) + " Momentum. For " + (WINDOW_TICKS / 20)
 				+ "s you get +" + ConditionalPassive.amount(HASTE_BONUS) + " attack speed and +"
-				+ ConditionalPassive.amount(SPEED_BONUS) + " move speed. Use your Signature key. Ready again after "
+				+ ConditionalPassive.amount(SPEED_BONUS) + " move speed. Press your skill key. Ready again after "
 				+ (Lane.OFFLOAD.cooldownMs() / 1000) + "s.";
 	}
 
