@@ -119,7 +119,7 @@ class StatusHudTest {
 		String[] text = {"10s", "10s", "1s", "1s", "1s"};
 		for (int i = 0; i < remaining.length; i++) {
 			Snap snap = new Snap().lane(Lane.CHARGE, remaining[i]);
-			assertEquals(text[i], chip(snap.build(), 0, 0).value(), "offload " + remaining[i] + "ms");
+			assertEquals(text[i], chip(snap.build(), 0, 0).value(), "charge " + remaining[i] + "ms");
 			assertTrue(chip(snap.build(), 0, 0).lit());
 			assertEquals(AbilityRoster.CHARGE.name(), chip(snap.build(), 0, 0).label());
 		}
@@ -136,7 +136,7 @@ class StatusHudTest {
 	}
 
 	@Test
-	void offloadWindowRiderIsABareNumberForItsWholeLife() {
+	void chargeWindowRiderIsABareNumberForItsWholeLife() {
 		Snap snap = new Snap().window(Lane.CHARGE, 5_000);
 		assertEquals(rider("", "5s"), chip(snap.build(), 0, 1));
 

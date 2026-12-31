@@ -10,62 +10,47 @@ Words used on this page:
 
 - A **passive** is always active while you have the class. You do not press
   a key for it.
-- An **ability** is active when you press its key. Abilities use two
-  keys: the **Signature** key and the **Ultimate** key. They are `R` and
-  `V` by default. You can change them in the Minecraft controls
-  settings; the names stay the same.
+- An **ability** is active when you press its key. Every class uses the
+  one skill key. It is `V` by default. You can change it in the Minecraft
+  controls settings; the name stays the same.
 - After you use an ability, you must wait before you can use it again.
   This wait is a **cooldown**. The status display shows the time left.
-- The attack bar above your hotbar shows your **swing charge**. A hit at
-  full charge is strongest. A weaker hit earns less, by its charge: a hit
-  at 65% charge earns 0.65 points.
+- The attack bar above your hotbar shows your **swing charge**. Points
+  come from the damage your hits deal: 1 point per 10 damage.
 - A **critical hit** is a stronger hit that deals extra damage.
 
 ## Juggernaut — fights close and hits hard
 
-### Passive: Burden (always active)
+### Passive: Bulwark (always active)
 
-You hit harder, but you swing slower. This is always active. You cannot
-turn it off.
+You start armored: +2 armor and +1 toughness. But you walk and swing a
+little slower. This is always active. You cannot turn it off.
 
 ### Passive: Momentum (always active)
 
-Momentum is a points bar. You gain points when your hits land, by their
-swing charge: a hit at full swing charge gains 1 point, a hit at 65% charge gains
-0.65 points. Being hit gains nothing.
+Momentum is a points bar. You gain 1 point per 10 damage your hits deal.
+Being hit gains nothing.
 
-- Maximum: 60 points.
+- Maximum: 60 points. Every point makes your hits hit harder, gives you
+  armor, and stops knockback. At 60 points your hits deal x1.3 damage.
 - If you do not gain a point for 5 seconds, you lose 1.0 points per second.
-- At 15, 30, and 45 points you reach a new level: **Steady**, **Braced**,
-  and **Rooted**. Higher levels give more armor and more knockback
-  resistance (you are pushed back less), but your movement speed goes
-  down. The card shows the exact amounts.
 - Momentum is not saved. It clears when you log out, die, or change class.
 
-### Ability: Offload (Signature key)
+### Ability: Charge (skill key)
 
-Spend 5 Momentum. For 5 seconds you swing faster and move faster. Ready
-again after 10 seconds.
+Spend 15 Momentum. For 6 seconds you run faster. Ready again after
+12 seconds. Spending also loses the damage and armor those points were
+giving you, until you earn them back.
 
-If you have less than 5 Momentum, you see "Not enough Momentum" in chat.
-Nothing is spent. If Offload is still waiting (on cooldown), nothing
+If you have less than 15 Momentum, you see "Not enough Momentum" in chat.
+Nothing is spent. If Charge is still waiting (on cooldown), nothing
 happens and nothing is spent.
-
-### Ability: Onslaught (Ultimate key)
-
-Needs 10 Momentum. For 15 seconds, your hits deal x1.15 damage. Each
-hit costs Momentum by its swing charge: up to 2 points at full charge,
-less on weaker hits. You gain no new Momentum while Onslaught is
-active. Onslaught ends after 15 seconds, or when your Momentum runs out —
-whichever comes first. Ready again after 60 seconds.
-
-If you have less than 10 Momentum, you see "Not enough Momentum" in chat.
 
 ## Legionary — sword and shield
 
 A Legionary starts in the **Scutum** stance. Scutum is the safe stance.
 
-### Stances (switch with Rotate, Signature key)
+### Stances (switch with Rotate, skill key)
 
 Rotate switches your stance. Nothing else happens when you switch. Ready
 again after 8 seconds.
@@ -132,7 +117,7 @@ counts too. A critical hit resets Hot Hand to 0. After 5 seconds without
 a hit, you lose 1.0 points per second. Hot Hand is not saved. It clears
 when you log out, die, or change class.
 
-### Ability: Roulette (Signature key)
+### Ability: Roulette (skill key)
 
 Spin once. The result lasts 10 seconds. Ready again after 25 seconds. A
 spin costs nothing. Your health does not change.
@@ -154,13 +139,12 @@ and a critical hit still resets Hot Hand.
 
 ## Rules for every class
 
-- **Hits earn by their charge.** Every hit that lands gains Momentum,
-  rolls a critical hit, and costs Momentum during Onslaught, by its
-  swing charge. Quick hits earn less, not nothing. Being hit gains
-  nothing.
+- **Hits earn by damage dealt.** Every hit that lands gains Momentum
+  (1 point per 10 damage) and rolls a critical hit. Quick weak hits earn
+  less, not nothing. Being hit gains nothing.
 - **Bonuses multiply.** When two bonuses apply to the same hit, their
-  multipliers multiply together. For example, Gladius damage and the
-  Aequilibrium bonus multiply.
+  multipliers multiply together. For example, Gladius damage and a
+  critical hit multiply.
 - **Shields block everything.** A hit that a raised shield fully blocks
   gains nothing for either player: no Momentum, no critical hit roll.
   Bonuses you already have stay active.

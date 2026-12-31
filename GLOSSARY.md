@@ -362,7 +362,7 @@ per-point deal mult (1 + stacks x0.005 for whoever carries the bar), the stance 
 mults (1.0 for anyone else), and the wheel's live deal mult.
 `planHit` is the pure half:
 it decides the whole hit in field order — stack gain, dice verdict, combined mult
-(chassis x stance x wheel x take x dice) — peeking
+(chassis x momentum x stance x wheel x take x dice) — peeking
 only. `resolve` plans through it and settles the runtime movements in the same order at the
 same moment, returning `Landed(verdict, combined)` for the entry to land, so the
 pairing the plan saw is the pairing that lands and empty hits never touch a window; the

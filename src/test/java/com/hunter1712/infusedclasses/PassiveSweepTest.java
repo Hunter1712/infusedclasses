@@ -10,8 +10,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The sweep-set invariant every passive bar must keep: every tier writes the same modifier
- * ids as the top row, so the max-stack row can stand in for the whole bar in the switch
+ * The sweep-set invariant every passive bar must keep: every count writes the same modifier
+ * ids as the full bar, so the max-stack row can stand in for the whole bar in the switch
  * sweep. A count that drops an id would otherwise leave that modifier on the player forever.
  */
 class PassiveSweepTest {

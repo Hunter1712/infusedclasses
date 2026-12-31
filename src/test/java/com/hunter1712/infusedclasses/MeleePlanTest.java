@@ -2,6 +2,7 @@ package com.hunter1712.infusedclasses;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
 import java.util.function.Supplier;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -78,6 +79,19 @@ class MeleePlanTest {
 		// 30 points buy x1.15 damage: what the old chassis used to pay always-on.
 		assertEquals(1.15, half.deal(), 1e-9);
 		assertEquals(1.15, half.combined(), 1e-9);
+	}
+
+	@Test
+	void onlyMomentumItselfBuysTheDamageMult() {
+		// A different bar on the same trigger is not Momentum: its stacks pay no damage.
+		ConditionalPassive swift = new ConditionalPassive("Swift",
+				List.of(new ConditionalPassive.Earn(Trigger.ON_HIT_DEALT, 1.0)), 60.0, 5);
+		ClassDefinition def = new ClassDefinition("infusedclasses:test", "Test",
+				List.of(swift), List.of(), 0, "", List.of(), CritRule.universal());
+		PlayerRuntime runtime = new PlayerRuntime();
+		runtime.feedStacks(swift, 30.0, 0);
+
+		assertEquals(1.0, dealOf(def, runtime, 0), 1e-9);
 	}
 
 	@Test

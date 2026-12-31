@@ -21,8 +21,8 @@ compilation silently.
 
 - [ ] Full-charge spear thrust earns like a sword: Momentum bump, crit
       roll, and its slot's lane moving
-- [ ] A hit fully eaten by a raised shield earns nothing, while
-      Offload/Onslaught, Rotate and Aequilibrium stay pending
+- [ ] A hit fully eaten by a raised shield earns nothing and spends
+      nothing (Charge keeps its Momentum), while Rotate stays put
 - [ ] `DamageSettle` bonus lands on top of a hit smaller than the bonus
       itself (e.g. a ×1.25 crit on a wood sword): health drops by hit
       plus bonus, with one sound, hurt flash and knockback, and later

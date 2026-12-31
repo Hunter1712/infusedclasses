@@ -26,9 +26,9 @@ class CardWrapTest {
 
 	@Test
 	void wrapsOnlyAtWordBoundariesAndKeepsEveryWord() {
-		ClassPresentation.CardLine offload = line("Charge", "Loosens the swing for 10s.");
+		ClassPresentation.CardLine charge = line("Charge", "Run fast for a bit.");
 
-		List<CardWrap.TextRow> rows = CardWrap.wrapRows(offload, 20, PIXELS);
+		List<CardWrap.TextRow> rows = CardWrap.wrapRows(charge, 20, PIXELS);
 
 		StringBuilder rejoined = new StringBuilder();
 		for (CardWrap.TextRow row : rows) {
@@ -36,15 +36,15 @@ class CardWrapTest {
 			assertTrue(row.text().length() <= 20 || !row.text().contains(" "), row.text());
 			rejoined.append(rejoined.isEmpty() ? row.text() : " " + row.text());
 		}
-		assertEquals(offload.text(), rejoined.toString(), "no word is split or lost");
+		assertEquals(charge.text(), rejoined.toString(), "no word is split or lost");
 		assertTrue(rows.size() > 1, "the line wraps at 20 units");
 	}
 
 	@Test
 	void toneBoundaryLandsOnRowOneAndZeroAfter() {
-		ClassPresentation.CardLine offload = line("Charge", "Loosens the swing for 10s.");
+		ClassPresentation.CardLine charge = line("Charge", "Run fast for a bit.");
 
-		List<CardWrap.TextRow> rows = CardWrap.wrapRows(offload, 20, PIXELS);
+		List<CardWrap.TextRow> rows = CardWrap.wrapRows(charge, 20, PIXELS);
 
 		assertEquals("Charge \u2014 ".length(), rows.get(0).descStart());
 		for (int i = 1; i < rows.size(); i++) {

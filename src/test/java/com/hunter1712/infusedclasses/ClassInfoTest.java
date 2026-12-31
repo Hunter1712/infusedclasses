@@ -131,13 +131,13 @@ class ClassInfoTest {
 
 	@Test
 	void aCustomDefinitionComposesByItsOwnActives() {
-		ClassDefinition offloadOnly = new ClassDefinition(
+		ClassDefinition chargeOnly = new ClassDefinition(
 				"infusedclasses:test", "Test",
 				List.of(), List.of(), 0, "",
 				List.of(new ClassDefinition.ActiveAbility(ClassRegistry.CHARGE_ABILITY, "Charge", "test copy")),
 				CritRule.universal());
 
-		assertEquals(List.of("Class: Test", "Charge: ready"), texts(offloadOnly, new PlayerRuntime(), 0));
+		assertEquals(List.of("Class: Test", "Charge: ready"), texts(chargeOnly, new PlayerRuntime(), 0));
 	}
 
 	@Test

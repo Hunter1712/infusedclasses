@@ -14,35 +14,26 @@ you spend them, and what is saved when you log out.
 
 Momentum is a points bar, from 0 to 60.
 
-- **Gain points by swing charge** when your hit lands on another player:
-  up to 1 point at full charge, less on weaker hits (a hit at 65% charge
-  gains 0.65 points).
+- **Gain 1 point per 10 damage** your hit deals when it lands.
 - Being hit gains nothing.
 - A hit that a raised shield fully blocks gives no points.
 - If you gain no point for 5 seconds, you lose 1.0 points per second.
-- At 15, 30, and 45 points you reach a level: **Steady**, **Braced**, and
-  **Rooted**. A higher level gives more armor and more knockback
-  resistance, but less move speed. The card shows the exact amounts.
-  Points above 45 keep the Rooted level. You can spend those points with
-  your abilities.
-- When your points go below a level, you lose that level's bonus at once.
-- Offload spends 5 points and keeps any left over. Onslaught needs 10
-  points to start, and each hit costs by its charge (up to 2 points at
-  full charge) while it is active. While Onslaught is active, you gain
-  no new points.
+- Every point makes your hits hit harder, gives you armor, and stops
+  knockback. Spending points loses that bonus until you earn it back.
+- Charge spends 15 points to make you run faster for 6 seconds.
 
 Momentum is **not saved**. It clears when you log out, when you die, and
 when you change class.
 
-## Burden (Juggernaut passive)
+## Bulwark (Juggernaut passive)
 
-Burden is always active while you are a Juggernaut. Your hits deal x1.15
-damage, and you swing slower. It is not earned and it costs nothing. It
-turns off when you change class.
+Bulwark is always active while you are a Juggernaut. You start with
++2 armor and +1 toughness, but you walk and swing a little slower. It is
+not earned and it costs nothing. It turns off when you change class.
 
 ## Stances (Legionary)
 
-A Legionary starts in the **Scutum** stance. Press your Signature key
+A Legionary starts in the **Scutum** stance. Press your skill key
 (Rotate) to switch
 stances. Nothing else happens when you switch. Ready again
 after 8 seconds.
@@ -76,16 +67,13 @@ After you use an ability, you wait before you can use it again.
 
 | Ability | Key | Wait |
 |---------|-----|------|
-| Offload | Signature | 10 seconds |
-| Onslaught | Ultimate | 60 seconds |
-| Rotate | Signature | 8 seconds |
-| Aequilibrium | Ultimate | 50 seconds |
-| Roulette | Signature | 25 seconds |
-| All In | Ultimate | 75 seconds |
+| Charge | Skill | 12 seconds |
+| Rotate | Skill | 8 seconds |
+| Roulette | Skill | 25 seconds |
 
-If you press a key too early, nothing happens. If you press Offload or
-Onslaught with too few Momentum points, you see "Not enough Momentum" in
-chat, and nothing is spent. Changing class or dying resets all waits.
+If you press a key too early, nothing happens. If you press Charge with
+too few Momentum points, you see "Not enough Momentum" in chat, and
+nothing is spent. Changing class or dying resets all waits.
 
 ## What is saved
 

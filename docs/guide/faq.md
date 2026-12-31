@@ -39,36 +39,26 @@ This is correct. Only your class choice is saved. Momentum points, Hot
 Hand points, stances, bonuses, and waits (cooldowns) are not saved. See
 [stances-passives.md](stances-passives.md).
 
-**Quick clicks give me very little.**
-Hits earn by their swing charge. A hit at 65% charge gains 0.65 points
-and can be a critical hit. Waiting for a full charge earns more, but
-quick hits still earn something. Being hit gains nothing.
+**Quick weak hits give me very little.**
+Hits earn by damage dealt: 1 point per 10 damage. A weak hit deals less
+damage, so it earns less, and it can still be a critical hit. Being hit
+gains nothing.
 
-**Onslaught did nothing, or said "Not enough Momentum".**
-Onslaught needs at least 10 Momentum. It also has a 60-second wait after
-each use. While Onslaught is active, each hit costs Momentum by its
-charge (up to 2 points at full charge), and
-your hits deal x1.15 damage. You gain no new Momentum during this time.
-Onslaught ends after 15 seconds, or when your Momentum runs out.
-
-**Offload did nothing.**
-Offload needs at least 5 Momentum. With less, you see "Not enough
-Momentum" and nothing is spent. Offload also waits 10 seconds between
-uses. If you press the Signature key during the wait, nothing happens.
+**Charge did nothing, or said "Not enough Momentum".**
+Charge needs at least 15 Momentum. With less, you see "Not enough
+Momentum" and nothing is spent. Charge also waits 12 seconds between
+uses. If you press the skill key during the wait, nothing happens.
 
 **Rotate did nothing.**
-Rotate waits 8 seconds between uses. Press the Signature key when Rotate
+Rotate waits 8 seconds between uses. Press the skill key when Rotate
 is ready (no number next to it in the status display).
 
-**Do the Signature and Ultimate keys do different things for each class?**
-Yes. The Signature key is Offload for Juggernaut, Rotate for Legionary,
-and Roulette for Gambler. The Ultimate key is Onslaught for Juggernaut,
-Aequilibrium for Legionary, and All In for Gambler. By default, Signature
-is `R` and Ultimate is `V`. Your keys stay the same when you change
-class. You
-can change the keys in the Minecraft controls settings. The status
-display and `/class info` always show ability names, so check there if
-you are not sure which ability a key does.
+**Is there one skill key, or two?**
+One. The skill key is Charge for Juggernaut, Rotate for Legionary, and
+Roulette for Gambler. By default it is `V`. Your key stays the same when
+you change class. You can change it in the Minecraft controls settings.
+The status display and `/class info` always show ability names, so check
+there if you are not sure which ability the key does.
 
 ## Report a problem
 

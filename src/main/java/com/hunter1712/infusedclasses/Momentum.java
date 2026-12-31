@@ -32,8 +32,9 @@ public final class Momentum {
 	/** Armor modifier id, resolved by the applier. */
 	public static final String ARMOR_ID =
 			ModIds.MOD_ID + ":momentum_armor";
-	/** Knockback-resistance modifier id: scales to +1 at the cap. */
+	/** Knockback resistance at the cap: the bar scales to this and no further. */
 	public static final double KNOCKBACK_MAX = 1.0;
+	/** Knockback-resistance modifier id, resolved by the applier. */
 	public static final String KNOCKBACK_ID =
 			ModIds.MOD_ID + ":momentum_knockback";
 
@@ -44,14 +45,14 @@ public final class Momentum {
 			MAX_STACKS,
 			GRACE_SECONDS,
 			Momentum::forStacks,
-			payoffDesc());
+			Momentum::payoffDesc);
 
 	private Momentum() {
 	}
 
-	/** The deal mult a stack count buys: 1.0 at empty, x1.3 at the cap, read by the melee plan. */
+	/** The deal mult a stack count buys: 1.0 at empty, x1.3 at the cap, read by the melee plan. Over-cap counts still pay only the cap. */
 	public static double dealMult(double stacks) {
-		return 1.0 + stacks * DEAL_PER_STACK;
+		return 1.0 + Math.min(Math.max(stacks, 0), MAX_STACKS) * DEAL_PER_STACK;
 	}
 
 	/**
@@ -63,10 +64,11 @@ public final class Momentum {
 		if (stacks <= 0) {
 			return List.of();
 		}
+		double capped = Math.min(stacks, MAX_STACKS);
 		return List.of(
-				new PassiveEffect.Modifier(ClassRegistry.ARMOR, ARMOR_ID, stacks * ARMOR_PER_STACK),
+				new PassiveEffect.Modifier(ClassRegistry.ARMOR, ARMOR_ID, capped * ARMOR_PER_STACK),
 				new PassiveEffect.Modifier(ClassRegistry.KNOCKBACK_RESISTANCE, KNOCKBACK_ID,
-						Math.min(KNOCKBACK_MAX, stacks / MAX_STACKS)));
+						Math.min(KNOCKBACK_MAX, capped / MAX_STACKS)));
 	}
 
 	/** Picker copy for the per-point payoff, generated from the numbers so it cannot drift from behaviour. */

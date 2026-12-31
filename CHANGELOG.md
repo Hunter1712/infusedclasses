@@ -10,12 +10,13 @@ Player-visible changes in each release, newest first. Writing rules are in
   skill is new: Charge.
 - Onslaught, Aequilibrium and All In are gone. Momentum now grows on every
   hit, and crits always pay normal crit damage. The R key does nothing now.
-- Juggernaut changed: you start with armor but walk and swing a little
+- Juggernaut changed: you start with +2 armor but walk and swing a little
   slower (Bulwark). The old Burden heavy hit is gone.
 - Momentum has no checkpoints now. Every point makes your hits hit harder,
   gives armor, and stops knockback. At full Momentum your hits deal x1.3
   damage.
 - Charge replaces Offload: spend 15 Momentum to run faster for 6 seconds.
+  Ready again after 12 seconds.
 - Legionary now has rank: Tiro, Optio and Centurion. You earn 1 point per
   10 damage dealt. Optio starts at 60 points and Centurion at 200. Higher
   rank makes stance numbers grow; Optio keeps the old numbers.

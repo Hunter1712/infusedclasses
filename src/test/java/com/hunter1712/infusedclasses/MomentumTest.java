@@ -56,6 +56,13 @@ class MomentumTest {
 	}
 
 	@Test
+	void overCapCountsStillPayOnlyTheCap() {
+		assertEquals(1.3, Momentum.dealMult(90), 1e-9);
+		assertEquals(3.0, Momentum.forStacks(90).get(0).amount(), 1e-9);
+		assertEquals(1.0, Momentum.forStacks(90).get(1).amount(), 1e-9);
+	}
+
+	@Test
 	void theOnePassiveIsFedByDealtHitsOnly() {
 		ConditionalPassive momentum = Momentum.PASSIVE;
 

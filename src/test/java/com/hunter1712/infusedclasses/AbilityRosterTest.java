@@ -160,12 +160,12 @@ class AbilityRosterTest {
 	}
 
 	/** A snapshot with only the three windows set, all distinct, so a rider reading the wrong one fails. */
-	private static PlayerStatusPayload windows(long offload, long flip, long roulette) {
+	private static PlayerStatusPayload windows(long charge, long flip, long roulette) {
 		EnumMap<Lane, LaneRead> lanes = new EnumMap<>(Lane.class);
 		for (Lane lane : Lane.values()) {
 			lanes.put(lane, new LaneRead(0, 0, false));
 		}
-		lanes.put(Lane.CHARGE, new LaneRead(0, offload, false));
+		lanes.put(Lane.CHARGE, new LaneRead(0, charge, false));
 		lanes.put(Lane.ROTATE, new LaneRead(0, flip, false));
 		lanes.put(Lane.ROULETTE, new LaneRead(0, roulette, false));
 		PlayerRuntime.State state = new PlayerRuntime.State(lanes,

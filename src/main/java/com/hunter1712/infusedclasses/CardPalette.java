@@ -61,7 +61,7 @@ public final class CardPalette {
 
 	/**
 	 * The shared description tone: names keep their kind's colour, every description —
-	 * passive, checkpoint or ability — draws this one subtle neutral.
+	 * passive or ability — draws this one subtle neutral.
 	 */
 	public static int descText() {
 		return DESC_TEXT;

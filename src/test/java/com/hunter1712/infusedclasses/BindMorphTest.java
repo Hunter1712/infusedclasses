@@ -46,14 +46,14 @@ class BindMorphTest {
 	/** The class's own active order decides, the same answer the bind fires. */
 	@Test
 	void theFirstActiveWins() {
-		ClassDefinition offloadThenRotate = defWith(
+		ClassDefinition chargeThenRotate = defWith(
 				active(ClassRegistry.CHARGE_ABILITY, "Charge"),
 				active(ClassRegistry.ROTATE_ABILITY, "Rotate"));
 		ClassDefinition rotateThenCharge = defWith(
 				active(ClassRegistry.ROTATE_ABILITY, "Rotate"),
 				active(ClassRegistry.CHARGE_ABILITY, "Charge"));
 
-		assertEquals(AbilityRoster.CHARGE, BindMorph.rowFor(offloadThenRotate));
+		assertEquals(AbilityRoster.CHARGE, BindMorph.rowFor(chargeThenRotate));
 		// Order is the class's own actives, not the roster's.
 		assertEquals(AbilityRoster.ROTATE, BindMorph.rowFor(rotateThenCharge));
 	}

@@ -16,8 +16,7 @@ import java.util.function.ToIntFunction;
  * the presentation module put on it, while every description draws the palette's one shared
  * subtle tone, so nothing here has to know what a line says; the frame tones also come from
  * the card palette, so nothing here picks a class colour either. The body
- * left-aligns at the card's padding and checkpoint rows indent past it, so a bar's tiers
- * hang off their rules line. Where everything sits is CardLayout's business; this only draws.
+ * left-aligns at the card's padding. Where everything sits is CardLayout's business; this only draws.
  */
 public final class ClassCardRenderer {
 	private static final int ACCENT_H = 3;
@@ -42,8 +41,7 @@ public final class ClassCardRenderer {
 	/**
 	 * Name, tagline, divider and the measured body rows of one card: the screen resolves
 	 * the model once and measures once, never the parts. Every line starts at the body's
-	 * left edge and checkpoint rows indent past it, so a bar's tiers hang off their rules
-	 * line; the divider and tagline take the class accent's own tones. Long lines wrap
+	 * left edge; the divider and tagline take the class accent's own tones. Long lines wrap
 	 * inside the card; rows past the visible slice scroll under the wheel instead of
 	 * clipping away, and the pinned select control never moves. Names draw in their
 	 * line's own colour, descriptions and their continuations in the palette's one

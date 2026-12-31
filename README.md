@@ -7,11 +7,10 @@ class changes how you fight.
   Build Momentum by hitting. Spend it with Charge (skill key) to run
   faster for a short time.
 - **Legionary** — sword and shield. Switch between two stances with Rotate
-  (Signature key). Use Aequilibrium (Ultimate key) for a short
-  power boost.
+  (skill key). Your rank grows as you deal damage, and higher rank makes
+  both stances stronger.
 - **Gambler** — your hits depend on luck. Spin the Roulette wheel
-  (Signature key) and use All In (Ultimate key) to make critical hits
-  stronger.
+  (skill key). Your critical hits grow as you keep hitting.
 
 Critical hits: a jumping hit no longer gives an automatic critical hit.
 Instead, every hit that lands has a

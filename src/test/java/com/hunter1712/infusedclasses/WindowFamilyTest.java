@@ -56,7 +56,7 @@ class WindowFamilyTest {
 	}
 
 	@Test
-	void offloadWantsItsPairOnlyWhileTheWindowIsLive() {
+	void chargeWantsItsRowOnlyWhileTheWindowIsLive() {
 		PlayerRuntime runtime = new PlayerRuntime();
 		WindowFamily family = ChargeAbility.windowFamily();
 

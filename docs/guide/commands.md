@@ -11,8 +11,8 @@ about another player.
 
 - First line: your class, for example `Class: Juggernaut`. If you have no
   class yet, it shows `No class chosen`.
-- One line per ability, with the time left, for example `Offload: 3.4s`.
-  A ready ability shows `ready`, for example `Onslaught: ready`.
+- One line per ability, with the time left, for example `Charge: 3.4s`.
+  A ready ability shows `ready`, for example `Charge: ready`.
 - A Legionary also sees the current stance, for example
   `Stance: Gladius`.
 
@@ -63,6 +63,6 @@ update. It is also a testing tool.
 - On your first join, the class screen opens by itself.
 - The server accepts your pick only after it opened the screen for you.
 - If you already have a class, joining again does not open the screen.
-- Your Signature and Ultimate keys do different things for each class. By
-  default they are `R` and `V`. Your keys stay the same when you change
+- Your one skill key does a different thing for each class. By
+  default it is `V`. Your key stays the same when you change
   class. See [classes.md](classes.md).
