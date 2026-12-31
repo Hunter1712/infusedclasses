@@ -18,14 +18,14 @@ public record CritRule(double critChance, double critMult, double betrayalChance
 	public static final double DAMAGE_PER_POINT = 10.0;
 
 	private static final CritRule UNIVERSAL = new CritRule(0.10, 1.25, 0.0, 1.0, 0.0);
-	private static final CritRule CROOKED_DICE_RULE = new CritRule(0.15, 1.4, 0.05, 0.5, 0.08);
+	private static final CritRule CROOKED_DICE_RULE = new CritRule(0.15, 1.3, 0.05, 0.5, 0.08);
 
 	/** The universal baseline: 10% crit at x1.25, no betrayal, no Hot Hand movement. Classless reads as this. */
 	public static CritRule universal() {
 		return UNIVERSAL;
 	}
 
-	/** The Gambler's Crooked Dice: 15% crit at x1.4, 5% betrayal at x0.5, +8pp of crit per Hot Hand point, locked at the 55% band cap. */
+	/** The Gambler's Crooked Dice: 15% crit at x1.3, 5% betrayal at x0.5, +8pp of crit per Hot Hand point, locked at the 55% band cap. */
 	public static CritRule crookedDice() {
 		return CROOKED_DICE_RULE;
 	}
@@ -45,18 +45,18 @@ public record CritRule(double critChance, double critMult, double betrayalChance
 
 	/** Crooked Dice card line, generated from the bands so copy cannot drift from the roll. */
 	public String crookedDiceDesc() {
-		return "On a hit: " + percent(critChance) + " chance of a critical hit for x"
-				+ ConditionalPassive.amount(critMult) + " damage. " + percent(betrayalChance)
-				+ " chance of a weak hit for x" + ConditionalPassive.amount(betrayalMult) + " damage.";
+		return percent(critChance) + " crit chance, " + ConditionalPassive.amount(critMult)
+				+ "x damage. " + percent(betrayalChance) + " weak-hit chance, "
+				+ ConditionalPassive.amount(betrayalMult) + "x damage.";
 	}
 
 	/** Hot Hand card line, generated from the step, the cap and the shared decay rate. */
 	public String hotHandDesc() {
-		return "A non-critical hit adds 1 Hot Hand per " + ConditionalPassive.amount(DAMAGE_PER_POINT)
-				+ " damage dealt (+" + percent(hotHandStep) + " crit per point, up to "
-				+ percent(CritRoll.CRIT_CAP) + "). Weak hits count too. A crit resets it. "
-				+ "After " + (HOT_HAND_GRACE_MS / 1000) + "s without a hit, you lose "
-				+ ConditionalPassive.oneDecimal(ConditionalPassive.DECAY_PER_SECOND) + " per second.";
+		return "+1 per " + ConditionalPassive.amount(DAMAGE_PER_POINT)
+				+ " damage on non-crit hits. +" + percent(hotHandStep) + " crit chance per point, max "
+				+ percent(CritRoll.CRIT_CAP) + ". Crit: reset to 0. Decay "
+				+ ConditionalPassive.oneDecimal(ConditionalPassive.DECAY_PER_SECOND)
+				+ "/s after " + (HOT_HAND_GRACE_MS / 1000) + "s.";
 	}
 
 	/** Whole percentages read as the picker says them: 0.15 reads "15%". */

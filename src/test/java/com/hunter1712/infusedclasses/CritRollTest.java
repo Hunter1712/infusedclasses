@@ -63,7 +63,7 @@ class CritRollTest {
 		assertEquals(CritRoll.Verdict.BETRAYAL, betrayal.verdict());
 		assertEquals(0.5, betrayal.mult(), 1e-9);
 		assertEquals(CritRoll.Verdict.CRIT, crit.verdict());
-		assertEquals(1.4, crit.mult(), 1e-9);
+		assertEquals(1.3, crit.mult(), 1e-9);
 		assertEquals(CritRoll.Verdict.CRIT, critHigh.verdict());
 		assertEquals(CritRoll.Verdict.NORMAL, normal.verdict());
 	}
@@ -98,12 +98,9 @@ class CritRollTest {
 
 	@Test
 	void generatedDiceCopyMatchesTheRuleNumbers() {
-		assertEquals("On a hit: 15% chance of a critical hit for x1.4 damage. "
-				+ "5% chance of a weak hit for x0.5 damage.", DICE.crookedDiceDesc());
-		assertEquals("A non-critical hit adds 1 Hot Hand per 10 damage dealt "
-				+ "(+8% crit per point, up to 55%). "
-				+ "Weak hits count too. A crit resets it. "
-				+ "After 5s without a hit, you lose 1.0 per second.",
+		assertEquals("15% crit chance, 1.3x damage. 5% weak-hit chance, 0.5x damage.", DICE.crookedDiceDesc());
+		assertEquals("+1 per 10 damage on non-crit hits. +8% crit chance per point, max 55%. "
+				+ "Crit: reset to 0. Decay 1.0/s after 5s.",
 				DICE.hotHandDesc());
 		assertTrue(DICE.hasDice());
 		assertTrue(DICE.hotHandDesc().length() <= 200, "the Hot Hand line stays short");

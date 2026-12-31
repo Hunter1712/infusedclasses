@@ -59,9 +59,14 @@ public record PlayerStatusPayload(
 		return state.rouletteOutcome();
 	}
 
-	/** Mirrored Legionary rank total (fractional): 0 off the Legionary, seeded from the persisted choice. */
-	public double rankPoints() {
-		return state.rankPoints();
+	/** Millis left until Last Stand re-arms: 0 when ready. */
+	public long lastStandRemainingMs() {
+		return state.lastStandRemainingMs();
+	}
+
+	/** Millis of Morale left: 0 when the window has run out. */
+	public long moraleRemainingMs() {
+		return state.moraleRemainingMs();
 	}
 
 	/**
@@ -112,7 +117,8 @@ public record PlayerStatusPayload(
 		buf.writeLong(p.bar().graceStampMs());
 		writeEnumName(buf, p.state().stance());
 		buf.writeDouble(p.state().hotHand());
-		buf.writeDouble(p.rankPoints());
+		buf.writeLong(p.state().lastStandRemainingMs());
+		buf.writeLong(p.state().moraleRemainingMs());
 	}
 
 	/** Reads what {@link #encode} writes, in the same order; ProtocolTest's populated round trip pins the two. */
@@ -128,8 +134,10 @@ public record PlayerStatusPayload(
 		long graceStamp = buf.readLong();
 		RotateAbility.Stance stance = readEnumName(buf, RotateAbility.Stance.class);
 		double hotHand = buf.readDouble();
-		double rankPoints = buf.readDouble();
-		PlayerRuntime.State state = new PlayerRuntime.State(lanes, outcome, stance, hotHand, rankPoints);
+		long lastStandRemainingMs = buf.readLong();
+		long moraleRemainingMs = buf.readLong();
+		PlayerRuntime.State state = new PlayerRuntime.State(lanes, outcome, stance, hotHand,
+				lastStandRemainingMs, moraleRemainingMs);
 		return new PlayerStatusPayload(classId, state,
 				new PlayerRuntime.BarRead(momentumStacks, graceRemaining, graceStamp));
 	}

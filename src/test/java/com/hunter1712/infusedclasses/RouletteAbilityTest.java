@@ -156,9 +156,11 @@ class RouletteAbilityTest {
 
 	@Test
 	void descIsGeneratedFromTheNumbers() {
-		assertEquals("10s, 18% each: High Roller x1.3 damage, Bodyguard +3 armor, "
-				+ "Cash Out +0.03 speed, Iron Chips +0.5 knockback, Double Down x2 Hot Hand. "
-				+ "Jackpot 5% damage+armor+speed. Zero 5% nothing. Ready after 20s.",
-				RouletteAbility.desc());
+		assertEquals("10s. Cooldown 20s.", RouletteAbility.desc());
+		assertEquals(List.of("High Roller|18% chance, 1.3x damage", "Bodyguard|18% chance, +3 armor",
+						"Cash Out|18% chance, +0.03 speed", "Iron Chips|18% chance, +0.5 knockback",
+						"Double Down|18% chance, 2x Hot Hand gain", "Jackpot|5% chance, damage+armor+speed",
+						"Zero|5% chance, nothing"),
+				RouletteAbility.outcomeRows().stream().map(r -> r[0] + "|" + r[1]).toList());
 	}
 }

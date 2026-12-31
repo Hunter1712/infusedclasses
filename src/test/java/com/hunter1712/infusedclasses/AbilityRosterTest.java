@@ -169,7 +169,7 @@ class AbilityRosterTest {
 		lanes.put(Lane.ROTATE, new LaneRead(0, flip, false));
 		lanes.put(Lane.ROULETTE, new LaneRead(0, roulette, false));
 		PlayerRuntime.State state = new PlayerRuntime.State(lanes,
-				RouletteAbility.Outcome.HIGH_ROLLER, null, 0, 0);
+				RouletteAbility.Outcome.HIGH_ROLLER, null, 0, 0, 0);
 		return new PlayerStatusPayload("infusedclasses:juggernaut", state, PlayerRuntime.BarRead.NONE);
 	}
 

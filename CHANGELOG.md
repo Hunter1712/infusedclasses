@@ -14,19 +14,23 @@ Player-visible changes in each release, newest first. Writing rules are in
 - Momentum has no checkpoints now. Every point makes your hits hit harder,
   gives armor, and stops knockback. At full Momentum your hits deal x1.33
   damage.
-- Charge replaces Offload: spend 15 Momentum to run faster for 6 seconds.
+- Charge replaces Offload: spend 10 Momentum to run faster for 6 seconds.
   Ready again after 12 seconds.
-- Legionary now has five ranks (Tiro to Centurion), starting at 0, 50,
-  100, 150 and 200 points, earned 1 per 10 damage dealt. Higher rank
-  grows the good stance numbers; the bad points stay the same.
-- Rank points stay after you log out. Death or changing class resets
-  rank to Tiro. After 30 seconds with no damage dealt, you lose
-  1 point every 30 seconds, and rank can drop.
+- Legionary ranks are gone. Stance numbers are fixed now: Gladius deals
+  x1.15 damage and swings faster, Scutum has +2 armor, takes x0.95
+  damage and deals x0.9 damage. Saved rank points are dropped.
+- Legionary has a new passive, Last Stand. A hit that would kill you
+  leaves you at half a heart instead, once every 60 seconds, and it
+  fires before a totem in your hand. Void and `/kill` still kill you.
+- A melee killing blow now raises Morale for 5 seconds: x1.10 damage,
+  +1 armor, faster walk and swings.
 - Rotate is ready again after 3 seconds instead of 8.
 - Roulette changed. Bust is gone, so no spin makes your hits weaker.
   Ready again after 20 seconds instead of 25.
-- Hits on neutral monsters give no rank points.
-- Rank and points now show next to your stance.
+- Gambler critical hits now deal x1.3 damage. All classes are closer
+  in strength now.
+- Hits on neutral monsters give no Morale.
+- Last Stand's wait and Morale time now show on the status display.
 - Rotate is now only a stance switch. The Impetus and Testudo bonuses when
   it lands are gone.
 - Player text now uses simple English. The guide, the read-me, the store
@@ -36,9 +40,10 @@ Player-visible changes in each release, newest first. Writing rules are in
   and hit conditions now say clearly what must happen.
 - The class picker is simpler: no words under the class name, and no
   lines above or below the card.
+- Class card text is now short lines with numbers only.
 - Minecraft 26.4.1 is now the only supported version. Minecraft 1.21.1 and
   26.3 get no fixes. Old jars stay downloadable.
-- Thorns armour no longer earns Momentum, Hot Hand or rank, and deals
+- Thorns armour no longer earns Momentum, Hot Hand or Morale, and deals
   no bonus damage.
 - A falling hit no longer plays the vanilla crit sound when your hit was
   not a crit.

@@ -1,6 +1,6 @@
 # ADR-0045: Balance tune — ±20% band, rank endpoints, dice and Momentum slopes
 
-Status: accepted
+Status: superseded by ADR-0047
 
 ## Context
 

@@ -1,6 +1,6 @@
 # ADR-0043: Legionary rank — five linear steps, fixed downsides, Rotate at 3s
 
-Status: accepted
+Status: superseded by ADR-0047
 
 ## Context
 

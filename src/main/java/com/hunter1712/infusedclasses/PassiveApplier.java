@@ -16,9 +16,7 @@ public final class PassiveApplier {
 	 * window), in that order; the switch's cleanup takes off what
 	 * {@link PassiveSweep#sweepFor} decides is stale. The tick order and the write-only-on-change discipline are
 	 * decided once. The caller owns the tick's one state read and passes it: the stack
-	 * bleed touches no window or lane, so the read is the same before or after it;
-	 * rank decay can move the stance aura, which reconciles next tick from the
-	 * snapshot re-read. Idempotent:
+	 * bleed touches no window or lane, so the read is the same before or after it. Idempotent:
 	 * an attribute is only written when what is applied differs from what should be, so
 	 * the modifier is created once and left alone while the bar holds still.
 	 */
@@ -28,13 +26,6 @@ public final class PassiveApplier {
 			return;
 		}
 		runtime.decay(def, now);
-		// Rank bleeds on the same tick, past its own grace: a decayed total
-		// writes back at once, so logging out mid-bleed saves what the HUD showed.
-		if (def.hasAbility(ClassRegistry.ROTATE_ABILITY)) {
-			runtime.decayRank(now);
-		}
-		runtime.drainRankPersisted()
-				.ifPresent(points -> PlayerClassAccess.of(player).setRankPoints(points));
 		for (ConditionalPassive passive : def.passives()) {
 			// The bar owns its rows: each passive names what it writes at a stack count,
 			// so a second bar adds its own row, not a dispatch here.
@@ -102,8 +93,5 @@ public final class PassiveApplier {
 		}
 		runtime.clear(oldDef);
 		runtime.resetAll();
-		// The persisted choice already zeroed its rank on the accepted pick
-		// (PlayerClasses.trySetClass), so the fresh runtime starts at Tiro.
-		runtime.resetRank();
 	}
 }

@@ -46,7 +46,7 @@ ability exposes its own row (`X.windowFamily()`) beside the modifiers it spells,
 window ability adds its family there instead of editing the applier. The tick reconciles each
 family once after the bar and always-on passes — a held marker writes what is wanted and removes the
 rest, so the write and remove sides cannot drift; an absent marker sweeps everything the family
-could write. The three families are the Legionary stance, the wheel's
+could write. The families are the Legionary stance, Morale, the wheel's
 live spin, and Charge's speed row.
 _Avoid_: aura group, modifier set, buff family
 
@@ -111,19 +111,14 @@ _Avoid_: message, notification, cooldown echo
 
 **Picker copy** (`ConditionalPassive.rulesDesc`):
 The decision of what a conditional passive's picker copy says, generated from its own numbers so it
-cannot drift from behaviour. A bar draws as its one rules line — name plus the earns, the payoff
-sentence naming what each point pays, the cap and the bleed rate (`Land a hit: +0.1 per damage
-dealt. Each point adds a little damage, armor, and knockback resistance. At 60 points: x1.3
-damage, +3 armor, +1 knockback resistance. Max 60. After 5s without gaining a point, you lose
-1.0 per second.`).
+cannot drift from behaviour. A bar draws as its one rules line — name plus short fragments only:
+the earn rate, the payoff at cap (which names the cap) and the decay rate
+(`+0.1 per damage dealt. At 60: 1.33x damage, +3 armor, +1 knockback resistance. Decay 1.0/s after 5s.`).
 The killing-blow pool (`DamagePool`) saves a victim's health plus absorption pre-hit; the melee
 plan spends it as the lethal basis (ADR-0038).
-Copy stays short on purpose: every active desc holds at most 200 chars, pinned by
-test, so full kits fit the focused card with little scroll.
-The trigger the mod emits is described as the event it is ("Land a hit" for
-`on_hit_dealt`); a trigger carries its own picker
-word (`earn`), so a further trigger cannot be spelled inert. Whole numbers read
-as `1`, not `1.0`.
+Copy stays short on purpose: fragments with numbers, no explaining sentences; every active desc
+holds at most 200 chars, pinned by test, so full kits fit the focused card with little scroll.
+Whole numbers read as `1`, not `1.0`.
 _Avoid_: description, lore text
 
 ### Classes, passives and stacks
@@ -161,7 +156,7 @@ _Avoid_: ability (ambiguous with the gating id), spell
 The settle of the two-bind kit: each class carries exactly one pressable Active, fired by
 the one surviving bind (the ultimate key id, V by default); passives are not actives and
 stay. Juggernaut carries Charge (ADR-0042: 15-Momentum price, 12s lane, 6s window; Offload is retired), Legionary
-keeps Rotate (3s lock since ADR-0043), Gambler keeps Roulette (casino bands, 20s lane since ADR-0044). Onslaught, Aequilibrium and All In are deleted
+keeps Rotate (3s lock since ADR-0043) and Last Stand (ADR-0047), Gambler keeps Roulette (casino bands, 20s lane since ADR-0044). Onslaught, Aequilibrium and All In are deleted
 fully — code, roster rows, card copy, HUD rows and tests; their three lane values stay
 on the wire at a zero wait until a wire-shape pass (ADR-0041) — so Momentum is earned
 on every hit and crits always pay the crit rule's own mult. A classless press fires
@@ -213,7 +208,7 @@ maximum. Counts are fractional since ADR-0037: a hit earns by the damage it deal
 Momentum 1 stack per 10 damage), and prices pay exact amounts (Charge's 15.0
 keeps a 7.6 remainder when paid from 22.6). Stacks are keyed by the passive definition, never by its name, so a passive is addressed
 by what it is rather than by what it is called. One decay rule governs every stack bar: past
-the grace the bar bleeds 1.0 per second (all owed time at once), and stacks are transient: they do not survive relog or respawn. (Legionary rank points decay on their own slower rule; see **Legionary rank**.)
+the grace the bar bleeds 1.0 per second (all owed time at once), and stacks are transient: they do not survive relog or respawn.
 _Avoid_: charge, level
 
 **Cooldown** (`Lane`, `Cooldowns`):
@@ -238,7 +233,7 @@ and +0.01 move speed.
 _Avoid_: dash, charge
 
 **Charge** (`ChargeAbility`):
-The Juggernaut's spender: pays 15 Momentum (`COST_STACKS`), arms its own 12s lane and stamps
+The Juggernaut's spender: pays 10 Momentum (`COST_STACKS`), arms its own 12s lane and stamps
 a 6s window (`WINDOW_TICKS`) of +0.02 move speed (`infusedclasses:charge_speed`) — Bulwark's
 slow walk bought back with change. Below the price it fizzles silently
 when the lane is ready (the HUD bar shows the count) and arms nothing; a wrong-class press and one during the lane's
@@ -276,53 +271,54 @@ _Avoid_: execute, heal button, second ability
 
 **Legionary** (`ClassRegistry`):
 The second playable class: `infusedclasses:legionary`, display `Legionary`,
-accent bronze `0xFFB87333`, active Rotate. It carries no conditional passives and no flip buffs:
-its stances are rank-scaled auras on the runtime (see **Legionary rank**), not stacks,
-and the play lives in the fired actives and the climb. Every Legionary enters in `Scutum`
-at rank **Tiro**.
+accent bronze `0xFFB87333`, active Rotate, passive Last Stand (see below). It carries no
+conditional passives and no flip buffs: its stances are fixed-number auras on the runtime,
+not stacks, and the play lives in the stance toggle, the save and Morale. Every Legionary
+enters in `Scutum`.
 _Avoid_: roman, tank class
 
 **Gladius**:
-The Legionary's striking stance, its good numbers scaled linearly by **Legionary rank**
-(ADR-0043): dealt x1.05 (`GLADIUS_DEAL` row), `attack_speed` +0.1
-(`infusedclasses:gladius_alacrity`), taken x1.30 at Tiro; each rank a quarter-step to
-Centurion dealt x1.22 / +0.45 / taken x1.30. The taken downside never moves: glass at
-every rank, harder and faster as rank grows.
+The Legionary's striking stance (ADR-0047, fixed numbers, no ranks): dealt x1.15, `attack_speed` +0.2
+(`infusedclasses:gladius_alacrity`), taken x1.30. Glass reads as glass: harder and faster,
+at the price of taking more.
 _Avoid_: dps stance, sword form
 
 **Scutum**:
-The Legionary's plate stance and the default, its good numbers scaled linearly by
-**Legionary rank** (ADR-0043): Tiro `armor` +1 (`infusedclasses:scutum_plate`),
-`armor_toughness` +0 (`infusedclasses:scutum_toughness`), taken x1.05; each rank a
-quarter-step to Centurion +3 / +2 / x0.90. The downsides never move:
-`movement_speed` -0.015 flat (`infusedclasses:scutum_weight`) and dealt x0.85 at
-every rank. Plate reads as plate.
+The Legionary's plate stance and the default (ADR-0047, fixed numbers, no ranks): `armor` +2
+(`infusedclasses:scutum_plate`), `armor_toughness` +1 (`infusedclasses:scutum_toughness`),
+taken x0.95. The downsides: `movement_speed` -0.015 flat (`infusedclasses:scutum_weight`)
+and dealt x0.90. Plate reads as plate.
 _Avoid_: tank stance, shield form
 
-**Legionary rank**:
-The Legionary's five-step climb — **Tiro**, **Miles**, **Hastatus**, **Princeps**,
-**Centurion** — that scales the stances' good numbers (ADR-0043). Every good part
-scales linearly from its Tiro value to its Centurion value, each rank exactly a
-quarter of the climb (see the scaling rule in `CODING_STANDARDS.md`); the downsides
-never move (Gladius taken x1.30, Scutum dealt x0.85 and move speed -0.015 at every
-rank), so the stance tradeoff deepens instead of washing out at the top.
-Points follow melee damage dealt (1 point per 10 damage, fractions kept inside; bonus
-damage counts): monsters and players pay, animals and neutrals pay 0, and a
-shield-blocked hit pays 0. Miles opens at 50 total points, Hastatus at 100, Princeps
-at 150, Centurion at 200, where points stop. A saved total that is not a number reads as 0. A killing blow earns by its pool lost,
-like Momentum (ADR-0040). After 30 seconds without dealing damage, points decay
-1 per 30 seconds — decay can drop ranks — with no decay while logged out. Rank and
-points survive logout; death and a class change reset both to Tiro at 0. New numbers
-apply at once on any rank change, and the HUD shows rank, dot, points held to one
-decimal (`Miles · 50.0`, `Centurion · 200.0`) with no announcement or sound. Rank
-points are not stacks (see **Stack**).
-_Avoid_: level, tier, prestige
+**Last Stand** (`LastStand`, `LastStandSave`):
+The Legionary's passive (ADR-0047): a lethal hit — any damage source except the void
+(`FELL_OUT_OF_WORLD`) and `/kill` (`GENERIC_KILL`) — leaves the holder at half a heart
+(1 HP) instead of dying, in either stance, once per 60-second re-arm. The save fires
+before a held totem's death protection, so the totem stays in hand; the decision is
+`LastStand.saves` (ready, or a settle bonus hurt landing in the same chain as a just-fired
+save re-saves without consuming — and a settle bonus that would kill the just-saved holder
+is swallowed whole, since it belongs to the hit the save already answered). A fired save
+announces `Last Stand!` gold with the cast sound. The save is transient: ready on a fresh
+runtime, so death, respawn, relog and class change all re-arm it; the HUD row shows the
+re-arm seconds while counting (dim and numberless when ready, lane-style). Morale (below)
+is the other half of the passive. The old five-rank climb is deleted whole (ADR-0047):
+saved `LegionaryRankPoints` totals are abandoned unread, no migration.
+_Avoid_: second life, cheat death, revive
 
+**Morale** (`LastStand`, stamped by `MeleePlan`):
+The kill window inside Last Stand (ADR-0047): a melee killing blow on a player or hostile
+monster (the old rank-paying shapes: `Enemy` minus `NeutralMob`, plus players) stamps 5
+seconds of small-all — melee dealt x1.10 (read by the melee plan, never a written row),
+`armor` +1 (`infusedclasses:morale_plate`), `movement_speed` +0.01
+(`infusedclasses:morale_speed`), `attack_speed` +0.1 (`infusedclasses:morale_swing`) —
+refreshed by the next kill, never stacked stronger. Written through its own `WindowFamily`
+marked by Rotate, so a class switch sweeps it like any family. Morale draws on the HUD as
+the Last Stand row's dotted rider (`Last Stand 42s · Morale 4s`).
+_Avoid_: berserk, bloodlust, buff window
 **Rotate** (`RotateAbility`):
 The Legionary's stance toggle: flips `Gladius`/`Scutum` any time off the
 rotate lane's 3s lock (`Lane.ROTATE`, ADR-0043), no build-up, no stacks, and nothing on landing.
-Picking a stance applies its aura at its current **Legionary rank** at once; leaving
-removes it at once. Firing announces the new stance (`Gladius!`
+Picking a stance applies its fixed aura at once; leaving removes it at once. Firing announces the new stance (`Gladius!`
 red / `Scutum!` gray) with no cast word; rejects arm nothing. The one skill bind is
 shared by every class, so the key survives the class.
 Decided in the trigger/fire gate-and-arm shape.
@@ -477,7 +473,7 @@ Hot Hand reset target cannot drift from the chance base.
 _Avoid_: crit config, dice passive
 
 **Crooked Dice**:
-The Gambler's crit rule: 15% crit at ×1.4, 5% betrayal at ×0.5, +8
+The Gambler's crit rule: 15% crit at ×1.3, 5% betrayal at ×0.5, +8
 percentage points of crit chance per Hot Hand point. The crit band locks at 55%
 from 5 points; betrayal stays 5% forever.
 _Avoid_: luck passive
@@ -499,25 +495,23 @@ _Avoid_: charge, counter, streak
 ### Per-player state
 
 **Class choice**:
-The single class a player has selected, or none. With the Legionary's rank points (see
-**Legionary rank**) it is the only per-player fact that is saved, and both survive relog;
-the choice also survives respawn (the rank does not). Choosing an unknown or missing class
-is rejected and leaves the previous choice untouched; an accepted pick resets the rank.
+The single class a player has selected, or none. It is the only per-player fact that is
+saved, and it survives relog and respawn. Choosing an unknown or missing class is rejected
+and leaves the previous choice untouched.
 _Avoid_: selection (ambiguous with the picker's selection), equipped class
 
 **Class choice module** (`PlayerClasses`):
-The module that owns the class choice and the persisted rank points: the id, validation,
-and the round-trip that saves them to player data under `InfusedClass` and
-`LegionaryRankPoints`. It reads no clock and holds no transient state, so what
-it does is assertable without a game: `classId`/`readId` for the save string, `trySetClass` for
-validated picks (unknown and missing ids yield null, an accepted pick resets the rank),
+The module that owns the class choice: the id, validation, and the round-trip that saves
+it to player data under `InfusedClass`. It reads no clock and holds no transient state, so
+what it does is assertable without a game: `classId`/`readId` for the save string,
+`trySetClass` for validated picks (unknown and missing ids yield null),
 `currentDefinition` for the pure current class, `copyFrom` for the respawn copy, which
-copies the choice and resets the rank.
+copies the choice and nothing else.
 _Avoid_: player classes, player state (both still suggest transient state; that is the transient
 runtime's job)
 
 **Choice access** (`PlayerClassAccess`, `mixin/PlayerMixin`):
-The one thing the mod needs from a player: the class it chose (and its rank points). The mixin
+The one thing the mod needs from a player: the class it chose. The mixin
 implements the access on every player and holds one choice slot per player, saved with player
 data (`ValueInput`/`ValueOutput`), so the choice and the rank total live on the player. The
 cast is the only way for the server entry to reach a field a mixin added.
@@ -545,10 +539,8 @@ one passive by an exact amount (each positive feed re-stamps grace), `decay` ble
 past its grace at 1.0 per second (and the Hot Hand points past theirs) and catches up all owed time in one step, and `spendStacks` pays
 a price without re-stamping.
 `clear` drops one class's
-stacks. The session copy of **Legionary rank** lives in `LegionaryRankSession` beside them:
-it seeds once from the persisted total, banks damage-dealt points, bleeds while idle,
-and answers the one write-back trigger (`drainRankPersisted`) the hit and tick adapters
-drain into the choice module; cooldowns and windows are lane-keyed (`Lane`): the one
+stacks. Last Stand's ready/save stamps and Morale's expiry live in `AbilityState` beside
+the stance; cooldowns and windows are lane-keyed (`Lane`): the one
 `arm`/`rotate`/`roulette` set arms both together, only an ability `fire` calls the arm set, and `resetAll` readies every lane for the
 adapter's switch and
 respawn. Each ability names its window constant once, at its arm site; reads take only the
@@ -558,7 +550,8 @@ _Avoid_: player state, live state, runtime (too generic on its own)
 
 **Runtime state** (`PlayerRuntime.State`):
 The whole transient read at one clock: a `LaneRead` per lane (its cooldown and its window
-remainder), the stance, the Hot Hand points and the mirrored rank total, taken in one
+remainder), the stance, the Hot Hand points, Last Stand's re-arm remainder and Morale's
+remainder, taken in one
 `PlayerRuntime.state(now)` call. It is the one read every status path
 crosses — the snapshot builder, `/class info`, the melee plan, the ability fires and the
 passive applier — so lane and window semantics cannot be re-stated per caller; the per-window
@@ -626,7 +619,7 @@ _Avoid_: format, theme
 **Card lines** (`ClassPresentation.cardLinesFor`):
 The detail lines a focused card shows. A class shows a `Passives` header plus one
 name-plus-description rules line per passive,
-then one per always-on row, the generated `Legionary rank` line for a class carrying Rotate
+then one per always-on row, the generated `Last Stand` line for a class carrying Rotate
 plus the generated `Crooked Dice` and `Hot Hand` lines for a class carrying dice,
 or the
 header plus `No passives yet` when it has none, and an `Actives` header plus one
@@ -713,7 +706,8 @@ _Avoid_: card widget, draw helper
 **Status HUD** (`StatusHud`, `StatusHudElement`):
 The one thing on screen that shows class state: a vertical text stack anchored to the left
 screen edge, the block vertically centred. One row per chip family — the Legionary's stance,
-the one skill lane, then the state rows (Momentum, Hot Hand; counts show one decimal) — with the anchored
+the one skill lane, then the state rows (Momentum, Hot Hand; counts show one decimal; the
+Legionary's Last Stand row when its save counts or Morale lives) — with the anchored
 chip's name first and its number after it, and riders after the number as dotted counts. The
 names are the glossary's own nouns in Title Case, never keys. Countdowns are whole seconds,
 rounded up, so a live chip never reads zero; a ready lane draws dim with no number, and the
@@ -728,7 +722,8 @@ _Avoid_: strip, overlay, widget
 A chip that draws on its lane's row after the lane's number: a window that rides
 its ability rather than owning a row. Riders are bare dotted counts — `Charge 12s · 6s`; one
 window per lane, so the number needs no word — with one exception: the Roulette outcome keeps
-its band word (`· Jackpot 8s`) because which band spun is the information. There are no
+its band word (`· Jackpot 8s`) because which band spun is the information. Morale keeps its
+word too (`Last Stand 42s · Morale 4s`): a shared word, not a number anyone can infer. There are no
 badges and no `+` marker: the `IMP`/`TES`/`AEQ`/`ALL` vocabulary retired with ADR-0021, and
 the Charge window's count reads the same spent or loaded. A Zero outcome draws no rider at all.
 _Avoid_: window chip, badge
@@ -736,7 +731,7 @@ _Avoid_: window chip, badge
 **Status snapshot** (`PlayerStatusPayload`):
 The S2C `infusedclasses:player_status` snapshot and wire payload in one: the class id plus the
 two reads the runtime already answers — the `PlayerRuntime.State` (a `LaneRead` per lane, the
-stance, Legionary rank, Hot Hand points and the Roulette outcome) and the bar's `PlayerRuntime.BarRead`
+stance, the Last Stand re-arm remainder and Morale remainder (both transient), Hot Hand points and the Roulette outcome) and the bar's `PlayerRuntime.BarRead`
 (count, grace remainder and grace stamp). Built from the resolved class
 definition, the tick's one transient state read taken at a `now`, and the runtime the
 bar read comes from, so it can be asserted without a player — the

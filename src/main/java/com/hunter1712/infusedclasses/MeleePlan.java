@@ -14,12 +14,12 @@ public final class MeleePlan {
 	private MeleePlan() {
 	}
 
-	/** Outgoing stance mult at the attacker's current rank: 1.0 for anyone who is not a Legionary. */
+	/** Outgoing stance mult at the attacker's current stance: 1.0 for anyone who is not a Legionary. */
 	private static double stanceDeal(ClassDefinition atkDef, PlayerRuntime.State state) {
 		if (atkDef == null || state == null || !atkDef.hasAbility(ClassRegistry.ROTATE_ABILITY)) {
 			return 1.0;
 		}
-		return RotateAbility.dealMult(state.stance(), LegionaryRank.forPoints(state.rankPoints()));
+		return RotateAbility.dealMult(state.stance());
 	}
 
 	/** The attacker's always-on chassis deal mult: 1.0 without a class or a row. */
@@ -27,13 +27,13 @@ public final class MeleePlan {
 		return atkDef == null ? 1.0 : atkDef.chassisDealMult();
 	}
 
-	/** Incoming melee multiplier for a victim: the stance take mult at the victim's rank, 1.0 for anyone else. */
+	/** Incoming melee multiplier for a victim: the stance take mult, 1.0 for anyone else. */
 	public static double takeFor(ClassDefinition victimDef, Supplier<PlayerRuntime> runtime, long now) {
 		if (victimDef == null || !victimDef.hasAbility(ClassRegistry.ROTATE_ABILITY)) {
 			return 1.0;
 		}
 		PlayerRuntime.State state = runtime.get().state(now);
-		return RotateAbility.takeMult(state.stance(), LegionaryRank.forPoints(state.rankPoints()));
+		return RotateAbility.takeMult(state.stance());
 	}
 
 	/** The attacker's one on-hit-dealt bar, null without a class or a bar to read. */
@@ -41,8 +41,8 @@ public final class MeleePlan {
 		return atkDef == null ? null : atkDef.passiveForTrigger(Trigger.ON_HIT_DEALT);
 	}
 
-	/** Whether the attacker climbs: only the Legionary carries a rank. */
-	private static boolean climbsRank(ClassDefinition atkDef) {
+	/** Whether Morale stamps on a killing blow: only the Legionary carries it. */
+	private static boolean raisesMorale(ClassDefinition atkDef) {
 		return atkDef != null && atkDef.hasAbility(ClassRegistry.ROTATE_ABILITY);
 	}
 
@@ -56,19 +56,17 @@ public final class MeleePlan {
 	 */
 	public record HitPlan(double gain, double bank,
 			double deal, double take, double combined, CritRoll.Result dice,
-			ConditionalPassive bar, double rankPoints, boolean rankTouch) {
+			ConditionalPassive bar, boolean morale) {
 		/** The plan of a hit that earned nothing: no peek, no verdict, neutral mults. */
 		static HitPlan none() {
-			return new HitPlan(0.0, 0.0, 1.0, 1.0, 1.0, CritRoll.Result.NONE, null, 0.0, false);
+			return new HitPlan(0.0, 0.0, 1.0, 1.0, 1.0, CritRoll.Result.NONE, null, false);
 		}
 	}
 
 	/**
-	 * What one resolved hit returns: the verdict to cue, the combined mult to settle,
-	 * and the rank points this hit banked — 0 when the plan decided no climb, so the
-	 * entry never re-derives the plan's rank gate.
+	 * What one resolved hit returns: the verdict to cue and the combined mult to settle.
 	 */
-	public record Landed(CritRoll.Verdict verdict, double combined, double bankedRankPoints) {
+	public record Landed(CritRoll.Verdict verdict, double combined) {
 	}
 
 	/**
@@ -80,18 +78,18 @@ public final class MeleePlan {
 	 * earns nor spends. Victim parts are 1.0 without a victim; a missing class reads
 	 * the universal crit rule. Every landed hit rolls for every class, classless
 	 * included. The stamped mults price what the settle lands, not this reported basis.
-	 * Earnings follow damage dealt (ADR-0040): a normal hit's dealt damage is its
-	 * landed estimate scaled by the combined mult, a killing blow's is its pool lost.
+	 * Earnings follow damage dealt: a normal hit's dealt damage is its landed
+	 * estimate scaled by the combined mult, a killing blow's is its pool lost.
 	 */
-	/** A normal hit's plan: rank points ride the damage dealt itself. */
+	/** A hit's plan on a presumably paying victim; the hook passes the marking. */
 	static HitPlan planHit(ClassDefinition atkDef, PlayerRuntime atkRuntime, ClassDefinition victimDef,
 			Supplier<PlayerRuntime> victimRuntime, double basis, boolean lethal, long now, float roll) {
-		return planHit(atkDef, atkRuntime, victimDef, victimRuntime, basis, lethal, now, roll, LegionaryRank.PAYING);
+		return planHit(atkDef, atkRuntime, victimDef, victimRuntime, basis, lethal, now, roll, true);
 	}
 
-	/** A hit's plan: the hook marks whether the victim pays rank points at all. */
+	/** A hit's plan: the hook marks whether the victim pays Morale at all. */
 	static HitPlan planHit(ClassDefinition atkDef, PlayerRuntime atkRuntime, ClassDefinition victimDef,
-			Supplier<PlayerRuntime> victimRuntime, double basis, boolean lethal, long now, float roll, boolean victimPaysRank) {
+			Supplier<PlayerRuntime> victimRuntime, double basis, boolean lethal, long now, float roll, boolean victimPaysMorale) {
 		if (basis <= 0) {
 			return HitPlan.none();
 		}
@@ -103,7 +101,7 @@ public final class MeleePlan {
 		double momentumDeal = bar == Momentum.PASSIVE && atkRuntime != null
 				? Momentum.dealMult(atkRuntime.stacks(bar)) : 1.0;
 		double deal = chassisDeal(atkDef) * momentumDeal * stanceDeal(atkDef, state)
-				* RouletteAbility.dealMult(state);
+				* RouletteAbility.dealMult(state) * LastStand.dealMult(state);
 		double take = victimDef == null || victimRuntime == null ? 1.0 : takeFor(victimDef, victimRuntime, now);
 		CritRule rule = atkDef == null ? CritRule.universal() : atkDef.critRule();
 		CritRoll.Result dice = CritRoll.roll(rule, state == null ? 0.0 : state.hotHand(), roll);
@@ -113,38 +111,35 @@ public final class MeleePlan {
 		double dealt = lethal ? basis : basis * combined;
 		// The gain reads the bar's own earn rate, so copy and behaviour cannot drift apart.
 		double gain = bar == null ? 0.0 : dealt * bar.amountFor(Trigger.ON_HIT_DEALT);
-		// Rank follows damage dealt like every other earner (ADR-0040): the Legionary
-		// banking on a paying victim only; a free victim banks nothing but still
-		// restarts the idle grace, because dealing damage is what decay reads.
-		double rankPoints = climbsRank(atkDef) && victimPaysRank
-				? LegionaryRank.pointsForDamage(dealt) : 0.0;
-		boolean rankTouch = climbsRank(atkDef) && dealt > 0;
+		// Morale stamps on a lethal hit on a paying victim only: players and
+		// hostile monsters, never animals farmed for the window.
+		boolean morale = lethal && raisesMorale(atkDef) && victimPaysMorale;
 		// Double Down doubles the bank while its window is live; a crit resets instead (ADR-0044).
 		return new HitPlan(gain,
 				dealt / CritRule.DAMAGE_PER_POINT * RouletteAbility.hotHandGainMult(state),
-				deal, take, combined, dice, bar, rankPoints, rankTouch);
+				deal, take, combined, dice, bar, morale);
 	}
 
 	/**
 	 * Decision and settle in one: plans the hit through {@link #planHit} and settles the
 	 * runtime movements in the plan's field order — the stack bump, the dice movement,
-	 * then the rank bank — all at the same {@code now} the plan peeked them. Returns the
+	 * then the Morale stamp — all at the same {@code now} the plan peeked them. Returns the
 	 * crit verdict to cue and the combined mult to settle. The one seam between the plan
 	 * and the entry, so nothing lands a hit that was not resolved. A hit that took no
 	 * damage resolves the empty plan and moves nothing.
 	 */
-	/** A normal hit: rank points ride the damage dealt itself. */
+	/** A hit on a presumably paying victim; the hook passes the marking. */
 	public static Landed resolve(ClassDefinition atkDef, PlayerRuntime atkRuntime, ClassDefinition victimDef,
 			Supplier<PlayerRuntime> victimRuntime, double basis, boolean lethal, long now, float roll) {
-		return resolve(atkDef, atkRuntime, victimDef, victimRuntime, basis, lethal, now, roll, LegionaryRank.PAYING);
+		return resolve(atkDef, atkRuntime, victimDef, victimRuntime, basis, lethal, now, roll, true);
 	}
 
-	/** A hit: the hook marks whether the victim pays rank points at all. */
+	/** A hit: the hook marks whether the victim pays Morale at all. */
 	public static Landed resolve(ClassDefinition atkDef, PlayerRuntime atkRuntime, ClassDefinition victimDef,
-			Supplier<PlayerRuntime> victimRuntime, double basis, boolean lethal, long now, float roll, boolean victimPaysRank) {
-		HitPlan plan = planHit(atkDef, atkRuntime, victimDef, victimRuntime, basis, lethal, now, roll, victimPaysRank);
+			Supplier<PlayerRuntime> victimRuntime, double basis, boolean lethal, long now, float roll, boolean victimPaysMorale) {
+		HitPlan plan = planHit(atkDef, atkRuntime, victimDef, victimRuntime, basis, lethal, now, roll, victimPaysMorale);
 		settle(atkRuntime, atkDef, plan, now);
-		return new Landed(plan.dice().verdict(), plan.combined(), plan.rankPoints());
+		return new Landed(plan.dice().verdict(), plan.combined());
 	}
 
 	/** Settles the plan's movements in field order; the entry lands nothing the plan did not stamp. */
@@ -165,10 +160,8 @@ public final class MeleePlan {
 			case NONE -> {
 			}
 		}
-		if (plan.rankPoints() > 0) {
-			runtime.addRankPoints(plan.rankPoints(), now);
-		} else if (plan.rankTouch()) {
-			runtime.touchRank(now);
+		if (plan.morale()) {
+			runtime.stampMorale(now);
 		}
 	}
 }

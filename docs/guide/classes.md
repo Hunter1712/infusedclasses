@@ -1,8 +1,7 @@
 # Classes
 
 There are three classes. The card in the picker shows each class's
-abilities with their numbers (for Legionary rank, the starting numbers
-and gates; top-rank numbers are in this guide). This page explains what
+abilities with their numbers. This page explains what
 each ability does. For points, stances, and what is saved, see
 [Stances and passives](stances-passives.md).
 
@@ -27,11 +26,11 @@ for how it is gained, lost, and saved.
 
 ### Ability: Charge (skill key)
 
-Spend 15 Momentum. For 6 seconds you run faster. Ready again after
+Spend 10 Momentum. For 6 seconds you run faster. Ready again after
 12 seconds. Spending also loses the damage and armor those points were
 giving you, until you earn them back.
 
-If you have less than 15 Momentum, nothing happens and nothing is spent.
+If you have less than 10 Momentum, nothing happens and nothing is spent.
 Your Momentum bar on screen shows your count. If Charge is still waiting
 (on cooldown), nothing happens and nothing is spent.
 
@@ -52,12 +51,23 @@ again after 3 seconds.
 Only the current stance is active. When you change class, both stances
 turn off.
 
-### Rank (Tiro, Miles, Hastatus, Princeps, Centurion)
+### Passive: Last Stand (always active)
 
-Your good stance numbers grow with your rank, from **Tiro** to
-Centurion. The picker card shows the Tiro numbers and the points each
-rank needs. Gates, decay, top-rank numbers, and what is saved: see
-[Stances and passives](stances-passives.md).
+A hit that would kill you leaves you at half a heart instead. This works
+in both stances. It fires before a totem in your hand, so keep the totem
+for next time. Falling into the void and the `/kill` command still kill
+you. The save comes back after 60 seconds. Dying, logging out, or
+changing class makes it ready again at once.
+
+Your melee killing blows raise Morale for 5 seconds: x1.10 damage, a
+little faster on foot and faster swings, +1 armor. A new kill refreshes
+the timer. Players and hostile monsters count. Animals do not.
+
+### Stance numbers
+
+Gladius: x1.15 damage, +0.2 swing speed. You take x1.30 damage.
+Scutum: +2 armor, +1 toughness, you take x0.95 damage. You deal x0.90
+damage and walk a little slower.
 
 ## Gambler
 
@@ -65,7 +75,7 @@ rank needs. Gates, decay, top-rank numbers, and what is saved: see
 
 On a hit:
 
-- 15% chance: a critical hit for x1.4 damage.
+- 15% chance: a critical hit for x1.3 damage.
 - 5% chance: a weak hit for x0.5 damage.
 
 ### Passive: Hot Hand (always active)

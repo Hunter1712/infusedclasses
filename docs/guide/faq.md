@@ -36,8 +36,8 @@ to run `/class set <player> <class>` for you.
 
 **My points are gone after I log out, die, or change class.**
 Momentum and Hot Hand points clear on logout, death, and class change.
-A Legionary's rank points stay across logout, but death and class change
-reset them. See [stances-passives.md](stances-passives.md).
+A Legionary's Last Stand save is ready again after you log out, die, or
+change class. See [stances-passives.md](stances-passives.md).
 
 **Quick weak hits give me very little.**
 Hits earn by damage dealt: 1 point per 10 damage. A weak hit deals less
@@ -45,7 +45,7 @@ damage, so it earns less, and it can still be a critical hit. Being hit
 gains nothing.
 
 **Charge did nothing.**
-Charge needs at least 15 Momentum. With less, nothing happens and
+Charge needs at least 10 Momentum. With less, nothing happens and
 nothing is spent. Your Momentum bar on screen shows your count. Charge
 also waits 12 seconds between uses. If you press the skill key during
 the wait, nothing happens.

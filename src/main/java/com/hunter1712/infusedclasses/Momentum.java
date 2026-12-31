@@ -74,9 +74,8 @@ public final class Momentum {
 
 	/** Picker copy for the per-point payoff, generated from the numbers so it cannot drift from behaviour. */
 	static String payoffDesc() {
-		return "Each point adds a little damage, armor, and knockback resistance. At "
-				+ ConditionalPassive.amount(MAX_STACKS) + " points: x"
-				+ ConditionalPassive.amount(rounded(dealMult(MAX_STACKS))) + " damage, +"
+		return "At " + ConditionalPassive.amount(MAX_STACKS) + ": "
+				+ ConditionalPassive.amount(rounded(dealMult(MAX_STACKS))) + "x damage, +"
 				+ ConditionalPassive.amount(rounded(MAX_STACKS * ARMOR_PER_STACK)) + " armor, +"
 				+ ConditionalPassive.amount(KNOCKBACK_MAX) + " knockback resistance.";
 	}

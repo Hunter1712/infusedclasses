@@ -3,7 +3,6 @@ package com.hunter1712.infusedclasses;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.Objects;
-import java.util.OptionalDouble;
 
 /**
  * Transient per-player state: conditional-passive stacks and ability cooldowns. Nothing here is
@@ -12,8 +11,8 @@ import java.util.OptionalDouble;
  *
  * <p>Time arrives as a parameter and the class whose passives these are is passed in too, so this
  * module holds no clock and no reference to anyone's choice. Stack storage lives in
- * {@link PassiveStacks}, ability windows in {@link AbilityWindows}, stance/Hot Hand in
- * {@link AbilityState}, the rank mirror in {@link LegionaryRankSession}, and cooldowns
+ * {@link PassiveStacks}, ability windows in {@link AbilityWindows}, stance/Hot Hand and
+ * Last Stand/Morale stamps in {@link AbilityState}, and cooldowns
  * in {@link Cooldowns}. This module coordinates them and
  * exposes one transient read: {@link #state}.
  *
@@ -25,7 +24,6 @@ public final class PlayerRuntime {
 	private final AbilityWindows windows = new AbilityWindows();
 	private final PassiveStacks passiveStacks = new PassiveStacks();
 	private final AbilityState abilityState = new AbilityState();
-	private final LegionaryRankSession rankSession = new LegionaryRankSession();
 
 	/**
 	 * The whole transient read at {@code now}: the one shape every status path crosses
@@ -39,7 +37,8 @@ public final class PlayerRuntime {
 			RouletteAbility.Outcome rouletteOutcome,
 			RotateAbility.Stance stance,
 			double hotHand,
-			double rankPoints) {
+			long lastStandRemainingMs,
+			long moraleRemainingMs) {
 		/** Milliseconds left on a lane, 0 when ready. */
 		public long laneRemaining(Lane lane) {
 			return lanes.get(lane).remainingMs();
@@ -62,7 +61,8 @@ public final class PlayerRuntime {
 			if (!Objects.equals(rouletteOutcome, prev.rouletteOutcome())
 					|| !Objects.equals(stance, prev.stance())
 					|| Double.compare(hotHand, prev.hotHand()) != 0
-					|| Double.compare(rankPoints, prev.rankPoints()) != 0) {
+					|| armed(lastStandRemainingMs) != armed(prev.lastStandRemainingMs())
+					|| armed(moraleRemainingMs) != armed(prev.moraleRemainingMs())) {
 				return true;
 			}
 			for (Lane lane : Lane.values()) {
@@ -96,7 +96,8 @@ public final class PlayerRuntime {
 				windows.isLive(Lane.ROULETTE, now) ? abilityState.rouletteOutcome() : null,
 				abilityState.stance(),
 				abilityState.hotHand(),
-				rankSession.points());
+				abilityState.lastStandRemaining(now),
+				abilityState.moraleRemaining(now));
 	}
 
 	/** The lane's live read at {@code now}: its window's flag while the window runs. */
@@ -145,59 +146,35 @@ public final class PlayerRuntime {
 		abilityState.resetHotHand();
 	}
 
-	/**
-	 * Mirrors the persisted rank total into this runtime: the first seed per runtime
-	 * lifetime answers, later ones are no-ops, so earnings bank on top of the saved
-	 * total exactly once per session. The session module owns that rule; callers
-	 * seed on every lookup and it answers once.
-	 */
-	public void seedRankPoints(double points) {
-		rankSession.seed(points);
+	/** Whether the Last Stand save is ready at {@code now}. */
+	public boolean lastStandReady(long now) {
+		return abilityState.lastStandReady(now);
 	}
 
-	/** Banks one hit's damage-dealt points and restarts the idle grace, stopping at the top of the climb. */
-	public void addRankPoints(double points, long now) {
-		rankSession.add(points, now);
+	/** Whether a Last Stand save fired within the settle grace of {@code now}. */
+	public boolean lastStandJustSaved(long now) {
+		return abilityState.lastStandJustSaved(now);
 	}
 
-	/** Restarts the idle grace without banking: any dealt damage holds decay off, paying or free. */
-	public void touchRank(long now) {
-		rankSession.touch(now);
+	/** Consumes the Last Stand save at {@code now}: ready again after the re-arm wait. */
+	public void consumeLastStand(long now) {
+		abilityState.consumeLastStand(now);
 	}
 
-	/**
-	 * The tick's rank bleed: past the grace, one point per 30 idle seconds, can
-	 * drop ranks. Returns how much was lost.
-	 */
-	public double decayRank(long now) {
-		return rankSession.decay(now);
-	}
-
-	/**
-	 * The write-back trigger: the rank total to persist when it moved since the
-	 * seed or the last drain, empty when nothing changed. Adapters drain it
-	 * after a hit and after the tick's decay, so the saved total follows the
-	 * climb at once and each change writes back once.
-	 */
-	public OptionalDouble drainRankPersisted() {
-		return rankSession.drainPersisted();
-	}
-
-	/** Rank points back to Tiro at 0, seeded flag untouched: a class change starts the climb over. */
-	public void resetRank() {
-		rankSession.reset();
+	/** Raises Morale at {@code now}: live for its window; a fresh kill refreshes it. */
+	public void stampMorale(long now) {
+		abilityState.stampMorale(now);
 	}
 
 	/**
 	 * Reset for class switch and respawn: every lane, window, landing, the stance, the
-	 * Hot Hand and the rank mirror start empty. The adapter calls this, not ability
-	 * callers.
+	 * Hot Hand and the Last Stand/Morale stamps start empty. The adapter calls this, not
+	 * ability callers.
 	 */
 	public void resetAll() {
 		cooldowns.reset();
 		windows.clearAll();
 		abilityState.resetAll();
-		rankSession.clear();
 	}
 
 	/** Current stacks for a passive, 0 when never triggered. */

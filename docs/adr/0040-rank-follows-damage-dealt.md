@@ -1,6 +1,6 @@
 # ADR-0040: Rank follows damage dealt, idle points decay
 
-Status: accepted
+Status: superseded by ADR-0047
 
 ## Context
 

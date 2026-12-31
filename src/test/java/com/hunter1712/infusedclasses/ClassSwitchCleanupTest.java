@@ -44,7 +44,7 @@ class ClassSwitchCleanupTest {
 	@Test
 	void legionaryToGamblerTakesOffTheStanceAuras() {
 		assertEquals(List.of("gladius_alacrity", "scutum_plate", "scutum_toughness",
-				"scutum_weight"),
+				"scutum_weight", "morale_plate", "morale_speed", "morale_swing"),
 				ids(legionary(), gambler()));
 	}
 
@@ -72,7 +72,7 @@ class ClassSwitchCleanupTest {
 				"charge_speed"),
 				ids(juggernaut(), null));
 		assertEquals(List.of("gladius_alacrity", "scutum_plate", "scutum_toughness",
-				"scutum_weight"),
+				"scutum_weight", "morale_plate", "morale_speed", "morale_swing"),
 				ids(legionary(), null));
 	}
 

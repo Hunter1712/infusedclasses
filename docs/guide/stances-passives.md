@@ -8,8 +8,7 @@ you spend them, and what is saved when you log out.
 - A **stance** is a form you switch between. Only the current stance is
   active.
 - The class card in the picker shows the exact numbers for passives and
-  abilities. For Legionary rank it shows the Tiro numbers and the rank
-  gates; the top-rank numbers are on this page.
+  abilities. For Legionary it shows the stance numbers and Last Stand.
 
 ## Momentum (Juggernaut passive)
 
@@ -31,6 +30,19 @@ when you change class.
 Always active for Juggernaut, never earned. See
 [Classes](classes.md) for what it does.
 
+## Last Stand (Legionary passive)
+
+A hit that would kill you leaves you at half a heart instead, in both
+stances, and it fires before a held totem. Falling into the void and the
+`/kill` command still kill you. The save comes back after 60 seconds, and
+the status display shows the time left. Dying, logging out, or changing
+class makes it ready again at once.
+
+Your melee killing blows on players and hostile monsters raise Morale
+for 5 seconds: x1.10 melee damage, a little faster on foot and faster
+swings, +1 armor. Animals and neutral monsters do not count. A new kill
+refreshes the timer, and the status display shows it after a dot.
+
 ## Stances (Legionary)
 
 A Legionary starts in the **Scutum** stance. Press your skill key
@@ -46,21 +58,9 @@ after 3 seconds.
 Only the current stance works. When you change class, all stances turn
 off.
 
-Every good stance number grows with your **rank**. You start as a Tiro.
-Dealing melee damage earns rank points: 1 point per 10 damage, bonus
-damage counting. Damage to animals and other peaceful mobs pays
-nothing. You become a Miles at 50 points, a Hastatus at 100, a Princeps
-at 150, and a Centurion at 200. The bad points never get smaller:
-Gladius always takes x1.30 damage, and Scutum always deals x0.85 damage
-and walks slower. Rank changes apply at once, silently. After
-30 seconds without dealing damage you lose 1 point every 30 seconds,
-and you can drop a rank.
-The status display shows your rank and points. Dying or changing class
-starts you back at Tiro with 0 points.
-
-The picker card shows the Tiro numbers and the rank gates, not every
-rank's numbers. At Centurion, Gladius deals x1.22 damage with +0.45
-attack speed, and Scutum gives +3 armor and +2 toughness.
+Stance numbers never change. Gladius deals x1.15 damage with +0.2 swing
+speed, and takes x1.30 damage. Scutum gives +2 armor and +1 toughness,
+takes x0.95 damage, deals x0.90 damage, and walks a little slower.
 
 ## Ready-again times (cooldowns)
 
@@ -78,7 +78,6 @@ count, and nothing is spent. Changing class or dying resets all waits.
 
 ## What is saved
 
-Your class choice is saved. A Legionary's rank points are saved too.
-Stances, bonuses, waits, and all other points are not saved. They clear
-when you log out, die, or change class. See
+Your class choice is saved. Stances, bonuses, waits, and all other
+points are not saved. They clear when you log out, die, or change class. See
 [Classes](classes.md) for what each ability does.

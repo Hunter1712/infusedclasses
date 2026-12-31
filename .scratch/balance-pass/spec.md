@@ -88,7 +88,7 @@ Candidate mean 210.4; the ±10% band is 189.3–231.4 — every row inside (wors
 The Juggernaut rows above are the ADR-0028-era snapshot. Current declared
 constants (ADR-0042): Bulwark swing -0.2, move -0.01, armor +2, toughness +1;
 Momentum at 30 points = x1.15 damage (the iron-sword match), x1.3 at cap,
-+0.05 armor per point; Charge spends 15 Momentum, +0.02 move speed for 6s,
++0.05 armor per point; Charge spends 10 Momentum, +0.02 move speed for 6s,
 12s lane. `BalanceBudgetTest` pins these.
 
 ## Budget model v3 (2026-12-31, report only)
@@ -154,3 +154,36 @@ Middle ranks, bare (score, rel to bare Tiro mean): Gladius Miles 184.7
 (0.90), Hastatus 174.3 (0.94), Princeps 182.0 (0.99). Iron context: Gladius
 184.7 / 201.2 / 218.6 (0.94 / 1.03 / 1.11); Scutum 189.6 / 209.0 / 231.2
 (0.97 / 1.07 / 1.18), rel to iron Tiro mean.
+
+## Budget model v4 tuning round (2026-12-31, ADR-0047)
+
+Ranks deleted, so the model is rank-free: one Gladius row and one Scutum
+row at their fixed ADR-0047 numbers, judged bare and iron against a
+reinstated ±10% band (ADR-0045 widened it only for the rank span). Last
+Stand's save and Morale are unpriced (the dummy never dies). The ADR-0047
+placeholders already passed ±20% everywhere and ±10% except Gambler bare
+(+10.7%); two one-notch round moves center all ten rows (worst 7.5%):
+Scutum dealt x0.85 → x0.90, Crooked Dice crit mult x1.4 → x1.3 (worst
+row 7.5% at the tune). Every other constant stands (Gladius was already
+anchor-perfect). No third notch tried beat this by more than 0.1pp.
+
+Bare (mean 202.2, band 182.0–222.4):
+
+| class | DPS | EHP | score | rel mean |
+|---|---|---|---|---|
+| classless | 9.83 | 20.0 | 196.7 | 0.97 PASS |
+| Juggernaut | 10.36 | 21.2 | 219.7 | 1.09 PASS |
+| Gladius | 12.72 | 15.4 | 195.9 | 0.97 PASS |
+| Scutum | 8.84 | 21.4 | 189.4 | 0.94 PASS |
+| Gambler | 10.43 | 20.1 | 209.4 | 1.04 PASS |
+
+Iron (15 both sides; mean 210.4, band 189.4–231.5):
+classless 196.7 (0.93 PASS), Juggernaut 220.8 (1.05 PASS), Gladius 195.9
+(0.93 PASS), Scutum 227.1 (1.08 PASS), Gambler 211.6 (1.01 PASS). All 10
+judged rows PASS at ±10%; worst deviation 8.7% (Juggernaut bare).
+
+Charge cost settled at 10 at the owner's call after this tune (it was 15
+at the tune above: Juggernaut 182.8 bare / 226.2 iron; 5 fails at 243.1 /
+266.2). The bar earns ~12 stacks per 12s lane bare, so costs above income
+keep it draining below cap while lower costs pin it at cap — 10 is the
+highest passing cost, and the table above is priced at it.

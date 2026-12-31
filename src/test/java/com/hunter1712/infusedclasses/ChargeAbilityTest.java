@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Charge as a decision: the 15-Momentum price gates the press, a fired press arms its own lane
+ * Charge as a decision: the 10-Momentum price gates the press, a fired press arms its own lane
  * and window and pays, and the family's speed row follows the window. No player is constructed.
  */
 class ChargeAbilityTest {
@@ -35,22 +35,22 @@ class ChargeAbilityTest {
 	}
 
 	@Test
-	void fourteenStacksFizzleAndArmNothing() {
-		PlayerRuntime runtime = loaded(14);
+	void nineStacksFizzleAndArmNothing() {
+		PlayerRuntime runtime = loaded(9);
 
 		AbilityOutcome result = ChargeAbility.fire(juggernaut(), runtime, 0);
 
 		assertFalse(result.fired());
 		// Silent: the HUD bar already shows the count, and a line per press is spam a macro can flood.
 		assertNull(result.announcement());
-		assertEquals(14.0, runtime.stacks(momentum()), 1e-9);
+		assertEquals(9.0, runtime.stacks(momentum()), 1e-9);
 		assertEquals(0, runtime.state(0).laneRemaining(Lane.CHARGE));
 		assertEquals(0, runtime.state(0).lane(Lane.CHARGE).windowRemainingMs());
 	}
 
 	@Test
-	void fifteenStacksFireSpendFifteenAndArmBothClocks() {
-		PlayerRuntime runtime = loaded(15);
+	void tenStacksFireSpendTenAndArmBothClocks() {
+		PlayerRuntime runtime = loaded(10);
 
 		AbilityOutcome result = ChargeAbility.fire(juggernaut(), runtime, 0);
 
@@ -64,7 +64,7 @@ class ChargeAbilityTest {
 
 	@Test
 	void aCoolingPressBelowThePriceIsSilentRatherThanSayingNoMomentum() {
-		PlayerRuntime runtime = loaded(15);
+		PlayerRuntime runtime = loaded(10);
 		assertTrue(ChargeAbility.fire(juggernaut(), runtime, 0).fired());
 
 		AbilityOutcome second = ChargeAbility.fire(juggernaut(), runtime, 1_000);
@@ -85,7 +85,7 @@ class ChargeAbilityTest {
 
 		assertFalse(second.fired());
 		assertNull(second.announcement());
-		assertEquals(5.0, runtime.stacks(momentum()), 1e-9);
+		assertEquals(10.0, runtime.stacks(momentum()), 1e-9);
 		assertEquals(Lane.CHARGE.cooldownMs() - 1_000,
 				runtime.state(1_000).laneRemaining(Lane.CHARGE));
 	}
@@ -104,7 +104,7 @@ class ChargeAbilityTest {
 
 	@Test
 	void theFamilyWantsItsRowOnlyWhileTheWindowIsLive() {
-		PlayerRuntime runtime = loaded(15);
+		PlayerRuntime runtime = loaded(10);
 		assertEquals(List.of(), ChargeAbility.windowFamily().wanted().apply(runtime.state(0)));
 
 		ChargeAbility.fire(juggernaut(), runtime, 0);
@@ -129,8 +129,8 @@ class ChargeAbilityTest {
 	void copySpellsThePriceTheSpeedAndTheLane() {
 		String copy = ChargeAbility.desc();
 
-		assertTrue(copy.contains("Spend 15 Momentum"));
-		assertTrue(copy.contains("+0.02 move speed"));
-		assertTrue(copy.contains("Press your skill key. Ready again after 12s"));
+		assertTrue(copy.contains("Spend 10 Momentum"));
+		assertTrue(copy.contains("+0.02 speed"));
+		assertTrue(copy.contains("Cooldown 12s"));
 	}
 }

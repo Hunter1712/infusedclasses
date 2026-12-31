@@ -10,8 +10,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * (.scratch/balance-pass/spec.md) records as the declared constants and the tuning
  * round's knobs — never a simulation. Since ADR-0042 the Juggernaut's damage is
  * Momentum's, earned point by point: at 30 points it pays x1.165 (+0.55% per
- * point, tuned 2026-12-31). Gladius scales linearly in equal quarter-steps
- * (Miles x1.0925, Hastatus x1.135); the budget row pins the exact steps.
+ * point, tuned 2026-12-31). Legionary stances are fixed numbers (no ranks);
+ * the budget row pins them.
  */
 class BalanceBudgetTest {
 	@Test
@@ -20,11 +20,10 @@ class BalanceBudgetTest {
 	}
 
 	@Test
-	void gladiusScalesLinearly() {
-		// Each rank is exactly a quarter of the x1.05→x1.22 climb (+0.0425 per rank).
-		assertEquals(1.0925, RotateAbility.dealMult(RotateAbility.Stance.GLADIUS, LegionaryRank.MILES), 1e-9);
-		assertEquals(1.135, RotateAbility.dealMult(RotateAbility.Stance.GLADIUS, LegionaryRank.HASTATUS), 1e-9);
-		assertEquals(1.22, RotateAbility.dealMult(RotateAbility.Stance.GLADIUS, LegionaryRank.CENTURION), 1e-9);
+	void legionaryStancesAreFixed() {
+		assertEquals(1.15, RotateAbility.dealMult(RotateAbility.Stance.GLADIUS), 1e-9);
+		assertEquals(0.95, RotateAbility.takeMult(RotateAbility.Stance.SCUTUM), 1e-9);
+		assertEquals(0.90, RotateAbility.dealMult(RotateAbility.Stance.SCUTUM), 1e-9);
 	}
 
 	@Test
@@ -50,5 +49,8 @@ class BalanceBudgetTest {
 		assertEquals(-0.2, Bulwark.SWING_PENALTY, 1e-9);
 		assertEquals(1.30, RotateAbility.GLADIUS_TAKEN_MULT, 1e-9);
 		assertEquals(0.15, CritRule.crookedDice().critChance(), 1e-9);
+		// The v4 tune (model.py, ranks gone): crit mult x1.3 centers the Gambler
+		// inside the reinstated +/-10% band; Scutum dealt x0.90 is pinned above.
+		assertEquals(1.3, CritRule.crookedDice().critMult(), 1e-9);
 	}
 }

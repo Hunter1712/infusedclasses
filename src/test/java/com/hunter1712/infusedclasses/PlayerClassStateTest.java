@@ -50,42 +50,8 @@ class PlayerClassStateTest {
 	}
 
 	@Test
-	void rankPointsSurviveRoundTripAndFloorAtZero() {
-		PlayerClasses classes = new PlayerClasses();
-
-		classes.trySetClass(ClassRegistry.LEGIONARY);
-		classes.setRankPoints(137.5);
-
-		// Fractions survive exactly: a relog never loses the inside points.
-		assertEquals(137.5, classes.rankPoints(), 1e-9);
-		assertEquals(LegionaryRank.HASTATUS, LegionaryRank.forPoints(classes.rankPoints()));
-
-		classes.setRankPoints(-5.0);
-		assertEquals(0.0, classes.rankPoints(), 1e-9);
-	}
-
-	@Test
 	void saveKeysAreTheLiteralsExistingSavesCarry() {
-		// Renaming either key orphans every existing player's class and rank; pin the strings saves were written with.
+		// Renaming the key orphans every existing player's class; pin the string saves were written with.
 		assertEquals("InfusedClass", PlayerClasses.NBT_KEY);
-		assertEquals("LegionaryRankPoints", PlayerClasses.RANK_POINTS_KEY);
-	}
-
-	@Test
-	void deathResetsRankAndClassChangeStartsAtTiro() {
-		PlayerClasses oldClasses = new PlayerClasses();
-		oldClasses.trySetClass(ClassRegistry.LEGIONARY);
-		oldClasses.setRankPoints(137.5);
-		PlayerClasses newClasses = new PlayerClasses();
-
-		newClasses.copyFrom(oldClasses);
-		assertEquals(0.0, newClasses.rankPoints(), 1e-9);
-
-		newClasses.setRankPoints(137.5);
-		newClasses.trySetClass(ClassRegistry.JUGGERNAUT);
-		assertEquals(0.0, newClasses.rankPoints(), 1e-9);
-
-		newClasses.trySetClass(ClassRegistry.LEGIONARY);
-		assertEquals(0.0, newClasses.rankPoints(), 1e-9);
 	}
 }

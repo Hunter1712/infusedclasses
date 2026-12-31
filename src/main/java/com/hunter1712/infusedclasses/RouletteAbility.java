@@ -1,6 +1,7 @@
 package com.hunter1712.infusedclasses;
 
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -97,15 +98,25 @@ public final class RouletteAbility {
 
 	/** Picker copy, generated from the numbers so it cannot drift from behaviour. */
 	public static String desc() {
-		return (WINDOW_TICKS / 20) + "s, " + Outcome.HIGH_ROLLER.percent() + "% each: "
-				+ Outcome.HIGH_ROLLER.label() + " x" + ConditionalPassive.amount(HIGH_ROLLER_MULT)
-				+ " damage, " + Outcome.BODYGUARD.label() + " +" + ConditionalPassive.amount(BODYGUARD_ARMOR)
-				+ " armor, " + Outcome.CASH_OUT.label() + " +" + ConditionalPassive.amount(CASH_OUT_SPEED)
-				+ " speed, " + Outcome.IRON_CHIPS.label() + " +"
-				+ ConditionalPassive.amount(IRON_KNOCKBACK) + " knockback, " + Outcome.DOUBLE_DOWN.label()
-				+ " x" + ConditionalPassive.amount(HOT_HAND_GAIN_MULT) + " Hot Hand. " + Outcome.JACKPOT.label()
-				+ " " + Outcome.JACKPOT.percent() + "% damage+armor+speed. " + Outcome.ZERO.label() + " "
-				+ Outcome.ZERO.percent() + "% nothing. Ready after " + (Lane.ROULETTE.cooldownMs() / 1000) + "s.";
+		return (WINDOW_TICKS / 20) + "s. Cooldown " + (Lane.ROULETTE.cooldownMs() / 1000) + "s.";
+	}
+
+	/** One picker row per result: name, then its chance and effect, generated from the band. */
+	public static List<String[]> outcomeRows() {
+		List<String[]> rows = new ArrayList<>();
+		for (Outcome outcome : Outcome.values()) {
+			String effect = switch (outcome) {
+				case HIGH_ROLLER -> ConditionalPassive.amount(HIGH_ROLLER_MULT) + "x damage";
+				case BODYGUARD -> "+" + ConditionalPassive.amount(BODYGUARD_ARMOR) + " armor";
+				case CASH_OUT -> "+" + ConditionalPassive.amount(CASH_OUT_SPEED) + " speed";
+				case IRON_CHIPS -> "+" + ConditionalPassive.amount(IRON_KNOCKBACK) + " knockback";
+				case DOUBLE_DOWN -> ConditionalPassive.amount(HOT_HAND_GAIN_MULT) + "x Hot Hand gain";
+				case JACKPOT -> "damage+armor+speed";
+				case ZERO -> "nothing";
+			};
+			rows.add(new String[]{outcome.label(), outcome.percent() + "% chance, " + effect});
+		}
+		return rows;
 	}
 
 	/** Every stat modifier the wheel can write: both the apply and the removal paths iterate this. */

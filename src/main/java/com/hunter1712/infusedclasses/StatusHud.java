@@ -16,7 +16,8 @@ import java.util.Locale;
  * legend. The words are the owners' own: the {@link AbilityRoster} carries the ability
  * names, the stance its display name, the passive and the crit rule their own. Row order
  * is fixed: the anchored stance (Legionary), the one skill row, then the state rows
- * (Momentum, Hot Hand; counts show one decimal). The skill
+ * (Momentum, Hot Hand; counts show one decimal; Last Stand shows its re-arm count
+ * and Morale rides after a dot). The skill
  * row is the class's fired row — {@link BindMorph#rowFor} — so the stack cannot draw one
  * skill while the key fires another. Each lane line is its roster row's: the word,
  * the countdown, and whatever riders the row's rules draw beside them — usually a dotted
@@ -52,14 +53,12 @@ public final class StatusHud {
 		}
 		long elapsed = Math.max(0L, elapsedMs);
 		List<Row> rows = new ArrayList<>();
-		if (def.hasAbility(ClassRegistry.ROTATE_ABILITY)) {
+		boolean legionary = def.hasAbility(ClassRegistry.ROTATE_ABILITY);
+		if (legionary) {
 			RotateAbility.Stance stance = status.state().stance() == null
 					? RotateAbility.Stance.SCUTUM : status.state().stance();
-			// The climb rides beside the stance word: rank, dot, whole points held,
-			// the same shape at every rank, with no announcement of its own.
 			rows.add(new Row(List.of(
-					new Chip(stance.displayName(), "", true, false),
-					new Chip(LegionaryRank.hudText(status.rankPoints()), "", true, true))));
+					new Chip(stance.displayName(), "", true, false))));
 		}
 		// The class's one skill row: the very row the key fires.
 		rows.add(laneRow(status, BindMorph.rowFor(def), elapsed));
@@ -70,6 +69,16 @@ public final class StatusHud {
 		}
 		if (def.critRule().hasDice() && status.state().hotHand() > 0) {
 			rows.add(new Row(List.of(new Chip(CritRule.HOT_HAND, ConditionalPassive.oneDecimal(status.state().hotHand()), true, false))));
+		}
+		if (legionary && (status.lastStandRemainingMs() > elapsed || status.moraleRemainingMs() > elapsed)) {
+			List<Chip> chips = new ArrayList<>();
+			String value = status.lastStandRemainingMs() > elapsed
+					? countdown(status.lastStandRemainingMs() - elapsed) : "";
+			chips.add(new Chip(LastStand.NAME, value, status.lastStandRemainingMs() > elapsed, false));
+			if (status.moraleRemainingMs() > elapsed) {
+				chips.add(rider("Morale", status.moraleRemainingMs() - elapsed));
+			}
+			rows.add(new Row(List.copyOf(chips)));
 		}
 		// A definition whose abilities map to no lane draws no row rather than a blank one.
 		rows.removeIf(row -> row.chips().isEmpty());

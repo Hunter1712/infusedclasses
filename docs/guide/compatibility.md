@@ -36,7 +36,7 @@ with the mod.
 
 ## What is saved
 
-Your class choice is saved, and so are a Legionary's rank points. All
+Your class choice is saved. All
 other points, stances, bonuses, and waits are not. See
 [Stances and passives](stances-passives.md) for the full list.
 

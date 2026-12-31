@@ -40,9 +40,10 @@ The Hot Hand line shows points, not a percent.
 Extra numbers by class:
 
 - **Juggernaut:** after Charge, the time left of the speed bonus.
-- **Legionary:** your stance, with your rank and points beside it (for
-  example, `Tiro · 7.0`; at the top it reads `Centurion · 200.0`). Rotate
-  itself shows no extra number.
+- **Legionary:** your stance. While Last Stand is coming back, a row
+  shows the name and the time left (for example, `Last Stand 42s`).
+  After a killing blow, Morale time rides after a dot (for example,
+  `Last Stand · Morale 4s`). Rotate itself shows no extra number.
 - **Gambler:** after Roulette, the result name (High Roller, Bodyguard,
   Cash Out, Iron Chips, Double Down, or Jackpot) and the time left. Zero
   shows no extra number.

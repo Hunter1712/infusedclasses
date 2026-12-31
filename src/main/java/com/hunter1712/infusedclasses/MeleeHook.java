@@ -44,7 +44,7 @@ final class MeleeHook {
 		ServerPlayer attacker = playerMeleeAttacker(entity, source);
 		if (attacker != null) {
 			float landed = HitMitigation.landedOn(entity, source, damageTaken);
-			resolveAttackerHit(attacker, entity, landed, damageTaken, now, false, victimPaysRank(entity),
+			resolveAttackerHit(attacker, entity, landed, damageTaken, now, false, victimPaysMorale(entity),
 					preAbsorption);
 		} else if (entity instanceof ServerPlayer victim
 				&& source.getEntity() instanceof LivingEntity mobAttacker
@@ -77,24 +77,22 @@ final class MeleeHook {
 		double pool = DamagePool.take(entity);
 		ServerPlayer attacker = playerMeleeAttacker(entity, source);
 		if (attacker != null) {
-			resolveAttackerHit(attacker, entity, pool, 0.0F, ModIds.now(), true, victimPaysRank(entity));
+			resolveAttackerHit(attacker, entity, pool, 0.0F, ModIds.now(), true, victimPaysMorale(entity));
 		}
 	}
 
 	/**
-	 * Whether a victim pays rank points at all: players and hostile monsters do;
+	 * Whether a victim pays Morale at all: players and hostile monsters do;
 	 * animals, neutrals and ambient mobs do not. The plan decides whether the
-	 * attacker climbs; this only marks the victim. How many points a hit banks
-	 * follows the damage it dealt, never the victim's health (ADR-0040).
+	 * attacker raises Morale; this only marks the victim.
 	 */
-	private static boolean victimPaysRank(LivingEntity victim) {
+	private static boolean victimPaysMorale(LivingEntity victim) {
 		if (victim instanceof ServerPlayer) {
-			return LegionaryRank.PAYING;
+			return true;
 		}
 		// Enemy covers every hostile monster; NeutralMob cuts the neutrals inside
 		// it (Enderman, ZombifiedPiglin) out, so they pay nothing like animals.
-		return victim instanceof Enemy && !(victim instanceof NeutralMob)
-				? LegionaryRank.PAYING : LegionaryRank.FREE;
+		return victim instanceof Enemy && !(victim instanceof NeutralMob);
 	}
 
 	/**
@@ -119,7 +117,7 @@ final class MeleeHook {
 
 	/**
 	 * One attacker melee hit: the plan resolves the whole hit in field order (deciding,
-	 * then settling the gain, dice movement and rank bank on the runtime), and this
+	 * then settling the gain, dice movement and Morale stamp on the runtime), and this
 	 * entry lands exactly what the resolve returned — the verdict's cue and the
 	 * combined mult (chassis, stance, wheel and dice). The sequence lives behind the
 	 * seam so the hook cannot reorder or half-apply it. A direct melee hit builds
@@ -131,12 +129,12 @@ final class MeleeHook {
 	 * lethal hit skips only the settle.
 	 */
 	private static void resolveAttackerHit(ServerPlayer attacker, Entity entity, double basis,
-			float damageTaken, long now, boolean lethal, boolean victimPaysRank) {
-		resolveAttackerHit(attacker, entity, basis, damageTaken, now, lethal, victimPaysRank, 0.0F);
+			float damageTaken, long now, boolean lethal, boolean victimPaysMorale) {
+		resolveAttackerHit(attacker, entity, basis, damageTaken, now, lethal, victimPaysMorale, 0.0F);
 	}
 
 	private static void resolveAttackerHit(ServerPlayer attacker, Entity entity, double basis,
-			float damageTaken, long now, boolean lethal, boolean victimPaysRank, float preAbsorption) {
+			float damageTaken, long now, boolean lethal, boolean victimPaysMorale, float preAbsorption) {
 		ClassDefinition atkDef = PlayerClassAccess.of(attacker).currentDefinition();
 		// Classless hits settle the universal dice and cost no transient state (ADR-0005):
 		// the plan and the settle both read a null runtime as "no abilities to move".
@@ -149,24 +147,17 @@ final class MeleeHook {
 				? () -> InfusedClasses.runtime(v2) : null;
 		// The plan resolves the whole hit: it decides in field order and settles the
 		// runtime movements in the same order, returning exactly what this entry lands.
-		MeleePlan.Landed landed = MeleePlan.resolve(atkDef, atkRuntime, victimDef, victimRt, basis, lethal, now, roll, victimPaysRank);
+		MeleePlan.Landed landed = MeleePlan.resolve(atkDef, atkRuntime, victimDef, victimRt, basis, lethal, now, roll, victimPaysMorale);
 		// The verdict's cue lands once per hit, classless included: a crit replays the
 		// vanilla cue, a betrayal gets its own crack.
 		CritCue.apply(attacker, entity, landed.verdict());
-		// The plan banked damage points: a moved total writes back to the
-		// persisted choice at once, so the climb survives logout even mid-session;
-		// no announcement or sound rides it. A null runtime banked nothing.
-		if (atkRuntime != null) {
-			atkRuntime.drainRankPersisted()
-					.ifPresent(points -> PlayerClassAccess.of(attacker).setRankPoints(points));
-		}
 		if (lethal) {
 			return;
 		}
 		// Every attacker-side mult folds into combined: chassis, stance, wheel and
 		// dice, times the victim's take; the settle turns what the hook
-		// reported into what landed and scales that once. Rank-scaled stance mults
-		// and a crit x1.25: see HitPlan.combined. A hit that took no damage lands
+		// reported into what landed and scales that once.
+		// A hit that took no damage lands
 		// 0 x mult, which is nothing.
 		DamageSettle.settleTake(entity, damageTaken, landed.combined(),
 				() -> attacker.damageSources().playerAttack(attacker), preAbsorption);

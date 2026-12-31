@@ -30,8 +30,7 @@ Forge and Quilt are not supported. Old Minecraft versions (1.21.1, 26.3,
 - The class screen opens on every join until you pick a class.
 - If the server does not accept your pick, the screen stays open. Pick
   again.
-- Your class choice is saved, and so are a Legionary's rank points.
-  Momentum, cooldowns, and other bonuses are **not** saved. See
+- Your class choice is saved. Momentum, cooldowns, and other bonuses are **not** saved. See
   [stances-passives.md](stances-passives.md).
 - After an update, an admin may ask you to pick again with
   `/class select <player>`.

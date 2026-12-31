@@ -39,9 +39,9 @@ public final class Bulwark {
 
 	/** Picker copy, generated from the numbers so it cannot drift from behaviour. */
 	public static String desc() {
-		return "You start armored: +" + ConditionalPassive.amount(ARMOR_BONUS) + " armor and +"
-				+ ConditionalPassive.amount(TOUGHNESS_BONUS) + " toughness. You move slower: "
-				+ ConditionalPassive.amount(MOVE_PENALTY) + " move speed. You swing slower: "
+		return "+" + ConditionalPassive.amount(ARMOR_BONUS) + " armor, +"
+				+ ConditionalPassive.amount(TOUGHNESS_BONUS) + " toughness, "
+				+ ConditionalPassive.amount(MOVE_PENALTY) + " speed, "
 				+ ConditionalPassive.amount(SWING_PENALTY) + " attack speed.";
 	}
 

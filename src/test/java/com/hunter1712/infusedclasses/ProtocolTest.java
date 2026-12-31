@@ -63,7 +63,7 @@ class ProtocolTest {
 		PlayerStatusPayload populated = new PlayerStatusPayload(
 				"infusedclasses:gambler",
 				new PlayerRuntime.State(lanes,
-						RouletteAbility.Outcome.JACKPOT, RotateAbility.Stance.GLADIUS, 2.5, 37.25),
+						RouletteAbility.Outcome.JACKPOT, RotateAbility.Stance.GLADIUS, 2.5, 37_000, 4_250),
 				new PlayerRuntime.BarRead(7.6, 3_500, 2_500));
 		ByteBuf raw = Unpooled.buffer();
 		FriendlyByteBuf buf = new FriendlyByteBuf(raw);
@@ -99,7 +99,8 @@ class ProtocolTest {
 			buf.writeLong(0);
 			buf.writeUtf("ALSO_FROM_THE_FUTURE");
 			buf.writeDouble(0.0);
-			buf.writeDouble(0.0);
+			buf.writeLong(0);
+			buf.writeLong(0);
 
 			PlayerStatusPayload decoded = PlayerStatusPayload.STREAM_CODEC.decode(buf);
 			assertEquals(null, decoded.rouletteOutcome());

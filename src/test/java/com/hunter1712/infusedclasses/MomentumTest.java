@@ -77,10 +77,9 @@ class MomentumTest {
 
 	@Test
 	void copySpellsTheEarnsThePayoffAndTheRate() {
-		assertEquals("Land a hit: +0.1 per damage dealt. "
-				+ "Each point adds a little damage, armor, and knockback resistance. "
-				+ "At 60 points: x1.33 damage, +3 armor, +1 knockback resistance. Max 60. "
-				+ "After 5s without gaining a point, you lose 1.0 per second.",
+		assertEquals("+0.1 per damage dealt. "
+				+ "At 60: 1.33x damage, +3 armor, +1 knockback resistance. "
+				+ "Decay 1.0/s after 5s.",
 				Momentum.PASSIVE.rulesDesc());
 	}
 }

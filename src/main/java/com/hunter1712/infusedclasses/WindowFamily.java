@@ -32,6 +32,7 @@ public record WindowFamily(
 	 */
 	private static final List<WindowFamily> ALL_FAMILIES = List.of(
 			RotateAbility.windowFamily(),
+			LastStand.windowFamily(),
 			RouletteAbility.windowFamily(),
 			ChargeAbility.windowFamily());
 

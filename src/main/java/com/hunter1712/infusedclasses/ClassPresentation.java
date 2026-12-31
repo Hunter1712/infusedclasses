@@ -58,7 +58,7 @@ public final class ClassPresentation {
 
 	/**
 	 * Lines shown on the focused card: Passives header plus, per passive, its rules line,
-	 * one per always-on row, the Legionary rank line for a class carrying
+	 * one per always-on row, the Last Stand line for a class carrying
 	 * Rotate, plus the generated Crooked Dice and Hot Hand lines for a class carrying
 	 * dice, then Actives header plus one detail line per fired active. Every detail
 	 * line carries name plus short description, so nothing hides behind hover.
@@ -66,7 +66,7 @@ public final class ClassPresentation {
 	public static List<CardLine> cardLinesFor(ClassDefinition def) {
 		int accent = def.accentColor();
 		List<CardLine> lines = new ArrayList<>();
-		lines.add(new CardLine("Passives (always active)", null, LineKind.PASSIVE_HEADER, accent));
+		lines.add(new CardLine("Passives", null, LineKind.PASSIVE_HEADER, accent));
 		if (!def.passives().isEmpty() || !def.alwaysOn().isEmpty()
 				|| def.hasAbility(ClassRegistry.ROTATE_ABILITY) || def.critRule().hasDice()) {
 			for (ConditionalPassive p : def.passives()) {
@@ -76,9 +76,7 @@ public final class ClassPresentation {
 				lines.add(new CardLine(alwaysOn.name(), alwaysOn.desc(), LineKind.PASSIVE, accent));
 			}
 			if (def.hasAbility(ClassRegistry.ROTATE_ABILITY)) {
-				// The climb is always-on like a chassis row: never earned turn by turn,
-				// but its points follow melee damage dealt — one generated line beside the rows.
-				lines.add(new CardLine("Legionary rank", RotateAbility.rankDesc(), LineKind.PASSIVE, accent));
+				lines.add(new CardLine(LastStand.NAME, LastStand.desc(), LineKind.PASSIVE, accent));
 			}
 			if (def.critRule().hasDice()) {
 				lines.add(new CardLine(CritRule.CROOKED_DICE, def.critRule().crookedDiceDesc(), LineKind.PASSIVE, accent));
@@ -88,9 +86,19 @@ public final class ClassPresentation {
 			lines.add(new CardLine("No passive abilities", null, LineKind.PASSIVE, accent));
 		}
 		if (!def.actives().isEmpty()) {
-			lines.add(new CardLine("Abilities (press a key)", null, LineKind.ABILITY_HEADER, accent));
+			lines.add(new CardLine("Abilities", null, LineKind.ABILITY_HEADER, accent));
 			for (ClassDefinition.ActiveAbility active : def.actives()) {
 				lines.add(new CardLine(active.name(), active.desc(), LineKind.ABILITY, accent));
+				if (active.id().equals(ClassRegistry.ROULETTE_ABILITY)) {
+					for (String[] row : RouletteAbility.outcomeRows()) {
+						lines.add(new CardLine(row[0], row[1], LineKind.ABILITY, accent));
+					}
+				}
+				if (active.id().equals(ClassRegistry.ROTATE_ABILITY)) {
+					for (String[] row : RotateAbility.stanceRows()) {
+						lines.add(new CardLine(row[0], row[1], LineKind.ABILITY, accent));
+					}
+				}
 			}
 		}
 		return lines;

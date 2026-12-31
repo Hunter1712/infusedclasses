@@ -21,7 +21,7 @@ class StatusStoreTest {
 			lanes.put(lane, new LaneRead(0, 0, false));
 		}
 		PlayerRuntime.State state = new PlayerRuntime.State(lanes, null,
-				RotateAbility.Stance.SCUTUM, 0, 0);
+				RotateAbility.Stance.SCUTUM, 0, 0, 0);
 		return new PlayerStatusPayload(classId, state, PlayerRuntime.BarRead.NONE);
 	}
 

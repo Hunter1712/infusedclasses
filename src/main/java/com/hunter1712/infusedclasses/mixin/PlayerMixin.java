@@ -37,7 +37,6 @@ public abstract class PlayerMixin implements PlayerClassAccess {
 	@Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
 	private void infusedclasses$read(ValueInput input, CallbackInfo ci) {
 		infusedclasses$classes.readId(input.getString(PlayerClasses.NBT_KEY).orElse(null));
-		infusedclasses$classes.setRankPoints(input.getDoubleOr(PlayerClasses.RANK_POINTS_KEY, 0.0));
 	}
 
 	@Inject(method = "addAdditionalSaveData", at = @At("TAIL"))
@@ -45,10 +44,6 @@ public abstract class PlayerMixin implements PlayerClassAccess {
 		String id = infusedclasses$classes.classId();
 		if (id != null) {
 			output.putString(PlayerClasses.NBT_KEY, id);
-		}
-		double points = infusedclasses$classes.rankPoints();
-		if (points != 0.0) {
-			output.putDouble(PlayerClasses.RANK_POINTS_KEY, points);
 		}
 	}
 

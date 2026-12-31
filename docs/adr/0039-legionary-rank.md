@@ -1,6 +1,6 @@
 # ADR-0039: Legionary rank — climb by killing blows, flip buffs retired
 
-Status: accepted
+Status: superseded by ADR-0047
 
 ## Context
 

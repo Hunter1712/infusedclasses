@@ -83,10 +83,9 @@ class ClassRegistryTest {
 	void juggernautPassiveCopySaysWhatItDoesToday() {
 		ConditionalPassive momentum = ClassRegistry.byId(ClassRegistry.JUGGERNAUT).passives().get(0);
 
-		assertEquals("Land a hit: +0.1 per damage dealt. "
-				+ "Each point adds a little damage, armor, and knockback resistance. "
-				+ "At 60 points: x1.33 damage, +3 armor, +1 knockback resistance. Max 60. "
-				+ "After 5s without gaining a point, you lose 1.0 per second.",
+		assertEquals("+0.1 per damage dealt. "
+				+ "At 60: 1.33x damage, +3 armor, +1 knockback resistance. "
+				+ "Decay 1.0/s after 5s.",
 				momentum.rulesDesc());
 	}
 
@@ -96,7 +95,7 @@ class ClassRegistryTest {
 				List.of(new ConditionalPassive.Earn(Trigger.ON_HIT_DEALT, 2.0)), 4.0, 3);
 
 		// The words ride the earns and the numbers: amount 2 reads as +2 per damage dealt.
-		assertEquals("Land a hit: +2 per damage dealt. Max 4. After 3s without gaining a point, you lose 1.0 per second.", swift.rulesDesc());
+		assertEquals("+2 per damage dealt. Max 4. Decay 1.0/s after 3s.", swift.rulesDesc());
 	}
 
 	@Test

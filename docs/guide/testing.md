@@ -27,12 +27,13 @@ compilation silently.
       itself (e.g. a ×1.25 crit on a wood sword): health drops by hit
       plus bonus, with one sound, hurt flash and knockback, and later
       hits still compare against the combined total
-- [ ] Legionary rank: melee damage moves the HUD climb on the next tick
-      with no message or sound; animals and neutrals pay nothing; idle
-      30 seconds then points fall 1 per 30 seconds; dying, relogging,
-      and changing class reset or restore rank as saved
-- [ ] A decayed rank-up to Miles/Hastatus/Princeps/Centurion swaps stance
-      numbers on the next tick with no message or sound
+- [ ] Legionary Last Stand: a lethal hit (sword, fall, lava) leaves you
+      at half a heart with a sound and a chat line, in both stances;
+      a held totem is not spent; a second lethal hit inside 60 seconds
+      kills; void and `/kill` still kill at once
+- [ ] Legionary Morale: a melee killing blow on a player or hostile
+      monster gives x1.10 damage, +1 armor, faster walk and swing for
+      5 seconds; animals pay nothing; a new kill refreshes the timer
 
 ## After playing
 

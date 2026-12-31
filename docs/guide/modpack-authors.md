@@ -63,6 +63,6 @@ already exists. Players pick a class on the next join.
 | | |
 |---|---|
 | Works on | Client **and** server (both are required) |
-| Saved per player | Class choice, and a Legionary's rank points |
+| Saved per player | Class choice |
 | Not saved | All other points, stances, bonuses, waits (cooldowns) |
 | Tested versions | Minecraft 26.4.1 on Fabric, Fabric Loader 0.20.1+ |

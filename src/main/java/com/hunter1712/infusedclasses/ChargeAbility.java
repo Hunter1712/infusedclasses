@@ -5,7 +5,7 @@ import java.util.List;
 
 /**
  * Charge decisions: the Juggernaut's spender on {@code V}. Pure gate-and-arm shape:
- * the press spends 15 Momentum, arms its own 12s lane and stamps a 6s window of
+ * the press spends 10 Momentum, arms its own 12s lane and stamps a 6s window of
  * faster steps — Bulwark's slow walk bought back with the points the fight earned
  * (ADR-0042). Below the price it fizzles silently when the lane is ready and arms
  * nothing (the HUD bar shows the count); a wrong-class press and one during the lane's
@@ -15,8 +15,8 @@ import java.util.List;
  */
 public final class ChargeAbility {
 	public static final String NAME = "Charge";
-	/** What the press spends: 15 points is a quarter of the bar, so the run costs real damage and armor. */
-	public static final double COST_STACKS = 15.0;
+	/** What the press spends: 10 points is a sixth of the bar, gone in a couple of landed hits. */
+	public static final double COST_STACKS = 10.0;
 	/** Window in ticks: 6 seconds of faster steps. */
 	public static final int WINDOW_TICKS = 120;
 	/** Move speed while the window is live: +0.02, twice Bulwark's tax back with change. */
@@ -37,10 +37,9 @@ public final class ChargeAbility {
 
 	/** Picker copy, generated from the numbers so it cannot drift from behaviour. */
 	public static String desc() {
-		return "Spend " + ConditionalPassive.amount(COST_STACKS) + " Momentum. For " + (WINDOW_TICKS / 20)
-				+ "s you get +" + ConditionalPassive.amount(SPEED_BONUS)
-				+ " move speed. Press your skill key. Ready again after "
-				+ (Lane.CHARGE.cooldownMs() / 1000) + "s.";
+		return "Spend " + ConditionalPassive.amount(COST_STACKS) + " Momentum: +"
+				+ ConditionalPassive.amount(SPEED_BONUS) + " speed for " + (WINDOW_TICKS / 20)
+				+ "s. Cooldown " + (Lane.CHARGE.cooldownMs() / 1000) + "s.";
 	}
 
 	/**

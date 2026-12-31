@@ -36,14 +36,16 @@ class LegionaryTest {
 				.map(ClassPresentation.CardLine::text).toList();
 		String copy = String.join("\n", lines);
 
-		assertTrue(copy.contains("Press your skill key. Ready again after " + (Lane.ROTATE.cooldownMs() / 1000) + "s"));
+		assertTrue(copy.contains("Cooldown " + (Lane.ROTATE.cooldownMs() / 1000) + "s"));
 		assertFalse(copy.contains("switch to Gladius"));
 		assertFalse(copy.contains("switch to Scutum"));
 		assertFalse(copy.contains("next hit"));
-		// The rank table rides the same numbers the behaviour reads.
-		assertTrue(copy.contains("Tiro: Gladius x1.05"));
-		assertTrue(copy.contains("Miles 50, Hastatus 100, Princeps 150, Centurion 200 points"));
-		assertTrue(copy.contains("downsides stay"));
+		// The Last Stand line and the fixed stance numbers ride the same numbers the behaviour reads.
+		assertTrue(copy.contains("Last Stand"));
+		assertTrue(copy.contains("1.15x damage"));
+		assertTrue(copy.contains("+2 armor"));
+		assertTrue(copy.contains("Damage taken 1.3x"));
+		assertTrue(copy.contains("Damage dealt 0.9x"));
 		assertFalse(copy.contains("knockback"));
 		assertFalse(copy.contains("Announces"));
 		assertFalse(copy.contains("Whoosh"));
@@ -88,12 +90,47 @@ class LegionaryTest {
 
 	@Test
 	void stanceMatrix() {
-		// Stance-only mults (RotateAbility) at the top rank: no flip factor rides
-		// the landing, and the downsides are still the fixed ones (ADR-0043).
-		assertEquals(1.30, RotateAbility.takeMult(RotateAbility.Stance.GLADIUS, LegionaryRank.CENTURION));
-		assertEquals(0.90, RotateAbility.takeMult(RotateAbility.Stance.SCUTUM, LegionaryRank.CENTURION));
-		assertEquals(0.85, RotateAbility.dealMult(RotateAbility.Stance.SCUTUM, LegionaryRank.CENTURION));
-		assertEquals(1.22, RotateAbility.dealMult(RotateAbility.Stance.GLADIUS, LegionaryRank.CENTURION));
+		// Fixed stance mults, no ranks: upsides and downsides alike.
+		assertEquals(1.30, RotateAbility.takeMult(RotateAbility.Stance.GLADIUS));
+		assertEquals(0.95, RotateAbility.takeMult(RotateAbility.Stance.SCUTUM));
+		assertEquals(0.90, RotateAbility.dealMult(RotateAbility.Stance.SCUTUM));
+		assertEquals(1.15, RotateAbility.dealMult(RotateAbility.Stance.GLADIUS));
+	}
+
+	@Test
+	void lastStandSavesWhenReadyAndExcludedSourcesNeverSave() {
+		assertTrue(LastStand.saves(true, false, false, false));
+		// Void and /kill never save, even when ready.
+		assertFalse(LastStand.saves(true, true, false, false));
+		// Cooling down: no save — unless a settle bonus lands in the same chain.
+		assertFalse(LastStand.saves(false, false, false, true));
+		assertTrue(LastStand.saves(false, false, true, true));
+		assertFalse(LastStand.saves(false, true, true, true));
+	}
+
+	@Test
+	void moraleDealMultFollowsItsWindow() {
+		PlayerRuntime runtime = new PlayerRuntime();
+		assertEquals(1.0, LastStand.dealMult(runtime.state(0)), 1e-9);
+
+		runtime.stampMorale(0);
+		assertEquals(LastStand.MORALE_DEAL_MULT, LastStand.dealMult(runtime.state(0)), 1e-9);
+		assertEquals(LastStand.MORALE_DEAL_MULT, LastStand.dealMult(runtime.state(LastStand.MORALE_MS - 1)), 1e-9);
+		assertEquals(1.0, LastStand.dealMult(runtime.state(LastStand.MORALE_MS)), 1e-9);
+	}
+
+	@Test
+	void lastStandReadyReturnsAfterRearmAndResetMentDoesIt() {
+		PlayerRuntime runtime = new PlayerRuntime();
+		assertTrue(runtime.lastStandReady(0));
+
+		runtime.consumeLastStand(0);
+		assertFalse(runtime.lastStandReady(0));
+		assertFalse(runtime.lastStandReady(LastStand.REARM_MS - 1));
+		assertTrue(runtime.lastStandReady(LastStand.REARM_MS));
+
+		runtime.resetAll();
+		assertTrue(runtime.lastStandReady(0));
 	}
 
 	@Test
@@ -123,8 +160,8 @@ class LegionaryTest {
 
 	@Test
 	void stanceAurasAreSingleSourced() {
-		var gladius = RotateAbility.auraFor(RotateAbility.Stance.GLADIUS, LegionaryRank.HASTATUS);
-		var scutum = RotateAbility.auraFor(RotateAbility.Stance.SCUTUM, LegionaryRank.HASTATUS);
+		var gladius = RotateAbility.auraFor(RotateAbility.Stance.GLADIUS);
+		var scutum = RotateAbility.auraFor(RotateAbility.Stance.SCUTUM);
 
 		// What the applier writes is what it removes: the two stance auras.
 		assertEquals(
@@ -134,7 +171,7 @@ class LegionaryTest {
 				java.util.List.of(RotateAbility.SCUTUM_PLATE_ID, RotateAbility.SCUTUM_TOUGHNESS_ID,
 						RotateAbility.SCUTUM_WEIGHT_ID),
 				scutum.stream().map(PassiveEffect.Modifier::modifierId).toList());
-		assertEquals(0.275, gladius.get(0).amount());
+		assertEquals(0.2, gladius.get(0).amount());
 		assertEquals(2.0, scutum.get(0).amount());
 		assertEquals(-0.015, scutum.get(2).amount());
 	}

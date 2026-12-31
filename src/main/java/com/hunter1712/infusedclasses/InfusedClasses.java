@@ -28,15 +28,10 @@ public class InfusedClasses implements ModInitializer {
 	/**
 	 * The transient state of one player, and the whole of its lifetime: created the first time
 	 * something needs it, replaced by an empty one when the player respawns, dropped when they
-	 * log out. Nothing transient is persisted. The Legionary's rank total is the one
-	 * exception mirrored here: the persisted choice seeds it once per runtime lifetime,
-	 * so a relog returns exactly at the saved climb.
+	 * log out. Nothing transient is persisted.
 	 */
 	static PlayerRuntime runtime(ServerPlayer player) {
-		PlayerRuntime runtime = RUNTIMES.runtime(player.getUUID());
-		// Seeded on every lookup; the session answers once per lifetime.
-		runtime.seedRankPoints(PlayerClassAccess.of(player).rankPoints());
-		return runtime;
+		return RUNTIMES.runtime(player.getUUID());
 	}
 
 	/** The runtime store, for event wiring that owns no state of its own. */

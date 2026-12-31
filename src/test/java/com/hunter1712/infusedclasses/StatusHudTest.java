@@ -41,7 +41,8 @@ class StatusHudTest {
 		long graceStamp;
 		RotateAbility.Stance stance = RotateAbility.Stance.SCUTUM;
 		double hotHand;
-		int rankPoints;
+		long lastStandRemaining;
+		long moraleRemaining;
 
 		Snap lane(Lane lane, long remainingMs) {
 			lanes.put(lane, remainingMs);
@@ -66,7 +67,7 @@ class StatusHudTest {
 				reads.put(lane, new LaneRead(lanes.getOrDefault(lane, 0L), windowMs, pending));
 			}
 			return new PlayerStatusPayload(classId,
-					new PlayerRuntime.State(reads, outcome, stance, hotHand, rankPoints),
+					new PlayerRuntime.State(reads, outcome, stance, hotHand, lastStandRemaining, moraleRemaining),
 					new PlayerRuntime.BarRead(stacks, grace, graceStamp));
 		}
 	}
@@ -150,16 +151,40 @@ class StatusHudTest {
 	}
 
 	@Test
-	void rotateCarriesNoRiderAndRankRidesTheStance() {
+	void rotateCarriesNoRider() {
 		Snap snap = new Snap();
 		snap.classId = LEGIONARY;
 		snap.window(Lane.ROTATE, 5_000);
-		snap.rankPoints = 7;
 
-		// Flipping arms nothing: the Rotate line is its word alone, and the rank
-		// rides beside the stance word as the second chip.
+		// Flipping arms nothing: the Rotate line is its word alone, and the
+		// stance row is its word alone.
 		assertEquals(1, row(snap.build(), 1).chips().size());
-		assertEquals(new StatusHud.Chip("Tiro · 7.0", "", true, true), row(snap.build(), 0).chips().get(1));
+		assertEquals(1, row(snap.build(), 0).chips().size());
+	}
+
+	@Test
+	void lastStandRowShowsRearmAndMoraleRider() {
+		Snap snap = new Snap();
+		snap.classId = LEGIONARY;
+		snap.lastStandRemaining = 42_000;
+		snap.moraleRemaining = 4_000;
+
+		// Last Stand row: re-arm seconds, Morale riding after a dot.
+		assertEquals(new StatusHud.Chip(LastStand.NAME, "42s", true, false), chip(snap.build(), 2, 0));
+		assertEquals(rider("Morale", "4s"), chip(snap.build(), 2, 1));
+		// Elapsed counts both down.
+		assertEquals("41s", rows(snap.build(), 1_000).get(2).chips().get(0).value());
+		assertEquals(rider("Morale", "3s"), rows(snap.build(), 1_000).get(2).chips().get(1));
+
+		// Ready with no Morale: no row at all (the save is ready, nothing to show).
+		snap.lastStandRemaining = 0;
+		snap.moraleRemaining = 0;
+		assertEquals(2, rows(snap.build(), 0).size());
+
+		// Morale alone still draws the row, dim name with no re-arm number.
+		snap.moraleRemaining = 3_000;
+		assertEquals(new StatusHud.Chip(LastStand.NAME, "", false, false), chip(snap.build(), 2, 0));
+		assertEquals(rider("Morale", "3s"), chip(snap.build(), 2, 1));
 	}
 
 	@Test

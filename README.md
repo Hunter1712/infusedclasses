@@ -7,8 +7,7 @@ class changes how you fight.
   Build Momentum by hitting. Spend it with Charge (skill key) to run
   faster for a short time.
 - **Legionary** — sword and shield. Switch between two stances with Rotate
-  (skill key). Your rank grows as you deal damage, and higher rank makes
-  both stances stronger.
+  (skill key). A killing hit would leave you at half a heart not die.
 - **Gambler** — your hits depend on luck. Spin the Roulette wheel
   (skill key). Your critical hits grow as you keep hitting.
 

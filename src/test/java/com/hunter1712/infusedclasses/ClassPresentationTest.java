@@ -39,9 +39,9 @@ class ClassPresentationTest {
 
 		assertTrue(texts.contains("Momentum \u2014 " + momentum.rulesDesc()));
 		assertEquals(1, texts.stream().filter(t -> t.startsWith("Momentum")).count());
-		assertTrue(texts.stream().anyMatch(t -> t.contains("Max " + ConditionalPassive.amount(momentum.maxStacks()) + ".")));
+		assertTrue(texts.stream().anyMatch(t -> t.contains("At " + ConditionalPassive.amount(momentum.maxStacks()) + ":")));
 		assertTrue(texts.stream().anyMatch(t -> t.startsWith("Charge \u2014 ")
-				&& t.contains("Press your skill key. Ready again after " + (Lane.CHARGE.cooldownMs() / 1000) + "s")));
+				&& t.contains("Cooldown " + (Lane.CHARGE.cooldownMs() / 1000) + "s")));
 		assertFalse(texts.stream().anyMatch(t -> t.contains("Roots")));
 	}
 
@@ -54,7 +54,7 @@ class ClassPresentationTest {
 		assertEquals("Engage.", withDesc.text().substring(withDesc.descStart()));
 
 		ClassPresentation.CardLine bare = new ClassPresentation.CardLine(
-				"Passives (always active)", null, ClassPresentation.LineKind.PASSIVE_HEADER, 0xFFE74C3C);
+				"Passives", null, ClassPresentation.LineKind.PASSIVE_HEADER, 0xFFE74C3C);
 
 		// No description: the boundary is the end, so the whole row reads as the name.
 		assertEquals(bare.text().length(), bare.descStart());
@@ -67,10 +67,10 @@ class ClassPresentationTest {
 		List<ClassPresentation.CardLine> lines = ClassPresentation.cardLinesFor(legionary);
 		List<String> texts = lines.stream().map(ClassPresentation.CardLine::text).toList();
 
-		// No flip buffs: the rank line is the only passive-section row, and the one
+		// No flip buffs: the Last Stand line is the only passive-section row, and the one
 		// active sits under Abilities as a pressed key.
 		assertFalse(texts.contains("No passive abilities"));
-		assertTrue(texts.stream().anyMatch(t -> t.startsWith("Legionary rank \u2014 ")));
+		assertTrue(texts.stream().anyMatch(t -> t.startsWith("Last Stand \u2014 ")));
 		assertTrue(texts.stream().anyMatch(t -> t.startsWith("Rotate \u2014 ")));
 		assertFalse(texts.stream().anyMatch(t -> t.startsWith("Impetus")));
 		assertFalse(texts.stream().anyMatch(t -> t.startsWith("Testudo")));
@@ -97,7 +97,7 @@ class ClassPresentationTest {
 		assertTrue(texts.contains(CritRule.HOT_HAND + " \u2014 " + dice.hotHandDesc()));
 		assertTrue(texts.contains("Roulette \u2014 " + RouletteAbility.desc()));
 		// The dice lines are passives, not actives: they render above the Actives header.
-		int activeHeader = texts.indexOf("Abilities (press a key)");
+		int activeHeader = texts.indexOf("Abilities");
 		assertTrue(texts.indexOf(CritRule.HOT_HAND + " \u2014 " + dice.hotHandDesc()) < activeHeader);
 		for (ClassPresentation.CardLine line : lines) {
 			if (line.text().startsWith(CritRule.CROOKED_DICE + " \u2014 ")
@@ -114,7 +114,7 @@ class ClassPresentationTest {
 		List<ClassPresentation.CardLine> lines = ClassPresentation.cardLinesFor(juggernaut);
 
 		// Passives section
-		assertEquals("Passives (always active)", lines.get(0).text());
+		assertEquals("Passives", lines.get(0).text());
 		assertEquals(ClassPresentation.LineKind.PASSIVE_HEADER, lines.get(0).kind());
 		assertEquals(0xFFFFFFFF, lines.get(0).style().color());
 		assertTrue(lines.get(0).style().bold());
@@ -125,7 +125,7 @@ class ClassPresentationTest {
 		assertTrue(lines.get(2).text().startsWith("Bulwark \u2014 "));
 		assertEquals(ClassPresentation.LineKind.PASSIVE, lines.get(2).kind());
 		// Active section
-		assertEquals("Abilities (press a key)", lines.get(3).text());
+		assertEquals("Abilities", lines.get(3).text());
 		assertEquals(ClassPresentation.LineKind.ABILITY_HEADER, lines.get(3).kind());
 		assertTrue(lines.get(4).text().startsWith("Charge \u2014 "));
 		assertEquals(ClassPresentation.LineKind.ABILITY, lines.get(4).kind());
@@ -194,13 +194,13 @@ class ClassPresentationTest {
 		List<ClassPresentation.CardLine> lines = ClassPresentation.cardLinesFor(def);
 
 		// Empty passives render the placeholder under the header
-		assertEquals("Passives (always active)", lines.get(0).text());
+		assertEquals("Passives", lines.get(0).text());
 		assertEquals(ClassPresentation.LineKind.PASSIVE_HEADER, lines.get(0).kind());
 		assertEquals("No passive abilities", lines.get(1).text());
 		assertEquals(ClassPresentation.LineKind.PASSIVE, lines.get(1).kind());
 		assertEquals(CardPalette.accentText(0xFFFFFFFF), lines.get(1).style().color());
 		assertFalse(lines.get(1).style().bold());
-		assertEquals("Abilities (press a key)", lines.get(2).text());
+		assertEquals("Abilities", lines.get(2).text());
 		assertEquals(ClassPresentation.LineKind.ABILITY_HEADER, lines.get(2).kind());
 		assertEquals("Ability line \u2014 Does a thing.", lines.get(3).text());
 		assertEquals(ClassPresentation.LineKind.ABILITY, lines.get(3).kind());

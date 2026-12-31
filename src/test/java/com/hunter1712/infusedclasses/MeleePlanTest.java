@@ -39,10 +39,9 @@ class MeleePlanTest {
 		return runtime;
 	}
 
-	/** A Legionary at the given rank total, flipped to the stance at the given clock. */
-	private static PlayerRuntime inStanceAt(RotateAbility.Stance stance, int rankPoints) {
+	/** A Legionary flipped to the stance at clock 0. */
+	private static PlayerRuntime inStanceAt(RotateAbility.Stance stance) {
 		PlayerRuntime runtime = new PlayerRuntime();
-		runtime.seedRankPoints(rankPoints);
 		runtime.rotate(0, stance);
 		return runtime;
 	}
@@ -54,12 +53,11 @@ class MeleePlanTest {
 
 	@Test
 	void dealMultIsChassisTimesStanceForEveryoneElseOne() {
-		// Hastatus is the middle rank: the fresh runtime enters at Tiro, so seed it.
-		PlayerRuntime scutum = inStanceAt(RotateAbility.Stance.SCUTUM, LegionaryRank.HASTATUS.opensAt());
-		PlayerRuntime gladius = inStanceAt(RotateAbility.Stance.GLADIUS, LegionaryRank.HASTATUS.opensAt());
+				PlayerRuntime scutum = inStanceAt(RotateAbility.Stance.SCUTUM);
+		PlayerRuntime gladius = inStanceAt(RotateAbility.Stance.GLADIUS);
 
-		assertEquals(0.85, dealOf(legionary(), scutum, 0));
-		assertEquals(1.135, dealOf(legionary(), gladius, 10_000));
+		assertEquals(0.90, dealOf(legionary(), scutum, 0));
+		assertEquals(1.15, dealOf(legionary(), gladius, 10_000));
 		assertEquals(1.0, dealOf(juggernaut(), scutum, 0));
 		assertEquals(1.0, dealOf(null, scutum, 0));
 	}
@@ -96,103 +94,67 @@ class MeleePlanTest {
 
 	@Test
 	void stanceDealIsPureNoFlipFactorOnEitherLanding() {
-		PlayerRuntime gladius = inStanceAt(RotateAbility.Stance.GLADIUS, LegionaryRank.HASTATUS.opensAt());
+		PlayerRuntime gladius = inStanceAt(RotateAbility.Stance.GLADIUS);
 
 		// Right after the flip the deal is the stance alone: nothing is armed.
-		assertEquals(1.135, dealOf(legionary(), gladius, 0), 1e-9);
-		assertEquals(1.135, dealOf(legionary(), gladius, 1_000), 1e-9);
+		assertEquals(1.15, dealOf(legionary(), gladius, 0), 1e-9);
+		assertEquals(1.15, dealOf(legionary(), gladius, 1_000), 1e-9);
 
-		PlayerRuntime scutum = inStanceAt(RotateAbility.Stance.SCUTUM, LegionaryRank.HASTATUS.opensAt());
+		PlayerRuntime scutum = inStanceAt(RotateAbility.Stance.SCUTUM);
 		assertEquals(RotateAbility.SCUTUM_DEAL_MULT, dealOf(legionary(), scutum, 0), 1e-9);
 	}
 
 	@Test
 	void scutumTakeIsPureStanceNoCatch() {
-		PlayerRuntime scutum = inStanceAt(RotateAbility.Stance.SCUTUM, LegionaryRank.HASTATUS.opensAt());
+		PlayerRuntime scutum = inStanceAt(RotateAbility.Stance.SCUTUM);
 
 		// Right after flipping to Scutum the take is the stance alone: no catch opens.
-		assertEquals(0.975, MeleePlan.takeFor(legionary(), () -> scutum, 0), 1e-9);
-		assertEquals(0.975, MeleePlan.takeFor(legionary(), () -> scutum, 1_000), 1e-9);
+		assertEquals(0.95, MeleePlan.takeFor(legionary(), () -> scutum, 0), 1e-9);
+		assertEquals(0.95, MeleePlan.takeFor(legionary(), () -> scutum, 1_000), 1e-9);
 	}
 
 	@Test
-	void everyStancePartScalesWithRank() {
-		// ADR-0043's matrix, literal: the good parts scale in exact linear steps
-		// from Tiro to Centurion; the downsides (Gladius taken, Scutum deal and
-		// weight) never move at any rank.
-		double[] gladiusDeal = {1.05, 1.0925, 1.135, 1.1775, 1.22};
-		double[] gladiusSpeed = {0.1, 0.1875, 0.275, 0.3625, 0.45};
-		double[] scutumArmor = {1.0, 1.5, 2.0, 2.5, 3.0};
-		double[] scutumToughness = {0.0, 0.5, 1.0, 1.5, 2.0};
-		double[] scutumTaken = {1.05, 1.0125, 0.975, 0.9375, 0.90};
-		for (LegionaryRank rank : LegionaryRank.values()) {
-			int i = rank.ordinal();
-			assertEquals(gladiusDeal[i],
-					RotateAbility.dealMult(RotateAbility.Stance.GLADIUS, rank), 1e-9);
-			assertEquals(gladiusSpeed[i],
-					RotateAbility.auraFor(RotateAbility.Stance.GLADIUS, rank).get(0).amount(), 1e-9);
-			assertEquals(1.30, RotateAbility.takeMult(RotateAbility.Stance.GLADIUS, rank), 1e-9);
-			assertEquals(0.85, RotateAbility.dealMult(RotateAbility.Stance.SCUTUM, rank), 1e-9);
-			assertEquals(scutumTaken[i],
-					RotateAbility.takeMult(RotateAbility.Stance.SCUTUM, rank), 1e-9);
+	void stanceNumbersAreFixed() {
+		assertEquals(1.15, RotateAbility.dealMult(RotateAbility.Stance.GLADIUS), 1e-9);
+		assertEquals(0.2, RotateAbility.auraFor(RotateAbility.Stance.GLADIUS).get(0).amount(), 1e-9);
+		assertEquals(1.30, RotateAbility.takeMult(RotateAbility.Stance.GLADIUS), 1e-9);
+		assertEquals(0.90, RotateAbility.dealMult(RotateAbility.Stance.SCUTUM), 1e-9);
+		assertEquals(0.95, RotateAbility.takeMult(RotateAbility.Stance.SCUTUM), 1e-9);
 
-			var scutum = RotateAbility.auraFor(RotateAbility.Stance.SCUTUM, rank);
-			assertEquals(scutumArmor[i], scutum.get(0).amount(), 1e-9);
-			assertEquals(scutumToughness[i], scutum.get(1).amount(), 1e-9);
-			assertEquals(-0.015, scutum.get(2).amount(), 1e-9);
-		}
+		var scutum = RotateAbility.auraFor(RotateAbility.Stance.SCUTUM);
+		assertEquals(2.0, scutum.get(0).amount(), 1e-9);
+		assertEquals(1.0, scutum.get(1).amount(), 1e-9);
+		assertEquals(-0.015, scutum.get(2).amount(), 1e-9);
 	}
 
 	@Test
-	void rankGatesScaleThePlanAtTheBoundaries() {
-		// Just below Miles the plan reads Tiro; at the gate it reads Miles.
-		PlayerRuntime tiro = inStanceAt(RotateAbility.Stance.GLADIUS, LegionaryRank.MILES.opensAt() - 1);
-		assertEquals(1.05, dealOf(legionary(), tiro, 0), 1e-9);
-		assertEquals(1.30, MeleePlan.takeFor(legionary(), () -> tiro, 0), 1e-9);
+	void moraleStampsOnPayingKillsOnlyAndPaysDamage() {
+		PlayerRuntime runtime = inStanceAt(RotateAbility.Stance.GLADIUS);
+		// A non-lethal hit stamps nothing.
+		MeleePlan.resolve(legionary(), runtime, null, null, 4.0, false, 0, 0.5F, true);
+		assertEquals(0, runtime.state(0).moraleRemainingMs());
 
-		PlayerRuntime miles = inStanceAt(RotateAbility.Stance.GLADIUS, LegionaryRank.MILES.opensAt());
-		assertEquals(1.0925, dealOf(legionary(), miles, 0), 1e-9);
+		// A lethal hit on a paying victim stamps Morale: deal rises x1.10 in Gladius.
+		MeleePlan.resolve(legionary(), runtime, null, null, 4.0, true, 0, 0.5F, true);
+		assertEquals(LastStand.MORALE_MS, runtime.state(0).moraleRemainingMs());
+		assertEquals(1.15 * LastStand.MORALE_DEAL_MULT, dealOf(legionary(), runtime, 0), 1e-9);
+		// And it expires with the window.
+		assertEquals(1.15, dealOf(legionary(), runtime, LastStand.MORALE_MS), 1e-9);
 
-		// Just below Centurion the plan reads Princeps; at the gate it reads Centurion.
-		PlayerRuntime almost = inStanceAt(RotateAbility.Stance.GLADIUS, LegionaryRank.CENTURION_AT - 1);
-		assertEquals(1.1775, dealOf(legionary(), almost, 0), 1e-9);
+		// A lethal hit on a free victim stamps nothing.
+		PlayerRuntime free = inStanceAt(RotateAbility.Stance.GLADIUS);
+		MeleePlan.resolve(legionary(), free, null, null, 4.0, true, 0, 0.5F, false);
+		assertEquals(0, free.state(0).moraleRemainingMs());
 
-		PlayerRuntime centurion = inStanceAt(RotateAbility.Stance.GLADIUS, LegionaryRank.CENTURION_AT);
-		assertEquals(1.22, dealOf(legionary(), centurion, 0), 1e-9);
-		assertEquals(1.30, MeleePlan.takeFor(legionary(), () -> centurion, 0), 1e-9);
-	}
-
-	@Test
-	void rankUpSwapsNumbersMidStanceWithoutAFlip() {
-		PlayerRuntime runtime = inStanceAt(RotateAbility.Stance.SCUTUM, LegionaryRank.MILES.opensAt() - 1);
-		assertEquals(1.05, MeleePlan.takeFor(legionary(), () -> runtime, 0), 1e-9);
-
-		// The hit that crosses the gate: the next read is Miles, same stance.
-		// Scutum's dealt cut is fixed, so only its taken discount moves.
-		runtime.addRankPoints(1.0, 0);
-		assertEquals(RotateAbility.Stance.SCUTUM, runtime.state(0).stance());
-		assertEquals(0.85, dealOf(legionary(), runtime, 0), 1e-9);
-		assertEquals(1.0125, MeleePlan.takeFor(legionary(), () -> runtime, 0), 1e-9);
-	}
-
-	@Test
-	void tiroScutumWantExcludesTheZeroToughnessRow() {
-		// Tiro Scutum toughness is +0.0: the family never wants it, so it is swept,
-		// never written as a modifier.
-		PlayerRuntime runtime = new PlayerRuntime();
-		WindowFamily family = RotateAbility.windowFamily();
-
-		var wanted = family.wanted().apply(runtime.state(0));
-		assertEquals(2, wanted.size());
-		assertTrue(wanted.stream().noneMatch(m -> m.modifierId().equals(RotateAbility.SCUTUM_TOUGHNESS_ID)));
-		// The sweep set still names it, so a rank-down that re-zeros toughness sweeps.
-		assertTrue(family.all().stream().anyMatch(
-				m -> m.modifierId().equals(RotateAbility.SCUTUM_TOUGHNESS_ID) && m.amount() == 0.0));
+		// A Juggernaut kill stamps nothing: Morale is the Legionary's.
+		PlayerRuntime jug = new PlayerRuntime();
+		MeleePlan.resolve(juggernaut(), jug, null, null, 4.0, true, 0, 0.5F, true);
+		assertEquals(0, jug.state(0).moraleRemainingMs());
 	}
 
 	@Test
 	void takeMultIsStanceForLegionariesOneForEveryoneElse() {
-		PlayerRuntime gladius = inStanceAt(RotateAbility.Stance.GLADIUS, LegionaryRank.HASTATUS.opensAt());
+		PlayerRuntime gladius = inStanceAt(RotateAbility.Stance.GLADIUS);
 
 		assertEquals(1.30, MeleePlan.takeFor(legionary(), () -> gladius, 10_000));
 		assertEquals(1.0, MeleePlan.takeFor(juggernaut(), () -> gladius, 0));
@@ -201,16 +163,16 @@ class MeleePlanTest {
 
 	@Test
 	void planHitNamesTheCombinedMults() {
-		PlayerRuntime attacker = inStanceAt(RotateAbility.Stance.GLADIUS, LegionaryRank.HASTATUS.opensAt());
-		PlayerRuntime victim = inStanceAt(RotateAbility.Stance.SCUTUM, LegionaryRank.HASTATUS.opensAt());
+		PlayerRuntime attacker = inStanceAt(RotateAbility.Stance.GLADIUS);
+		PlayerRuntime victim = inStanceAt(RotateAbility.Stance.SCUTUM);
 
 		MeleePlan.HitPlan peak = MeleePlan.planHit(legionary(), attacker, legionary(), () -> victim, 1.0, false, 0, 0.5F);
 
-		double deal = 1.135;
+		double deal = 1.15;
 		assertEquals(deal, peak.deal(), 1e-9);
-		assertEquals(0.975, peak.take(), 1e-9);
+		assertEquals(0.95, peak.take(), 1e-9);
 		assertEquals(CritRoll.Verdict.NORMAL, peak.dice().verdict());
-		assertEquals(deal * 0.975, peak.combined(), 1e-9);
+		assertEquals(deal * 0.95, peak.combined(), 1e-9);
 	}
 
 	@Test
@@ -243,13 +205,13 @@ class MeleePlanTest {
 
 	@Test
 	void diceFoldsMultiplicativelyWithStance() {
-		PlayerRuntime scutum = inStanceAt(RotateAbility.Stance.SCUTUM, LegionaryRank.HASTATUS.opensAt());
+		PlayerRuntime scutum = inStanceAt(RotateAbility.Stance.SCUTUM);
 
 		MeleePlan.HitPlan plan = MeleePlan.planHit(legionary(), scutum, null, null, 1.0, false, 0, 0.05F);
 
-		// Scutum x0.85 combined with the x1.25 crit: the mults multiply, none replaces another.
-		assertEquals(0.85, plan.deal(), 1e-9);
-		assertEquals(0.85 * 1.25, plan.combined(), 1e-9);
+		// Scutum x0.90 combined with the x1.25 crit: the mults multiply, none replaces another.
+		assertEquals(0.90, plan.deal(), 1e-9);
+		assertEquals(0.90 * 1.25, plan.combined(), 1e-9);
 	}
 
 	@Test
@@ -385,7 +347,7 @@ class MeleePlanTest {
 
 	@Test
 	void aFlipReadAtTheHitSeesTheStanceAlone() {
-		PlayerRuntime runtime = inStanceAt(RotateAbility.Stance.SCUTUM, LegionaryRank.HASTATUS.opensAt());
+		PlayerRuntime runtime = inStanceAt(RotateAbility.Stance.SCUTUM);
 		MeleePlan.HitPlan before = MeleePlan.planHit(legionary(), runtime, null, null, 1.0, false, 0, 0.5F);
 		runtime.rotate(10_000, RotateAbility.Stance.GLADIUS);
 		MeleePlan.HitPlan after = MeleePlan.planHit(legionary(), runtime, null, null, 1.0, false, 10_000, 0.5F);
@@ -393,7 +355,7 @@ class MeleePlanTest {
 		// The plan read the stance at its own now: before the flip Scutum, after it
 		// Gladius — and neither carries a flip factor.
 		assertEquals(RotateAbility.SCUTUM_DEAL_MULT, before.deal(), 1e-9);
-		assertEquals(1.135, after.deal(), 1e-9);
+		assertEquals(1.15, after.deal(), 1e-9);
 	}
 
 	@Test
@@ -434,7 +396,7 @@ class MeleePlanTest {
 
 	@Test
 	void aBlockedHitChangesNothingOnTheRotateLane() {
-		PlayerRuntime gladius = inStanceAt(RotateAbility.Stance.GLADIUS, LegionaryRank.HASTATUS.opensAt());
+		PlayerRuntime gladius = inStanceAt(RotateAbility.Stance.GLADIUS);
 
 		MeleePlan.resolve(legionary(), gladius, null, null, 0.0, false, 0, 0.5F);
 		assertEquals(RotateAbility.Stance.GLADIUS, gladius.state(0).stance());

@@ -65,14 +65,16 @@ public record ConditionalPassive(
 		StringBuilder copy = new StringBuilder();
 		for (Earn earn : earns) {
 			// Gain by damage dealt (ADR-0038): the earn amount is stacks per point of damage.
-			copy.append(earn.trigger().earn()).append(": +")
-					.append(amount(earn.stacks())).append(" per damage dealt. ");
+			copy.append("+").append(amount(earn.stacks())).append(" per damage dealt. ");
 		}
-		payoff.ifPresent(text -> copy.append(text).append(" "));
-		copy.append("Max ").append(amount(maxStacks)).append(". ");
-		copy.append("After ").append(graceSeconds)
-				.append("s without gaining a point, you lose ")
-				.append(oneDecimal(DECAY_PER_SECOND)).append(" per second.");
+		if (payoff.isPresent()) {
+			// The payoff names the cap ("At 60: ..."), so a separate Max line would repeat it.
+			copy.append(payoff.get()).append(" ");
+		} else {
+			copy.append("Max ").append(amount(maxStacks)).append(". ");
+		}
+		copy.append("Decay ").append(oneDecimal(DECAY_PER_SECOND))
+				.append("/s after ").append(graceSeconds).append("s.");
 		return copy.toString();
 	}
 
