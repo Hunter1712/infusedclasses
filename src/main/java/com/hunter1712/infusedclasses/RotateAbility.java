@@ -141,8 +141,8 @@ public final class RotateAbility {
 
 	/** Picker copy for the toggle, generated from the numbers so it cannot drift from behaviour. */
 	public static String desc() {
-		return "Switch stance. Every number grows with your rank. Gladius hits heavier, "
-				+ "Scutum plates harder. Press your skill key. Ready again after "
+		return "Switch stance. Your good numbers grow with your rank; the bad ones stay. "
+				+ "Gladius hits heavier, Scutum plates harder. Press your skill key. Ready again after "
 				+ (Lane.ROTATE.cooldownMs() / 1000) + "s.";
 	}
 

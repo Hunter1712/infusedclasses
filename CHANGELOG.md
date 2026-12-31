@@ -6,8 +6,7 @@ Player-visible changes in each release, newest first. Writing rules are in
 ## Next release (draft)
 
 - Each class now has one skill, on the V key. Legionary keeps Rotate and
-  Gambler keeps Roulette, with the same numbers as before. Juggernaut's
-  skill is new: Charge.
+  Gambler keeps Roulette. Juggernaut's skill is new: Charge.
 - Onslaught, Aequilibrium and All In are gone. Momentum now grows on every
   hit, and crits always pay normal crit damage. The R key does nothing now.
 - Juggernaut changed: you start with +2 armor but walk and swing a little
