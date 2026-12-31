@@ -29,7 +29,7 @@ _Avoid_: passive bonus, armor bonus, stack effect (the decision is not the thing
 
 **Passive applier** (`PassiveApplier`):
 The adapter that makes the player's attributes agree with the passive effect. It writes only when
-the applied value differs from the wanted one, following one reconcile-by-modifier-id pass:
+the applied value differs from the wanted one, following one reconcile-by-(attribute, id) pass:
 write every wanted row, then remove every id in the family's full set that the wanted set does
 not name. Each tick runs the bleed (`PlayerRuntime.decay`), each bar's own rows for its
 current count (`ConditionalPassive.barRows`), each always-on chassis row (Bulwark for the Juggernaut), then the
@@ -707,8 +707,7 @@ neither reads a `Font`. Names draw in their
 line's own colour, descriptions and their wrapped continuations in the palette's one
 shared subtle tone so names scan, and the tone
 boundary is the line's own derived `descStart()`. The frame and the body both draw from
-one card model; the screen passes the model,
-never the parts. Each visual line draws with
+one card model; the screen passes the model — text and hover style composed per frame from the cached text — never re-deriving it. Each visual line draws with
 the colour and weight it carries, so nothing here reads what a line says. Long lines
 wrap inside the card and scroll above the pinned select.
 _Avoid_: card widget, draw helper

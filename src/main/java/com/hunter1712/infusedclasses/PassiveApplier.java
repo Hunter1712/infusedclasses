@@ -59,9 +59,10 @@ public final class PassiveApplier {
 	}
 
 	/**
-	 * The one reconcile pass: write every wanted modifier, then take off every sweep id
-	 * the wanted set does not name. Keyed by id, so two rows sharing an id write once and
-	 * a row that changed its amount overwrites in place instead of remove-then-write.
+	 * The one reconcile pass: write every wanted modifier, then take off every sweep
+	 * (attribute, id) pair the wanted set does not name. Keyed by the pair, so two
+	 * rows sharing an id on different attributes never keep each other, and a row that
+	 * changed its amount overwrites in place instead of remove-then-write.
 	 */
 	private static void reconcile(ServerPlayer player, List<PassiveEffect.Modifier> all,
 			List<PassiveEffect.Modifier> wanted) {
@@ -69,16 +70,17 @@ public final class PassiveApplier {
 			AttributeWriter.write(player, modifier);
 		}
 		for (PassiveEffect.Modifier modifier : all) {
-			if (!names(wanted, modifier.modifierId())) {
+			if (!names(wanted, modifier)) {
 				AttributeWriter.remove(player, modifier.attribute(), modifier.modifierId());
 			}
 		}
 	}
 
-	/** Whether any modifier in the list carries the id. */
-	private static boolean names(List<PassiveEffect.Modifier> modifiers, String id) {
+	/** Whether any modifier in the list lands on the same attribute under the same id. */
+	private static boolean names(List<PassiveEffect.Modifier> modifiers, PassiveEffect.Modifier slot) {
 		for (PassiveEffect.Modifier modifier : modifiers) {
-			if (modifier.modifierId().equals(id)) {
+			if (modifier.modifierId().equals(slot.modifierId())
+					&& modifier.attribute().equals(slot.attribute())) {
 				return true;
 			}
 		}

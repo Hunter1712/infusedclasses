@@ -1,6 +1,5 @@
 package com.hunter1712.infusedclasses.client;
 
-import com.hunter1712.infusedclasses.client.CardWrap;
 import com.hunter1712.infusedclasses.ClassDefinition;
 import com.hunter1712.infusedclasses.ClassPresentation;
 import com.hunter1712.infusedclasses.ClassRegistry;
@@ -19,8 +18,8 @@ import java.util.List;
  * kit printed on the card and no tooltips anywhere. Side arrows, clickable dots and
  * keyboard paging move between pages with wraparound. It builds the widgets from the
  * presentation data and the layout math; how a card is drawn is ClassCardRenderer's
- * business, and what a card says is the card text's. Picking still closes only on
- * server confirm, so a rejected pick stays open for retry.
+ * business, and what a card says is the card text's. Picking closes on
+ * server confirm, so a rejected pick stays open for retry; Esc closes it too.
  */
 public class ClassSelectScreen extends Screen {
 	private static final String TITLE = "Choose your class";
@@ -180,13 +179,15 @@ public class ClassSelectScreen extends Screen {
 			View view = resolve((int) mouseX, (int) mouseY);
 			if (CardLayout.isHovering(view.card(), (int) mouseX, (int) mouseY)) {
 				// Trackpad deltas arrive fractional: bank the sub-pixel remainder
-				// instead of truncating small scrolls to nothing.
+				// instead of truncating small scrolls to nothing. Outside the card
+				// the bank is stale, so it clears instead of firing on the next hover.
 				scrollRemainder += verticalAmount * 12;
 				int delta = (int) scrollRemainder;
 				scrollRemainder -= delta;
 				scrollPx = CardLayout.clampScroll(scrollPx - delta, view.maxScroll());
 				return true;
 			}
+			scrollRemainder = 0.0;
 		}
 		return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
 	}

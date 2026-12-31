@@ -70,35 +70,28 @@ public final class RotateAbility {
 	 * cannot drift. Shared instances: the tick iterates them, never mutates.
 	 */
 	public static List<PassiveEffect.Modifier> auraFor(Stance stance, LegionaryRank rank) {
-		return AURA_BY_RANK.get(stance).get(rank.ordinal());
+		// A null stance reads as the default Scutum, as the ternary before the cache did.
+		Stance resolved = stance == null ? Stance.SCUTUM : stance;
+		return AURA_BY_RANK.get(resolved).get(rank.ordinal());
 	}
 
 	/** Every stance's aura row per rank, built once: the tick reads these, never rebuilds them. */
-	private static final EnumMap<Stance, List<List<PassiveEffect.Modifier>>> AURA_BY_RANK = buildAuraByRank();
+	private static final EnumMap<Stance, List<List<PassiveEffect.Modifier>>> AURA_BY_RANK = buildByRank(
+			(stance, rank) -> stance == Stance.GLADIUS ? gladiusAura(rank) : scutumAura(rank));
 
 	/** The wanted rows per stance and rank: the aura rows minus the never-written zero toughness row. */
-	private static final EnumMap<Stance, List<List<PassiveEffect.Modifier>>> WANTED_BY_RANK = buildWantedByRank();
+	private static final EnumMap<Stance, List<List<PassiveEffect.Modifier>>> WANTED_BY_RANK = buildByRank(
+			(stance, rank) -> auraFor(stance, rank).stream()
+					.filter(m -> !(m.modifierId().equals(SCUTUM_TOUGHNESS_ID) && m.amount() == 0.0))
+					.toList());
 
-	private static EnumMap<Stance, List<List<PassiveEffect.Modifier>>> buildAuraByRank() {
+	private static EnumMap<Stance, List<List<PassiveEffect.Modifier>>> buildByRank(
+			java.util.function.BiFunction<Stance, LegionaryRank, List<PassiveEffect.Modifier>> row) {
 		EnumMap<Stance, List<List<PassiveEffect.Modifier>>> byStance = new EnumMap<>(Stance.class);
 		for (Stance stance : Stance.values()) {
 			List<List<PassiveEffect.Modifier>> rows = new ArrayList<>();
 			for (LegionaryRank rank : LegionaryRank.values()) {
-				rows.add(stance == Stance.GLADIUS ? gladiusAura(rank) : scutumAura(rank));
-			}
-			byStance.put(stance, List.copyOf(rows));
-		}
-		return byStance;
-	}
-
-	private static EnumMap<Stance, List<List<PassiveEffect.Modifier>>> buildWantedByRank() {
-		EnumMap<Stance, List<List<PassiveEffect.Modifier>>> byStance = new EnumMap<>(Stance.class);
-		for (Stance stance : Stance.values()) {
-			List<List<PassiveEffect.Modifier>> rows = new ArrayList<>();
-			for (List<PassiveEffect.Modifier> aura : AURA_BY_RANK.get(stance)) {
-				List<PassiveEffect.Modifier> wanted = new ArrayList<>(aura);
-				wanted.removeIf(m -> m.modifierId().equals(SCUTUM_TOUGHNESS_ID) && m.amount() == 0.0);
-				rows.add(List.copyOf(wanted));
+				rows.add(row.apply(stance, rank));
 			}
 			byStance.put(stance, List.copyOf(rows));
 		}

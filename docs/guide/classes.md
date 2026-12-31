@@ -42,9 +42,9 @@ Spend 15 Momentum. For 6 seconds you run faster. Ready again after
 12 seconds. Spending also loses the damage and armor those points were
 giving you, until you earn them back.
 
-If you have less than 15 Momentum, you see "Not enough Momentum" in chat.
-Nothing is spent. If Charge is still waiting (on cooldown), nothing
-happens and nothing is spent.
+If you have less than 15 Momentum, nothing happens and nothing is spent.
+Your Momentum bar on screen shows your count. If Charge is still waiting
+(on cooldown), nothing happens and nothing is spent.
 
 ## Legionary — sword and shield
 

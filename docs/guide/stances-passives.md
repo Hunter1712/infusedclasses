@@ -77,8 +77,8 @@ After you use an ability, you wait before you can use it again.
 | Roulette | Skill | 20 seconds |
 
 If you press a key too early, nothing happens. If you press Charge with
-too few Momentum points, you see "Not enough Momentum" in chat, and
-nothing is spent. Changing class or dying resets all waits.
+too few Momentum points, nothing happens, the bar on screen shows your
+count, and nothing is spent. Changing class or dying resets all waits.
 
 ## What is saved
 

@@ -44,12 +44,12 @@ final class MeleeHook {
 		ServerPlayer attacker = playerMeleeAttacker(entity, source);
 		if (attacker != null) {
 			float landed = HitMitigation.landedOn(entity, source, damageTaken);
-			resolveAttackerHit(attacker, entity, landed, damageTaken, now, false, victimPaysRank(entity), preAbsorption);
+			resolveAttackerHit(attacker, entity, landed, damageTaken, now, false, victimPaysRank(entity),
+					preAbsorption);
 		} else if (entity instanceof ServerPlayer victim
 				&& source.getEntity() instanceof LivingEntity mobAttacker
 				&& !(mobAttacker instanceof ServerPlayer)
-				&& source.getDirectEntity() == mobAttacker
-				&& !source.is(DamageTypes.THORNS)) {
+				&& source.getDirectEntity() == mobAttacker) {
 			// Victim: mob melee on a Legionary still pays the stance take mult
 			// (player-vs-player take settles in the attacker branch above).
 			// takeFor is 1.0 for non-Legionaries, and the settle is a no-op at 1.0.
@@ -77,7 +77,7 @@ final class MeleeHook {
 		double pool = DamagePool.take(entity);
 		ServerPlayer attacker = playerMeleeAttacker(entity, source);
 		if (attacker != null) {
-			resolveAttackerHit(attacker, entity, pool, 0.0F, ModIds.now(), true, victimPaysRank(entity), 0.0F);
+			resolveAttackerHit(attacker, entity, pool, 0.0F, ModIds.now(), true, victimPaysRank(entity));
 		}
 	}
 
@@ -102,11 +102,16 @@ final class MeleeHook {
 	 * Thorns retaliation has the same shape (direct and causing are both the wearer)
 	 * but is no swing, so it earns nothing and settles no bonus, on either routing.
 	 */
+	/** Thorns retaliation: the wearer is direct and causing at once, which is exactly the melee shape. */
+	private static boolean isThorns(DamageSource source) {
+		return source.is(DamageTypes.THORNS);
+	}
+
 	private static ServerPlayer playerMeleeAttacker(LivingEntity entity, DamageSource source) {
 		if (source.getEntity() instanceof ServerPlayer attacker
 				&& source.getDirectEntity() == attacker
 				&& attacker != entity
-				&& !source.is(DamageTypes.THORNS)) {
+				&& !isThorns(source)) {
 			return attacker;
 		}
 		return null;
@@ -125,6 +130,11 @@ final class MeleeHook {
 	 * excluded by the attacker check, projectiles and spells by the direct check. A
 	 * lethal hit skips only the settle.
 	 */
+	private static void resolveAttackerHit(ServerPlayer attacker, Entity entity, double basis,
+			float damageTaken, long now, boolean lethal, boolean victimPaysRank) {
+		resolveAttackerHit(attacker, entity, basis, damageTaken, now, lethal, victimPaysRank, 0.0F);
+	}
+
 	private static void resolveAttackerHit(ServerPlayer attacker, Entity entity, double basis,
 			float damageTaken, long now, boolean lethal, boolean victimPaysRank, float preAbsorption) {
 		ClassDefinition atkDef = PlayerClassAccess.of(attacker).currentDefinition();

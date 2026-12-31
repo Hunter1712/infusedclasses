@@ -44,10 +44,11 @@ Hits earn by damage dealt: 1 point per 10 damage. A weak hit deals less
 damage, so it earns less, and it can still be a critical hit. Being hit
 gains nothing.
 
-**Charge did nothing, or said "Not enough Momentum".**
-Charge needs at least 15 Momentum. With less, you see "Not enough
-Momentum" and nothing is spent. Charge also waits 12 seconds between
-uses. If you press the skill key during the wait, nothing happens.
+**Charge did nothing.**
+Charge needs at least 15 Momentum. With less, nothing happens and
+nothing is spent. Your Momentum bar on screen shows your count. Charge
+also waits 12 seconds between uses. If you press the skill key during
+the wait, nothing happens.
 
 **Rotate did nothing.**
 Rotate waits 3 seconds between uses. Press the skill key when Rotate
