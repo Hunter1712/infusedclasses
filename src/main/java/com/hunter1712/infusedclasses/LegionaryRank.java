@@ -77,8 +77,11 @@ public enum LegionaryRank {
 		return forPoints(points).displayName + " \u00b7 " + ConditionalPassive.oneDecimal(clamp(points));
 	}
 
-	/** The total inside the climb: floored at 0, capped at the top gate, so a stale save can never read past it. */
+	/** The total inside the climb: floored at 0, capped at the top gate, so a stale save can never read past it. NaN reads as 0. */
 	public static double clamp(double points) {
+		if (Double.isNaN(points)) {
+			return 0.0;
+		}
 		return Math.min(CENTURION_AT, Math.max(0.0, points));
 	}
 }

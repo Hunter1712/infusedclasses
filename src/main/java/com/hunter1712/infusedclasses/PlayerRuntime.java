@@ -101,7 +101,7 @@ public final class PlayerRuntime {
 
 	/** The lane's live read at {@code now}: its window's flag while the window runs. */
 	private boolean oneShot(Lane lane, long now) {
-		return windows.hasPending(lane, now);
+		return windows.isLive(lane, now);
 	}
 
 	// Joint arms: lane plus window stamped together, so a fired press can never arm one

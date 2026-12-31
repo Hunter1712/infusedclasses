@@ -35,7 +35,7 @@ not name. Each tick runs the bleed (`PlayerRuntime.decay`), each bar's own rows 
 current count (`ConditionalPassive.barRows`), each always-on chassis row (Bulwark for the Juggernaut), then the
 window-aura families. A class switch removes what the old class wrote but the
 new one does not carry — the pure `PassiveSweep.sweepFor(oldDef, newDef)` answers every modifier of that
-list, keyed by id, and `onClassChanged` only removes what it answered — then drops the old
+list, keyed by attribute and id, and `onClassChanged` only removes what it answered — then drops the old
 stacks and resets the lanes. The hit settle belongs to the melee plan (see `Melee plan`).
 _Avoid_: passive system, stat updater
 
@@ -240,8 +240,8 @@ _Avoid_: dash, charge
 **Charge** (`ChargeAbility`):
 The Juggernaut's spender: pays 15 Momentum (`COST_STACKS`), arms its own 12s lane and stamps
 a 6s window (`WINDOW_TICKS`) of +0.02 move speed (`infusedclasses:charge_speed`) — Bulwark's
-slow walk bought back with change. Below the price it fizzles with a `Not enough Momentum`
-line when the lane is ready and arms nothing; a wrong-class press and one during the lane's
+slow walk bought back with change. Below the price it fizzles silently
+when the lane is ready (the HUD bar shows the count) and arms nothing; a wrong-class press and one during the lane's
 cooldown reject silently first. Spending also gives up the damage and armor those points were
 paying until re-earned, so the price is real — unlike Offload's reserve spend, which cost its
 checkpoints nothing. Nothing is owed back when the window goes unspent: the stacks are already
@@ -309,7 +309,7 @@ rank), so the stance tradeoff deepens instead of washing out at the top.
 Points follow melee damage dealt (1 point per 10 damage, fractions kept inside; bonus
 damage counts): monsters and players pay, animals and neutrals pay 0, and a
 shield-blocked hit pays 0. Miles opens at 50 total points, Hastatus at 100, Princeps
-at 150, Centurion at 200, where points stop. A killing blow earns by its pool lost,
+at 150, Centurion at 200, where points stop. A saved total that is not a number reads as 0. A killing blow earns by its pool lost,
 like Momentum (ADR-0040). After 30 seconds without dealing damage, points decay
 1 per 30 seconds — decay can drop ranks — with no decay while logged out. Rank and
 points survive logout; death and a class change reset both to Tiro at 0. New numbers
@@ -385,13 +385,14 @@ plan rather than emerging in the entry. Since ADR-0037 the victim feed is delete
 earns 0 stacks (`ON_HIT_TAKEN` and `resolveTaken` retire); the server
 entry maps, adapters apply; the victim runtime arrives lazily, so a classless victim costs
 no transient state. Owns every ability-id check the hook needs, so the entry never compares
-ability ids to gate rewards.
+ability ids to gate rewards. A Thorns source (direct and causing both the wearer) is no swing on either routing and earns nothing.
 _Avoid_: damage handler, hook logic
 
 **Damage settle** (`DamageSettle`):
 The single guarded hurt for the whole mod plus the mult settle every melee
 branch funnels through. Over 1.0 lands extra hurt (dead targets deal nothing); under
-1.0 heals back the discount, so the net hit reads as landed times mult; exactly 1.0
+1.0 gives the discount back where the hit took it — the absorption shield's share
+first, the rest as healing — so the net hit reads as landed times mult; exactly 1.0
 touches nothing. The base it scales is what the hit landed on the victim: the
 post-shield amount the damage hook reports, put through armor, resistance and
 enchantments the way the hit itself paid them (`HitMitigation`), so a blocked hit
@@ -595,8 +596,8 @@ band. Rider rules read the wire snapshot value itself; there is no second shape 
 
 **Passive sweep** (`PassiveSweep`):
 What a class switch must take off: every modifier the old class's kit could write minus every
-one the new class writes, keyed by id so a re-earned modifier is kept and rewritten rather
-than removed and re-added. One entry per id.
+one the new class writes, keyed by attribute and id so a re-earned modifier is kept and rewritten rather
+than removed and re-added, and the same id on another attribute never keeps the old one. One entry per pair.
 
 **Card wrap** (`CardWrap`):
 The card body's text layout as a decision: one wrapped row and the whole body measured for a
@@ -649,7 +650,7 @@ _Avoid_: select button
 
 **Card text** (`ClassPresentation.CardText`, `cardFor`):
 The card content: display name, tagline, detail lines (with kinds and styles) and accent colour.
-Frame and body share one card model per page and hover state; the screen caches it until either changes.
+Frame and body share one card model per page; the screen caches the text and its measure until page or size changes, and resolves only the cheap style per frame.
 
 **Card style** (`ClassPresentation.CardStyle`, `cardFor`):
 The hover-dependent visual layer: border colour and name colour, both derived from the
@@ -676,11 +677,12 @@ printed on the card and no tooltips anywhere. Side previous/next controls, click
 dots and keyboard paging (arrows/`A`/`D`) move between pages with wraparound; the
 signal carries the current class so reopening lands on its page. One pinned `Select`
 control per page, title, subtitle and the `Use Select to choose it` footer. It positions
-widgets from the renderer's focused math, resolves one view per page, hover state and
-screen size (card rectangle, `CardModel` and measured layout together), caches it, and reuses it
+widgets from the renderer's focused math, resolves one view per page and
+screen size (card rectangle, `CardModel` and measured layout together; only the hover style resolves per frame), caches the text and measure, and reuses it
 across the background, body and scroll passes, clamping the scroll against that view's own measure;
 how the card
-draws is the card renderer's business, and what the card says is the card text's. It never pauses and never closes on Esc. A new class definition adds its own page with no layout change.
+draws is the card renderer's business, and what the card says is the card text's. It never pauses, and Esc closes it
+(the picker reopens on the next join while the player is classless). A new class definition adds its own page with no layout change.
 _Avoid_: GUI, menu
 
 **Card layout** (`client/CardLayout`):
@@ -697,7 +699,7 @@ page always opens at the top.
 Everything the focused card looks like: body, accent strip, border and hover highlight,
 plus the name, tagline, divider and wrapped detail lines. Every line left-aligns at the
 body's left edge; the frame tones come from the card palette. The screen measures the body
-once per page, hover state and screen size (`measure` → `Measured(rows, layout)`), caches it
+once per page and screen size (`measure` → `Measured(rows, layout)`), caches it
 until one changes, clamps the same frame's scroll
 from the result, then draws from it. The wrap and the measure take the width as a function of
 the string — the screen passes `font::width` — so both are assertable with a stub measure and
@@ -745,7 +747,7 @@ definition, the tick's one transient state read taken at a `now`, and the runtim
 bar read comes from, so it can be asserted without a player — the
 builder never touches the registry, and a missing class is the empty shape. Its codec and
 `movedSince` walk the lanes, so the wire order cannot drift from the read and a seventh window
-adds no field. `movedSince` is the emission
+adds no field. An enum name from a newer server reads as null, never a failed decode. `movedSince` is the emission
 guard: the class id, the bar's count and stamp — which moves on
 every re-stamp, so a
 hit at the stack cap still reaches the client — and the state's own comparison of the discrete
@@ -809,7 +811,7 @@ once, on first join when the player has no class, and on demand by the select co
 _Avoid_: open packet
 
 **Pick confirm** (`ClassConfirmedPayload`):
-The server's `infusedclasses:class_confirmed` reply. The client closes the picker only on this, so
+The server's `infusedclasses:class_confirmed` reply. The client closes the picker on this (or on Esc), so
 a rejected pick stays open for retry.
 _Avoid_: confirm packet
 

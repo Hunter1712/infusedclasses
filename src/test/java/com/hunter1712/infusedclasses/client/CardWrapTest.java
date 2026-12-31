@@ -71,7 +71,7 @@ class CardWrapTest {
 				"Passives", null, ClassPresentation.LineKind.PASSIVE_HEADER, 0xFFE74C3C);
 
 		// Null and blank descriptions are the same line: the name alone, boundary at the end.
-		assertEquals(List.of(new CardWrap.TextRow("Passives", "Passives".length(), header.style())),
+		assertEquals(List.of(new CardWrap.TextRow("Passives", "Passives".length(), header.style(), "Passives".length())),
 				CardWrap.wrapRows(header, 4, PIXELS));
 		assertEquals(1, CardWrap.wrapRows(line("Vigor", ""), 4, PIXELS).size());
 	}
@@ -82,7 +82,7 @@ class CardWrapTest {
 		ClassPresentation.CardModel model =
 				ClassPresentation.cardFor(ClassRegistry.byId(ClassRegistry.JUGGERNAUT), false);
 
-		CardWrap.Measured measured = CardWrap.measure(card, model, PIXELS);
+		CardWrap.Measured measured = CardWrap.measure(card, model.text(), PIXELS);
 
 		int expected = 0;
 		for (ClassPresentation.CardLine line : model.text().lines()) {

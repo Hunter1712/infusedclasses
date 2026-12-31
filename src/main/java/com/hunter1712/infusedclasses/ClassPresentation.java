@@ -102,8 +102,8 @@ public final class ClassPresentation {
 	}
 
 	/**
-	 * Hover-independent card text: lines, accent. An internal seam of
-	 * {@link #cardFor}; callers and tests cross the whole card instead.
+	 * Hover-independent card text: lines, accent. The picker screen caches it (and
+	 * its measure) across hover changes; style resolves per frame beside it.
 	 */
 	public record CardText(String displayName, String tagline, List<CardLine> lines, int accent) {
 	}
@@ -120,7 +120,7 @@ public final class ClassPresentation {
 	}
 
 	/** Resolves the hover-independent text once per definition. */
-	private static CardText cardTextFor(ClassDefinition def) {
+	public static CardText cardTextFor(ClassDefinition def) {
 		return new CardText(
 				def.displayName(),
 				def.tagline(),
@@ -128,7 +128,8 @@ public final class ClassPresentation {
 				def.accentColor());
 	}
 
-	private static CardStyle cardStyleFor(int accent, boolean hovered) {
+	/** The hover-dependent style for one accent: cheap arithmetic, resolved per frame. */
+	public static CardStyle cardStyleFor(int accent, boolean hovered) {
 		return new CardStyle(hovered ? CardPalette.borderHover(accent) : CardPalette.borderPlain(accent),
 				CardPalette.accentText(accent));
 	}

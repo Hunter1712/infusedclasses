@@ -2,6 +2,7 @@ package com.hunter1712.infusedclasses;
 
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.NeutralMob;
@@ -35,18 +36,20 @@ final class MeleeHook {
 			return;
 		}
 		// A normal hit spends nothing of the saved pool: its basis is the landed
-		// estimate below, so the snapshot is consumed and discarded here (blocked
+		// estimate below, so the snapshot is consumed here; its pre-hit absorption
+		// rides into the settle so a discount restores shield before health (blocked
 		// hits and totem saves land here too, as normal hits).
-		DamagePool.take(entity);
+		float preAbsorption = (float) DamagePool.takeAbsorption(entity);
 		// Attacker and victim melee settle below in field order; this only routes.
 		ServerPlayer attacker = playerMeleeAttacker(entity, source);
 		if (attacker != null) {
 			float landed = HitMitigation.landedOn(entity, source, damageTaken);
-			resolveAttackerHit(attacker, entity, landed, damageTaken, now, false, victimPaysRank(entity));
+			resolveAttackerHit(attacker, entity, landed, damageTaken, now, false, victimPaysRank(entity), preAbsorption);
 		} else if (entity instanceof ServerPlayer victim
 				&& source.getEntity() instanceof LivingEntity mobAttacker
 				&& !(mobAttacker instanceof ServerPlayer)
-				&& source.getDirectEntity() == mobAttacker) {
+				&& source.getDirectEntity() == mobAttacker
+				&& !source.is(DamageTypes.THORNS)) {
 			// Victim: mob melee on a Legionary still pays the stance take mult
 			// (player-vs-player take settles in the attacker branch above).
 			// takeFor is 1.0 for non-Legionaries, and the settle is a no-op at 1.0.
@@ -54,7 +57,7 @@ final class MeleeHook {
 			double take = MeleePlan.takeFor(victimDef,
 					() -> InfusedClasses.runtime(victim), now);
 			DamageSettle.settleTake(victim, damageTaken, take,
-					() -> mobAttacker.damageSources().mobAttack(mobAttacker));
+					() -> mobAttacker.damageSources().mobAttack(mobAttacker), preAbsorption);
 			// Being hit earns no stacks (ADR-0037): only the take mult settles here.
 		}
 	}
@@ -74,7 +77,7 @@ final class MeleeHook {
 		double pool = DamagePool.take(entity);
 		ServerPlayer attacker = playerMeleeAttacker(entity, source);
 		if (attacker != null) {
-			resolveAttackerHit(attacker, entity, pool, 0.0F, ModIds.now(), true, victimPaysRank(entity));
+			resolveAttackerHit(attacker, entity, pool, 0.0F, ModIds.now(), true, victimPaysRank(entity), 0.0F);
 		}
 	}
 
@@ -94,11 +97,16 @@ final class MeleeHook {
 				? LegionaryRank.PAYING : LegionaryRank.FREE;
 	}
 
-	/** The attacker shape both hooks share: a direct player melee hit on someone else. */
+	/**
+	 * The attacker shape both hooks share: a direct player melee hit on someone else.
+	 * Thorns retaliation has the same shape (direct and causing are both the wearer)
+	 * but is no swing, so it earns nothing and settles no bonus, on either routing.
+	 */
 	private static ServerPlayer playerMeleeAttacker(LivingEntity entity, DamageSource source) {
 		if (source.getEntity() instanceof ServerPlayer attacker
 				&& source.getDirectEntity() == attacker
-				&& attacker != entity) {
+				&& attacker != entity
+				&& !source.is(DamageTypes.THORNS)) {
 			return attacker;
 		}
 		return null;
@@ -118,7 +126,7 @@ final class MeleeHook {
 	 * lethal hit skips only the settle.
 	 */
 	private static void resolveAttackerHit(ServerPlayer attacker, Entity entity, double basis,
-			float damageTaken, long now, boolean lethal, boolean victimPaysRank) {
+			float damageTaken, long now, boolean lethal, boolean victimPaysRank, float preAbsorption) {
 		ClassDefinition atkDef = PlayerClassAccess.of(attacker).currentDefinition();
 		// Classless hits settle the universal dice and cost no transient state (ADR-0005):
 		// the plan and the settle both read a null runtime as "no abilities to move".
@@ -151,6 +159,6 @@ final class MeleeHook {
 		// and a crit x1.25: see HitPlan.combined. A hit that took no damage lands
 		// 0 x mult, which is nothing.
 		DamageSettle.settleTake(entity, damageTaken, landed.combined(),
-				() -> attacker.damageSources().playerAttack(attacker));
+				() -> attacker.damageSources().playerAttack(attacker), preAbsorption);
 	}
 }

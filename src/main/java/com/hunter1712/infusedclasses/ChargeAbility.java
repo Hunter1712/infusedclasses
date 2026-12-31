@@ -7,8 +7,8 @@ import java.util.List;
  * Charge decisions: the Juggernaut's spender on {@code V}. Pure gate-and-arm shape:
  * the press spends 15 Momentum, arms its own 12s lane and stamps a 6s window of
  * faster steps — Bulwark's slow walk bought back with the points the fight earned
- * (ADR-0042). Below the price it fizzles with a {@code Not enough Momentum} line when
- * the lane is ready and arms nothing; a wrong-class press and one during the lane's
+ * (ADR-0042). Below the price it fizzles silently when the lane is ready and arms
+ * nothing (the HUD bar shows the count); a wrong-class press and one during the lane's
  * cooldown reject silently. Nothing is owed back when the window goes unspent: the
  * stacks are already gone, and spending them also spends the damage and armor they
  * were paying until re-earned.
@@ -53,13 +53,12 @@ public final class ChargeAbility {
 
 	/**
 	 * Decides charging for Juggernauts holding the price off cooldown: a cooling lane
-	 * rejects silently first, then fewer than {@link #COST_STACKS} fizzles. Pure and
-	 * read-only: only {@link #fire} arms the lane and spends.
+	 * rejects silently first, then fewer than {@link #COST_STACKS} fizzles silently
+	 * too. Pure and read-only: only {@link #fire} arms the lane and spends.
 	 */
 	static AbilityOutcome trigger(ClassDefinition def, long chargeRemaining, double stacks) {
 		return AbilityOutcome.gated(def, ClassRegistry.CHARGE_ABILITY, chargeRemaining,
-				stacks >= COST_STACKS, new ChatLine(NAME + "!", ChatStyle.YELLOW),
-				new ChatLine("Not enough Momentum", null));
+				stacks >= COST_STACKS, new ChatLine(NAME + "!", ChatStyle.YELLOW), null);
 	}
 
 	/**
@@ -71,8 +70,7 @@ public final class ChargeAbility {
 		ConditionalPassive momentum = def == null ? null : def.passiveForTrigger(Trigger.ON_HIT_DEALT);
 		double stacks = momentum == null ? 0.0 : runtime.stacks(momentum);
 		AbilityOutcome result = trigger(def, runtime.state(now).laneRemaining(Lane.CHARGE), stacks);
-		if (result.fired()) {
-			runtime.arm(Lane.CHARGE, now, WINDOW_TICKS * 50L);
+		if (result.fired() && runtime.arm(Lane.CHARGE, now, WINDOW_TICKS * 50L)) {
 			runtime.spendStacks(momentum, COST_STACKS);
 		}
 		return result;

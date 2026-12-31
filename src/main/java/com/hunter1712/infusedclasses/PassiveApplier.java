@@ -2,7 +2,6 @@ package com.hunter1712.infusedclasses;
 
 import net.minecraft.server.level.ServerPlayer;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /** Adapter for {@link PassiveEffect}: makes the player's attributes agree with the decision. */
@@ -94,13 +93,8 @@ public final class PassiveApplier {
 	 */
 	public static void onClassChanged(ServerPlayer player, PlayerRuntime runtime,
 			ClassDefinition oldDef, ClassDefinition newDef) {
-		if (oldDef == newDef) {
-			// Re-picking the same class: the persisted choice already reset the
-			// rank (trySetClass), so mirror that zero here — skills and stacks
-			// still reset through the full path below.
-			runtime.resetRank();
-			return;
-		}
+		// Same-class re-pick sweeps nothing (sweepFor answers empty) and still
+		// takes the full reset below: a pick is a fresh start either way.
 		for (PassiveEffect.Modifier stale : PassiveSweep.sweepFor(oldDef, newDef)) {
 			AttributeWriter.remove(player, stale.attribute(), stale.modifierId());
 		}

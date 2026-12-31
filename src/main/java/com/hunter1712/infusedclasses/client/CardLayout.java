@@ -1,7 +1,5 @@
 package com.hunter1712.infusedclasses.client;
 
-import com.hunter1712.infusedclasses.ClassPresentation;
-
 /**
  * Pure layout for the focused picker card: every rectangle, anchor and scroll
  * range in ints, no graphics object in sight. The screen positions widgets from

@@ -26,11 +26,6 @@ final class AbilityWindows {
 		return windows.get(lane).remainingMs(now);
 	}
 
-	/** Whether the lane's window is live: timed windows read their flag while live. */
-	boolean hasPending(Lane lane, long now) {
-		return windows.get(lane).isLive(now);
-	}
-
 	/** Clears every window: switch and respawn never inherit a window. */
 	void clearAll() {
 		for (Window window : windows.values()) {

@@ -163,6 +163,15 @@ class PlayerStatusTest {
 	}
 
 	@Test
+	void movedSinceTreatsNaNStacksAsUnchanged() {
+		// NaN != NaN would report a move on every tick and re-send forever; unchanged NaN is quiet.
+		PlayerRuntime.State state = new PlayerRuntime().state(0);
+		PlayerStatusPayload nan = new PlayerStatusPayload("infusedclasses:juggernaut", state,
+				new PlayerRuntime.BarRead(Double.NaN, 0, 0));
+		assertFalse(nan.movedSince(nan));
+	}
+
+	@Test
 	void movedSinceCatchesEveryDiscreteMove() {
 		PlayerRuntime runtime = new PlayerRuntime();
 		PlayerStatusPayload ready = snapshot(juggernaut(), runtime, 0);

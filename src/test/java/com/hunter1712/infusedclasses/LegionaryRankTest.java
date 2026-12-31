@@ -134,8 +134,17 @@ class LegionaryRankTest {
 		// A corrupt or legacy total over the top gate reads as the top, never past it.
 		assertEquals("Centurion · 200.0", LegionaryRank.hudText(999.0));
 		PlayerClasses classes = new PlayerClasses();
-		classes.readRankPoints(999.0);
+		classes.setRankPoints(999.0);
 		assertEquals(200.0, classes.rankPoints(), 1e-9);
+	}
+
+	@Test
+	void aNaNTotalReadsAsTiroZero() {
+		// A corrupt or hand-edited save can carry a NaN double; it must read as a fresh climb, never as NaN.
+		assertEquals("Tiro · 0.0", LegionaryRank.hudText(Double.NaN));
+		PlayerClasses classes = new PlayerClasses();
+		classes.setRankPoints(Double.NaN);
+		assertEquals(0.0, classes.rankPoints(), 1e-9);
 	}
 
 	@Test

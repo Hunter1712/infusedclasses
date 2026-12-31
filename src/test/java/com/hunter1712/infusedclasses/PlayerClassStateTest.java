@@ -54,14 +54,21 @@ class PlayerClassStateTest {
 		PlayerClasses classes = new PlayerClasses();
 
 		classes.trySetClass(ClassRegistry.LEGIONARY);
-		classes.readRankPoints(137.5);
+		classes.setRankPoints(137.5);
 
 		// Fractions survive exactly: a relog never loses the inside points.
 		assertEquals(137.5, classes.rankPoints(), 1e-9);
 		assertEquals(LegionaryRank.HASTATUS, LegionaryRank.forPoints(classes.rankPoints()));
 
-		classes.readRankPoints(-5.0);
+		classes.setRankPoints(-5.0);
 		assertEquals(0.0, classes.rankPoints(), 1e-9);
+	}
+
+	@Test
+	void saveKeysAreTheLiteralsExistingSavesCarry() {
+		// Renaming either key orphans every existing player's class and rank; pin the strings saves were written with.
+		assertEquals("InfusedClass", PlayerClasses.NBT_KEY);
+		assertEquals("LegionaryRankPoints", PlayerClasses.RANK_POINTS_KEY);
 	}
 
 	@Test

@@ -95,14 +95,6 @@ public final class CardPalette {
 		return blend(argb, 0xFFFFFFFF, t);
 	}
 
-	/** Scales a colour's rgb toward black, keeping its alpha. */
-	static int dim(int argb, double factor) {
-		int r = (int) Math.round((argb >> 16 & 0xFF) * factor);
-		int g = (int) Math.round((argb >> 8 & 0xFF) * factor);
-		int b = (int) Math.round((argb & 0xFF) * factor);
-		return argb & 0xFF000000 | r << 16 | g << 8 | b;
-	}
-
 	private static int rgb(int argb) {
 		return argb & 0xFFFFFF;
 	}

@@ -41,6 +41,17 @@ Player-visible changes in each release, newest first. Writing rules are in
   and hit conditions now say clearly what must happen.
 - Minecraft 26.4.1 is now the only supported version. Minecraft 1.21.1 and
   26.3 get no fixes. Old jars stay downloadable.
+- Thorns armour no longer earns Momentum, Hot Hand or rank when it hurts
+  someone back, and deals no bonus damage.
+- A falling hit no longer plays the vanilla crit sound when your hit was
+  not a crit.
+- Softened hits now give the saved damage back to your bonus shield first,
+  then to health.
+- Picking the class you already have now fully resets it, like picking a
+  new one.
+- Charge no longer says "Not enough Momentum" when you press it below the
+  price. Your Momentum bar on screen shows the count.
+- You can now close the class picker with Esc.
 
 ## 0.6.1 - 2026-12-29
 

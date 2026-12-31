@@ -40,14 +40,17 @@ public class ClassSelectScreen extends Screen {
 	private final List<Button> dots = new ArrayList<>();
 	private int page;
 	private int scrollPx;
+	/** Sub-pixel scroll left over from trackpad deltas too small to move a whole pixel. */
+	private double scrollRemainder;
 	// One resolved view: the background pass resolves the card, its model and its measured
 	// layout together, and the body pass reuses that one value. Scroll clamps against the
-	// same measured layout instead of a separate last-max field. The cache holds while the
-	// page, the hover state and the screen size hold: wrapping the card text is the
-	// expensive half of a frame.
+	// same measured layout instead of a separate last-max field. Text and measure are
+	// hover-independent and cached while page and size hold (wrapping is the expensive
+	// half of a frame); only the cheap hover style resolves per frame.
 	private View frame;
+	private ClassPresentation.CardText frameText;
+	private CardWrap.Measured frameMeasured;
 	private int framePage = -1;
-	private boolean frameHovered;
 	private int frameWidth;
 	private int frameHeight;
 
@@ -132,17 +135,16 @@ public class ClassSelectScreen extends Screen {
 	/** The one resolution: card rectangle, presentation model and measured layout. */
 	private View resolve(int mouseX, int mouseY) {
 		CardLayout.CardRect card = CardLayout.focusedCard(width, height);
-		boolean hovered = CardLayout.isHovering(card, mouseX, mouseY);
-		if (frame != null && framePage == page && frameHovered == hovered
-				&& frameWidth == width && frameHeight == height) {
-			return frame;
+		if (frameText == null || framePage != page || frameWidth != width || frameHeight != height) {
+			frameText = ClassPresentation.cardTextFor(classes.get(page));
+			frameMeasured = CardWrap.measure(card, frameText, font::width);
+			framePage = page;
+			frameWidth = width;
+			frameHeight = height;
 		}
-		ClassPresentation.CardModel model = ClassPresentation.cardFor(classes.get(page), hovered);
-		frame = new View(card, model, CardWrap.measure(card, model, font::width));
-		framePage = page;
-		frameHovered = hovered;
-		frameWidth = width;
-		frameHeight = height;
+		boolean hovered = CardLayout.isHovering(card, mouseX, mouseY);
+		frame = new View(card, new ClassPresentation.CardModel(frameText,
+				ClassPresentation.cardStyleFor(frameText.accent(), hovered)), frameMeasured);
 		return frame;
 	}
 
@@ -168,9 +170,6 @@ public class ClassSelectScreen extends Screen {
 		if (bar != null) {
 			graphics.fill(bar.x(), bar.y(), bar.x() + bar.w(), bar.y() + bar.h(), 0xFF8A8A8A);
 		}
-		for (int i = 0; i < dots.size(); i++) {
-			dots.get(i).setMessage(Component.literal(i == page ? "\u25CF" : "\u25CB"));
-		}
 		graphics.centeredText(font, "Press Select to choose this class", width / 2, CardLayout.footerY(card),
 				FOOTER_COLOR);
 	}
@@ -180,7 +179,12 @@ public class ClassSelectScreen extends Screen {
 		if (!classes.isEmpty()) {
 			View view = resolve((int) mouseX, (int) mouseY);
 			if (CardLayout.isHovering(view.card(), (int) mouseX, (int) mouseY)) {
-				scrollPx = CardLayout.clampScroll(scrollPx - (int) (verticalAmount * 12), view.maxScroll());
+				// Trackpad deltas arrive fractional: bank the sub-pixel remainder
+				// instead of truncating small scrolls to nothing.
+				scrollRemainder += verticalAmount * 12;
+				int delta = (int) scrollRemainder;
+				scrollRemainder -= delta;
+				scrollPx = CardLayout.clampScroll(scrollPx - delta, view.maxScroll());
 				return true;
 			}
 		}
@@ -203,10 +207,14 @@ public class ClassSelectScreen extends Screen {
 		return super.keyPressed(event);
 	}
 
-	/** Page jump that resets the scroll: a new page always opens at the top. */
+	/** Page jump that resets the scroll and repaints the dots: a new page always opens at the top. */
 	private void goTo(int next) {
 		page = next;
 		scrollPx = 0;
+		scrollRemainder = 0.0;
+		for (int i = 0; i < dots.size(); i++) {
+			dots.get(i).setMessage(Component.literal(i == page ? "\u25CF" : "\u25CB"));
+		}
 	}
 
 	@Override
@@ -214,8 +222,4 @@ public class ClassSelectScreen extends Screen {
 		return false;
 	}
 
-	@Override
-	public boolean shouldCloseOnEsc() {
-		return false;
-	}
 }

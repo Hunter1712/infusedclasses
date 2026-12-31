@@ -36,6 +36,23 @@ class PassiveSweepTest {
 		}
 	}
 
+	private static ClassDefinition defWith(PassiveEffect.Modifier modifier) {
+		return new ClassDefinition("test:def", "Test", List.of(),
+				List.of(new ClassDefinition.AlwaysOn("row", "", List.of(modifier))),
+				0xFF000000, "", List.of(), CritRule.universal());
+	}
+
+	@Test
+	void sameIdOnAnotherAttributeDoesNotKeepTheOldModifier() {
+		PassiveEffect.Modifier armor = new PassiveEffect.Modifier(ClassRegistry.ARMOR, "test:shared", 1.0);
+		PassiveEffect.Modifier speed = new PassiveEffect.Modifier(ClassRegistry.MOVEMENT_SPEED, "test:shared", 1.0);
+
+		// The new class writes the id on speed; the armor modifier under that id is still stale.
+		assertEquals(List.of(armor), PassiveSweep.sweepFor(defWith(armor), defWith(speed)));
+		// Same attribute and id is kept and rewritten next tick, not swept.
+		assertEquals(List.of(), PassiveSweep.sweepFor(defWith(armor), defWith(armor)));
+	}
+
 	@Test
 	void aClassSwitchSweepsEveryIdAnyCountCanWrite() {
 		for (ClassDefinition def : ClassRegistry.all()) {

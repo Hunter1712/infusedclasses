@@ -27,7 +27,7 @@ public class InfusedClassesClient implements ClientModInitializer {
 				(OpenClassScreenPayload payload, ClientPlayNetworking.Context context) -> context.client()
 						.execute(() -> Minecraft.getInstance().gui.setScreen(new ClassSelectScreen(payload.currentClassId()))));
 
-		// Picker closes only on server confirm, so a rejected pick stays open for retry.
+		// Picker closes on server confirm, so a rejected pick stays open for retry; Esc closes it too.
 		ClientPlayNetworking.registerGlobalReceiver(ClassConfirmedPayload.TYPE,
 				(ClassConfirmedPayload payload, ClientPlayNetworking.Context context) -> context.client()
 						.execute(() -> {
@@ -53,7 +53,9 @@ public class InfusedClassesClient implements ClientModInitializer {
 				return;
 			}
 			while (ultimateKey.consumeClick()) {
-				ClientPlayNetworking.send(new SlotPayload());
+				if (ClientPlayNetworking.canSend(SlotPayload.TYPE)) {
+					ClientPlayNetworking.send(new SlotPayload());
+				}
 			}
 		});
 	}

@@ -46,8 +46,9 @@ public final class DamageSettle {
 
 	/**
 	 * Settles a stance mult on a just-hit entity: over 1.0 lands extra hurt through
-	 * the guarded path (dead targets deal nothing); under 1.0 heals back
-	 * the discount, so the net hit reads as landed times mult. Exactly 1.0 touches
+	 * the guarded path (dead targets deal nothing); under 1.0 gives the discount
+	 * back where the hit took it — the shield's share to absorption, the rest as
+	 * healing — so the net hit reads as landed times mult. Exactly 1.0 touches
 	 * nothing. {@code damageTaken} arrives as the hit's post-shield amount — the damage
 	 * hook reports it before armor — and this adapter converts it to what landed before
 	 * scaling, so a blocked hit (nothing taken) settles nothing. The single home for
@@ -56,14 +57,15 @@ public final class DamageSettle {
 	 * side dealt the hit.
 	 */
 	public static void settleTake(Entity target, float damageTaken, double mult,
-			Supplier<DamageSource> source) {
+			Supplier<DamageSource> source, float preAbsorption) {
 		if (target == null || source == null) {
 			return;
 		}
-		settleWithSource(target, damageTaken, mult, source.get());
+		settleWithSource(target, damageTaken, mult, source.get(), preAbsorption);
 	}
 
-	private static void settleWithSource(Entity target, float damageTaken, double mult, DamageSource source) {
+	private static void settleWithSource(Entity target, float damageTaken, double mult, DamageSource source,
+			float preAbsorption) {
 		if (target == null || !target.isAlive() || source == null) {
 			return;
 		}
@@ -77,7 +79,17 @@ public final class DamageSettle {
 		if (extra > 0) {
 			hurtGuarded(target, source, extra);
 		} else if (target instanceof LivingEntity living) {
-			living.heal(-extra);
+			// The discount goes back where the hit took it: the shield's share
+			// restores absorption, only the health share heals — otherwise a
+			// fully absorbed hit would mint free health.
+			float discount = -extra;
+			float shield = shieldRestore(landed, discount, preAbsorption, living.getAbsorptionAmount());
+			if (shield > 0) {
+				living.setAbsorptionAmount(living.getAbsorptionAmount() + shield);
+			}
+			if (discount - shield > 0) {
+				living.heal(discount - shield);
+			}
 		}
 	}
 
@@ -91,6 +103,19 @@ public final class DamageSettle {
 			return 0;
 		}
 		return (float) (landedDamage * (mult - 1.0));
+	}
+
+	/**
+	 * The shield's share of an under-1.0 discount: the fraction of the landed hit the
+	 * absorption shield took (clamped to the hit), times the discount. Zero when the
+	 * hit took no shield, landed nothing, or either input is not positive (NaN included).
+	 */
+	static float shieldRestore(float landed, float discount, float preAbsorption, float currentAbsorption) {
+		if (!(landed > 0) || !(discount > 0)) {
+			return 0.0F;
+		}
+		float shieldLost = Math.min(landed, Math.max(0.0F, preAbsorption - currentAbsorption));
+		return discount * shieldLost / landed;
 	}
 
 	/**

@@ -92,7 +92,7 @@ public record PlayerStatusPayload(
 			return true;
 		}
 		return !classId.equals(prev.classId())
-				|| bar.stacks() != prev.bar().stacks()
+				|| Double.compare(bar.stacks(), prev.bar().stacks()) != 0
 				|| bar.graceStampMs() != prev.bar().graceStampMs()
 				|| state.movedSince(prev.state());
 	}
@@ -106,11 +106,11 @@ public record PlayerStatusPayload(
 			buf.writeLong(read.windowRemainingMs());
 			buf.writeBoolean(read.windowPending());
 		}
-		writeOutcome(buf, p.rouletteOutcome());
+		writeEnumName(buf, p.rouletteOutcome());
 		buf.writeDouble(p.bar().stacks());
 		buf.writeLong(p.bar().graceRemainingMs());
 		buf.writeLong(p.bar().graceStampMs());
-		writeStance(buf, p.state().stance());
+		writeEnumName(buf, p.state().stance());
 		buf.writeDouble(p.state().hotHand());
 		buf.writeDouble(p.rankPoints());
 	}
@@ -122,11 +122,11 @@ public record PlayerStatusPayload(
 		for (Lane lane : Lane.values()) {
 			lanes.put(lane, new LaneRead(buf.readLong(), buf.readLong(), buf.readBoolean()));
 		}
-		RouletteAbility.Outcome outcome = readOutcome(buf);
+		RouletteAbility.Outcome outcome = readEnumName(buf, RouletteAbility.Outcome.class);
 		double momentumStacks = buf.readDouble();
 		long graceRemaining = buf.readLong();
 		long graceStamp = buf.readLong();
-		RotateAbility.Stance stance = readStance(buf);
+		RotateAbility.Stance stance = readEnumName(buf, RotateAbility.Stance.class);
 		double hotHand = buf.readDouble();
 		double rankPoints = buf.readDouble();
 		PlayerRuntime.State state = new PlayerRuntime.State(lanes, outcome, stance, hotHand, rankPoints);
@@ -134,22 +134,21 @@ public record PlayerStatusPayload(
 				new PlayerRuntime.BarRead(momentumStacks, graceRemaining, graceStamp));
 	}
 
-	private static void writeStance(FriendlyByteBuf buf, RotateAbility.Stance stance) {
-		buf.writeUtf(stance == null ? "" : stance.name());
+	private static void writeEnumName(FriendlyByteBuf buf, Enum<?> value) {
+		buf.writeUtf(value == null ? "" : value.name());
 	}
 
-	private static RotateAbility.Stance readStance(FriendlyByteBuf buf) {
+	/** An empty name is null; a name this build lacks (a newer server) reads as null too, never a failed decode. */
+	private static <E extends Enum<E>> E readEnumName(FriendlyByteBuf buf, Class<E> type) {
 		String name = buf.readUtf();
-		return name.isEmpty() ? null : RotateAbility.Stance.valueOf(name);
-	}
-
-	private static void writeOutcome(FriendlyByteBuf buf, RouletteAbility.Outcome outcome) {
-		buf.writeUtf(outcome == null ? "" : outcome.name());
-	}
-
-	private static RouletteAbility.Outcome readOutcome(FriendlyByteBuf buf) {
-		String name = buf.readUtf();
-		return name.isEmpty() ? null : RouletteAbility.Outcome.valueOf(name);
+		if (name.isEmpty()) {
+			return null;
+		}
+		try {
+			return Enum.valueOf(type, name);
+		} catch (IllegalArgumentException unknown) {
+			return null;
+		}
 	}
 
 	@Override

@@ -2,6 +2,7 @@ package com.hunter1712.infusedclasses;
 
 
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
 
 /**
@@ -69,7 +70,39 @@ public final class RotateAbility {
 	 * cannot drift. Shared instances: the tick iterates them, never mutates.
 	 */
 	public static List<PassiveEffect.Modifier> auraFor(Stance stance, LegionaryRank rank) {
-		return stance == Stance.GLADIUS ? gladiusAura(rank) : scutumAura(rank);
+		return AURA_BY_RANK.get(stance).get(rank.ordinal());
+	}
+
+	/** Every stance's aura row per rank, built once: the tick reads these, never rebuilds them. */
+	private static final EnumMap<Stance, List<List<PassiveEffect.Modifier>>> AURA_BY_RANK = buildAuraByRank();
+
+	/** The wanted rows per stance and rank: the aura rows minus the never-written zero toughness row. */
+	private static final EnumMap<Stance, List<List<PassiveEffect.Modifier>>> WANTED_BY_RANK = buildWantedByRank();
+
+	private static EnumMap<Stance, List<List<PassiveEffect.Modifier>>> buildAuraByRank() {
+		EnumMap<Stance, List<List<PassiveEffect.Modifier>>> byStance = new EnumMap<>(Stance.class);
+		for (Stance stance : Stance.values()) {
+			List<List<PassiveEffect.Modifier>> rows = new ArrayList<>();
+			for (LegionaryRank rank : LegionaryRank.values()) {
+				rows.add(stance == Stance.GLADIUS ? gladiusAura(rank) : scutumAura(rank));
+			}
+			byStance.put(stance, List.copyOf(rows));
+		}
+		return byStance;
+	}
+
+	private static EnumMap<Stance, List<List<PassiveEffect.Modifier>>> buildWantedByRank() {
+		EnumMap<Stance, List<List<PassiveEffect.Modifier>>> byStance = new EnumMap<>(Stance.class);
+		for (Stance stance : Stance.values()) {
+			List<List<PassiveEffect.Modifier>> rows = new ArrayList<>();
+			for (List<PassiveEffect.Modifier> aura : AURA_BY_RANK.get(stance)) {
+				List<PassiveEffect.Modifier> wanted = new ArrayList<>(aura);
+				wanted.removeIf(m -> m.modifierId().equals(SCUTUM_TOUGHNESS_ID) && m.amount() == 0.0);
+				rows.add(List.copyOf(wanted));
+			}
+			byStance.put(stance, List.copyOf(rows));
+		}
+		return byStance;
 	}
 
 	private static List<PassiveEffect.Modifier> gladiusAura(LegionaryRank rank) {
@@ -103,9 +136,7 @@ public final class RotateAbility {
 
 	/** The wanted auras at a rank: the zero toughness row drops out, so it is swept, never written. */
 	private static List<PassiveEffect.Modifier> wantedAura(Stance stance, LegionaryRank rank) {
-		List<PassiveEffect.Modifier> wanted = new ArrayList<>(auraFor(stance, rank));
-		wanted.removeIf(m -> m.modifierId().equals(SCUTUM_TOUGHNESS_ID) && m.amount() == 0.0);
-		return List.copyOf(wanted);
+		return WANTED_BY_RANK.get(stance).get(rank.ordinal());
 	}
 
 	/**

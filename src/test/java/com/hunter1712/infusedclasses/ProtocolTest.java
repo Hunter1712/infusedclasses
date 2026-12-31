@@ -81,6 +81,35 @@ class ProtocolTest {
 	}
 
 	@Test
+	void unknownEnumNamesFromANewerServerDecodeAsNull() {
+		// A server newer than this client may name a stance or band this client lacks:
+		// the snapshot must still land (as no stance, no band), not fail the decode.
+		ByteBuf raw = Unpooled.buffer();
+		FriendlyByteBuf buf = new FriendlyByteBuf(raw);
+		try {
+			buf.writeUtf("infusedclasses:gambler");
+			for (Lane lane : Lane.values()) {
+				buf.writeLong(0);
+				buf.writeLong(0);
+				buf.writeBoolean(false);
+			}
+			buf.writeUtf("FROM_THE_FUTURE");
+			buf.writeDouble(0.0);
+			buf.writeLong(0);
+			buf.writeLong(0);
+			buf.writeUtf("ALSO_FROM_THE_FUTURE");
+			buf.writeDouble(0.0);
+			buf.writeDouble(0.0);
+
+			PlayerStatusPayload decoded = PlayerStatusPayload.STREAM_CODEC.decode(buf);
+			assertEquals(null, decoded.rouletteOutcome());
+			assertEquals(null, decoded.state().stance());
+		} finally {
+			raw.release();
+		}
+	}
+
+	@Test
 	void staleSlotNameIsRejectedNotFired() {
 		// The one-skill wire (ADR-0041) carries no slot word: a stale client's
 		// "SIGNATURE" string must fail decode, never fire the skill.

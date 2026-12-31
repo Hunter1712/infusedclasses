@@ -41,7 +41,8 @@ class ChargeAbilityTest {
 		AbilityOutcome result = ChargeAbility.fire(juggernaut(), runtime, 0);
 
 		assertFalse(result.fired());
-		assertEquals("Not enough Momentum", result.announcement().text());
+		// Silent: the HUD bar already shows the count, and a line per press is spam a macro can flood.
+		assertNull(result.announcement());
 		assertEquals(14.0, runtime.stacks(momentum()), 1e-9);
 		assertEquals(0, runtime.state(0).laneRemaining(Lane.CHARGE));
 		assertEquals(0, runtime.state(0).lane(Lane.CHARGE).windowRemainingMs());

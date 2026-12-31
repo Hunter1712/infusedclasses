@@ -13,12 +13,15 @@ import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyConstant;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * One PlayerClasses slot per player, saved with player data so class survives relogs.
  * vanilla jump crit asks the private {@code canCriticalAttack} inside {@code attack};
- * this zeroes its x1.5 multiplier and cancels both cue methods, so the mod's own crit
- * (rolled in the melee hook) is the only one. The mixin holds zero policy; decisions
+ * this answers it false (so vanilla's crit sound and particles, gated on that check
+ * inside {@code attackVisualEffects}, never fire), zeroes its x1.5 multiplier and
+ * cancels both cue methods, so the mod's own crit (rolled in the melee hook, cued by
+ * {@code CritCue}) is the only one. The mixin holds zero policy; decisions
  * live in {@code CritRoll} and the settle in {@code DamageSettle}. Mobs are untouched.
  */
 @Mixin(Player.class)
@@ -34,7 +37,7 @@ public abstract class PlayerMixin implements PlayerClassAccess {
 	@Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
 	private void infusedclasses$read(ValueInput input, CallbackInfo ci) {
 		infusedclasses$classes.readId(input.getString(PlayerClasses.NBT_KEY).orElse(null));
-		infusedclasses$classes.readRankPoints(input.getDoubleOr(PlayerClasses.RANK_POINTS_KEY, 0.0));
+		infusedclasses$classes.setRankPoints(input.getDoubleOr(PlayerClasses.RANK_POINTS_KEY, 0.0));
 	}
 
 	@Inject(method = "addAdditionalSaveData", at = @At("TAIL"))
@@ -47,6 +50,12 @@ public abstract class PlayerMixin implements PlayerClassAccess {
 		if (points != 0.0) {
 			output.putDouble(PlayerClasses.RANK_POINTS_KEY, points);
 		}
+	}
+
+	/** The vanilla jump crit reads false: its sound and particles are gated on this check, and the mod replays the cue on its own crit. */
+	@Inject(method = "canCriticalAttack", at = @At("HEAD"), cancellable = true)
+	private void infusedclasses$retireVanillaCritCheck(Entity target, CallbackInfoReturnable<Boolean> ci) {
+		ci.setReturnValue(false);
 	}
 
 	/** The vanilla jump crit's damage bonus is retired: only the mod's own crit multiplies a hit. */

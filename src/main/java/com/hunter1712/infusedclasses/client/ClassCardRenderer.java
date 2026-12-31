@@ -4,11 +4,10 @@ import com.hunter1712.infusedclasses.CardPalette;
 import com.hunter1712.infusedclasses.ClassPresentation;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.network.chat.Style;
 import net.minecraft.util.FormattedCharSequence;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.function.ToIntFunction;
 
 /**
  * What the focused picker card looks like: frame palette, accent strip, hover
@@ -20,6 +19,8 @@ import java.util.function.ToIntFunction;
  */
 public final class ClassCardRenderer {
 	private static final int ACCENT_H = 3;
+	/** The two row styles, built once: per-frame allocation drew a fresh one per visible row. */
+	private static final Style BOLD = Style.EMPTY.withBold(true);
 
 	private ClassCardRenderer() {
 	}
@@ -66,16 +67,14 @@ public final class ClassCardRenderer {
 			CardWrap.TextRow row = rows.get(i);
 			int y = top + i * CardLayout.ROW_H - scrollPx;
 			if (y >= top && y + font.lineHeight <= stop) {
-				net.minecraft.network.chat.Style rowStyle = row.style().bold()
-						? net.minecraft.network.chat.Style.EMPTY.withBold(true)
-						: net.minecraft.network.chat.Style.EMPTY;
+				Style rowStyle = row.style().bold() ? BOLD : Style.EMPTY;
 				String head = row.text().substring(0, row.descStart());
 				String tail = row.text().substring(row.descStart());
 				int x = left;
 				graphics.text(font, FormattedCharSequence.forward(head, rowStyle), x, y,
 						row.style().color(), true);
 				graphics.text(font, FormattedCharSequence.forward(tail, rowStyle),
-						x + font.width(head), y, CardPalette.descText(), true);
+						x + row.headWidth(), y, CardPalette.descText(), true);
 			}
 		}
 	}
