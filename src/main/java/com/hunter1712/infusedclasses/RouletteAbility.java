@@ -27,15 +27,15 @@ public final class RouletteAbility {
 	/** Double Down: Hot Hand points build at this multiple while its window is live. */
 	public static final double HOT_HAND_GAIN_MULT = 2.0;
 	/** Bodyguard modifier id, resolved by the applier. */
-	public static final String BODYGUARD_ID = ModIds.MOD_ID + ":roulette_ward";
+	public static final String BODYGUARD_ID = ModIds.MOD_ID + ":roulette_bodyguard";
 	/** Cash Out modifier id, resolved by the applier. */
-	public static final String CASH_OUT_ID = ModIds.MOD_ID + ":roulette_haste";
+	public static final String CASH_OUT_ID = ModIds.MOD_ID + ":roulette_cash_out";
 	/** Iron Chips modifier id, resolved by the applier. */
-	public static final String IRON_ID = ModIds.MOD_ID + ":roulette_iron";
+	public static final String IRON_ID = ModIds.MOD_ID + ":roulette_iron_chips";
 
 	/**
-	 * The six bands, in wheel order: the roll cuts land under {@link #outcomeFor}.
-	 * Band tops are floats like the rolls they cut: a roll of {@code 0.86F} lands Bust,
+	 * The seven bands, in wheel order: the roll cuts land under {@link #outcomeFor}.
+	 * Band tops are floats like the rolls they cut: a roll of {@code 0.899F} lands Double Down,
 	 * not Jackpot, because the cut compares at the same precision the wheel is spun at.
 	 */
 	public enum Outcome {
@@ -114,7 +114,7 @@ public final class RouletteAbility {
 	}
 
 	/**
-	 * The wheel's window family row: both stat auras in play, the live spin's one wanted.
+	 * The wheel's window family row: every stat aura in play, the live spin's one wanted.
 	 * The row lives here beside the auras it spells, so the applier never names a band.
 	 */
 	public static WindowFamily windowFamily() {

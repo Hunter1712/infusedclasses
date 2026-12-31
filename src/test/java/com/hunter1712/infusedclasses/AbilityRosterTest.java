@@ -131,9 +131,9 @@ class AbilityRosterTest {
 		zero.roulette(0, RouletteAbility.Outcome.ZERO);
 		assertFalse(AbilityRoster.ROULETTE.riders().get(0).wanted().test(snapshot(zero)));
 
-		PlayerRuntime edge = new PlayerRuntime();
-		edge.roulette(0, RouletteAbility.Outcome.HIGH_ROLLER);
-		PlayerStatusPayload spun = snapshot(edge);
+		PlayerRuntime highRoller = new PlayerRuntime();
+		highRoller.roulette(0, RouletteAbility.Outcome.HIGH_ROLLER);
+		PlayerStatusPayload spun = snapshot(highRoller);
 		assertTrue(AbilityRoster.ROULETTE.riders().get(0).wanted().test(spun));
 		assertEquals("High Roller", AbilityRoster.ROULETTE.riders().get(0).label().apply(spun));
 

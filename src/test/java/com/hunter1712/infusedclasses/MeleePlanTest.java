@@ -279,6 +279,39 @@ class MeleePlanTest {
 	}
 
 	@Test
+	void betrayalUnderDoubleDownBanksByItsDealtDamageDoubled() {
+		PlayerRuntime runtime = new PlayerRuntime();
+		RouletteAbility.fire(gambler(), runtime, 0, 0.8F); // Double Down
+
+		// Betrayal counts as a non-crit: a 4-damage betrayal deals 2, banking 0.2 doubled to 0.4.
+		MeleePlan.Landed betrayal = MeleePlan.resolve(gambler(), runtime, null, null, 4.0, false, 0, 0.01F);
+		assertEquals(CritRoll.Verdict.BETRAYAL, betrayal.verdict());
+		assertEquals(0.4, runtime.state(0).hotHand(), 1e-9);
+	}
+
+	@Test
+	void doubleDownBankingStillStopsAtTheCap() {
+		PlayerRuntime runtime = new PlayerRuntime();
+		RouletteAbility.fire(gambler(), runtime, 0, 0.8F); // Double Down
+
+		// Six 4-damage non-crits bank 0.8 each under Double Down; the cap holds at 4.5.
+		for (int hit = 0; hit < 6; hit++) {
+			MeleePlan.resolve(gambler(), runtime, null, null, 4.0, false, 0, 0.9F);
+		}
+		assertEquals(4.5, runtime.state(0).hotHand(), 1e-9);
+	}
+
+	@Test
+	void doubleDownGainExpiresWithTheWindow() {
+		PlayerRuntime runtime = new PlayerRuntime();
+		RouletteAbility.fire(gambler(), runtime, 0, 0.8F); // Double Down
+
+		// At 10s the window is dead: the same hit banks the normal 0.4.
+		MeleePlan.resolve(gambler(), runtime, null, null, 4.0, false, 10_000, 0.5F);
+		assertEquals(0.4, runtime.state(10_000).hotHand(), 1e-9);
+	}
+
+	@Test
 	void aWeakHitRollsAtUnchangedChances() {
 		PlayerRuntime runtime = new PlayerRuntime();
 

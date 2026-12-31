@@ -27,7 +27,7 @@ Player-visible changes in each release, newest first. Writing rules are in
   Time logged out does not count.
 - Rotate is ready again after 3 seconds instead of 8.
 - Roulette changed. Bust is gone, so no spin makes your hits weaker. New
-  results: Iron Chips stops knockback, and Double Down builds Hot Hand two
+  results: Iron Chips makes knockback push you less, and Double Down builds Hot Hand two
   times faster. Results have new casino names and new chances. Ready again
   after 20 seconds instead of 25.
 - Hits on neutral monsters give no rank points.

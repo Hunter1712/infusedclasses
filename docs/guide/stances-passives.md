@@ -74,7 +74,7 @@ After you use an ability, you wait before you can use it again.
 |---------|-----|------|
 | Charge | Skill | 12 seconds |
 | Rotate | Skill | 3 seconds |
-| Roulette | Skill | 25 seconds |
+| Roulette | Skill | 20 seconds |
 
 If you press a key too early, nothing happens. If you press Charge with
 too few Momentum points, you see "Not enough Momentum" in chat, and

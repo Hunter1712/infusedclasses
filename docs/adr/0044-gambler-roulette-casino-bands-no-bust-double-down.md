@@ -38,8 +38,8 @@ random stat table next to a dice class.
 - `RouletteAbility` gains an Iron Chips window modifier (the window
   family's full set grows with it, so sweep-off cannot drift) and a
   `hotHandGainMult` read the melee plan applies to the Hot Hand bank.
-- Removing Bust and raising Edge retires the only negative deal mult on
-  the wheel; expected in-window damage rises and is pinned by the band,
+- With Bust gone, no band carries a negative deal mult; expected
+  in-window damage rises and is pinned by the band,
   odds and desc tests. The movement budget row moves from Haste +0.02 to
   Cash Out +0.03 (`BalanceBudgetTest`).
 - Crooked Dice bands, betrayal and Hot Hand's base rules (ADR-0037/0038)

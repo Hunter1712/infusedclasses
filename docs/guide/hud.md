@@ -43,8 +43,9 @@ Extra numbers by class:
 - **Legionary:** your stance, with your rank and points beside it (for
   example, `Tiro · 7.0`; at the top it reads `Centurion · 200.0`). Rotate
   itself shows no extra number.
-- **Gambler:** after Roulette, the result name (Edge, Ward, Haste,
-  Jackpot, or Bust) and the time left. Zero shows no extra number.
+- **Gambler:** after Roulette, the result name (High Roller, Bodyguard,
+  Cash Out, Iron Chips, Double Down, or Jackpot) and the time left. Zero
+  shows no extra number.
 
 The names are always ability names, never key names. So the display stays
 correct if you change your keys in the controls settings. The command

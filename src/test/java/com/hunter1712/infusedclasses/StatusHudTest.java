@@ -266,10 +266,10 @@ class StatusHudTest {
 		// so the stack cannot draw another ability.
 		Snap gambler = new Snap();
 		gambler.classId = GAMBLER;
-		gambler.lane(Lane.ROULETTE, 25_000);
+		gambler.lane(Lane.ROULETTE, 20_000);
 
 		assertEquals(List.of(
-				new StatusHud.Row(List.of(lane(RouletteAbility.NAME, "25s")))),
+				new StatusHud.Row(List.of(lane(RouletteAbility.NAME, "20s")))),
 				rows(gambler.build(), 0));
 	}
 }
