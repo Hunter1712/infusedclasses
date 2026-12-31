@@ -78,7 +78,9 @@ public record ConditionalPassive(
 
 	/** Whole numbers read as "1", not "1.0", so the copy matches the game. */
 	static String amount(double value) {
-		return value == Math.rint(value) ? Long.toString((long) value) : Double.toString(value);
+		double snapped = Math.rint(value);
+		// 0.55 * 100 is 55.00000000000001 in binary: near-integers read whole.
+		return Math.abs(value - snapped) < 1e-9 ? Long.toString((long) snapped) : Double.toString(value);
 	}
 
 	/** A fractional count as copy and HUD draw it: one decimal, so part stacks are visible (ADR-0037). */

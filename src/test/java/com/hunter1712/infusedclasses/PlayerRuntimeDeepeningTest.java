@@ -141,9 +141,9 @@ class PlayerRuntimeDeepeningTest {
 
 		runtime.bumpHotHand(99.0, 0, cap);
 
-		// Points stop where the band locks (the 60% cap), so decay bites at once later.
+		// Points stop where the band locks (the 55% cap), so decay bites at once later.
 		assertEquals(cap, runtime.state(0).hotHand(), 1e-9);
-		assertEquals(0.60, CritRule.crookedDice().critChance()
+		assertEquals(0.55, CritRule.crookedDice().critChance()
 				+ CritRule.crookedDice().hotHandStep() * runtime.state(0).hotHand(), 1e-9);
 	}
 

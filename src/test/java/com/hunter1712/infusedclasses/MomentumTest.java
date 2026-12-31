@@ -33,10 +33,10 @@ class MomentumTest {
 
 	@Test
 	void everyPointBuysDamage() {
-		assertEquals(1.075, Momentum.dealMult(15), 1e-9);
-		assertEquals(1.15, Momentum.dealMult(30), 1e-9);
-		assertEquals(1.225, Momentum.dealMult(45), 1e-9);
-		assertEquals(1.3, Momentum.dealMult(60), 1e-9);
+		assertEquals(1.0825, Momentum.dealMult(15), 1e-9);
+		assertEquals(1.165, Momentum.dealMult(30), 1e-9);
+		assertEquals(1.2475, Momentum.dealMult(45), 1e-9);
+		assertEquals(1.33, Momentum.dealMult(60), 1e-9);
 	}
 
 	@Test
@@ -57,7 +57,7 @@ class MomentumTest {
 
 	@Test
 	void overCapCountsStillPayOnlyTheCap() {
-		assertEquals(1.3, Momentum.dealMult(90), 1e-9);
+		assertEquals(1.33, Momentum.dealMult(90), 1e-9);
 		assertEquals(3.0, Momentum.forStacks(90).get(0).amount(), 1e-9);
 		assertEquals(1.0, Momentum.forStacks(90).get(1).amount(), 1e-9);
 	}
@@ -79,7 +79,7 @@ class MomentumTest {
 	void copySpellsTheEarnsThePayoffAndTheRate() {
 		assertEquals("Land a hit: +0.1 per damage dealt. "
 				+ "Each point adds a little damage, armor, and knockback resistance. "
-				+ "At 60 points: x1.3 damage, +3 armor, +1 knockback resistance. Max 60. "
+				+ "At 60 points: x1.33 damage, +3 armor, +1 knockback resistance. Max 60. "
 				+ "After 5s without gaining a point, you lose 1.0 per second.",
 				Momentum.PASSIVE.rulesDesc());
 	}

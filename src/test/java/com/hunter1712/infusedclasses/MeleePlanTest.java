@@ -59,7 +59,7 @@ class MeleePlanTest {
 		PlayerRuntime gladius = inStanceAt(RotateAbility.Stance.GLADIUS, LegionaryRank.HASTATUS.opensAt());
 
 		assertEquals(0.85, dealOf(legionary(), scutum, 0));
-		assertEquals(1.175, dealOf(legionary(), gladius, 10_000));
+		assertEquals(1.135, dealOf(legionary(), gladius, 10_000));
 		assertEquals(1.0, dealOf(juggernaut(), scutum, 0));
 		assertEquals(1.0, dealOf(null, scutum, 0));
 	}
@@ -76,9 +76,9 @@ class MeleePlanTest {
 		runtime.feedStacks(momentum(), 30.0, 0);
 		MeleePlan.HitPlan half = MeleePlan.planHit(juggernaut(), runtime, null, null, 1.0, false, 0, 0.5F);
 
-		// 30 points buy x1.15 damage: what the old chassis used to pay always-on.
-		assertEquals(1.15, half.deal(), 1e-9);
-		assertEquals(1.15, half.combined(), 1e-9);
+		// 30 points buy x1.165 damage at the tuned +0.55% per point.
+		assertEquals(1.165, half.deal(), 1e-9);
+		assertEquals(1.165, half.combined(), 1e-9);
 	}
 
 	@Test
@@ -99,8 +99,8 @@ class MeleePlanTest {
 		PlayerRuntime gladius = inStanceAt(RotateAbility.Stance.GLADIUS, LegionaryRank.HASTATUS.opensAt());
 
 		// Right after the flip the deal is the stance alone: nothing is armed.
-		assertEquals(1.175, dealOf(legionary(), gladius, 0), 1e-9);
-		assertEquals(1.175, dealOf(legionary(), gladius, 1_000), 1e-9);
+		assertEquals(1.135, dealOf(legionary(), gladius, 0), 1e-9);
+		assertEquals(1.135, dealOf(legionary(), gladius, 1_000), 1e-9);
 
 		PlayerRuntime scutum = inStanceAt(RotateAbility.Stance.SCUTUM, LegionaryRank.HASTATUS.opensAt());
 		assertEquals(RotateAbility.SCUTUM_DEAL_MULT, dealOf(legionary(), scutum, 0), 1e-9);
@@ -120,11 +120,11 @@ class MeleePlanTest {
 		// ADR-0043's matrix, literal: the good parts scale in exact linear steps
 		// from Tiro to Centurion; the downsides (Gladius taken, Scutum deal and
 		// weight) never move at any rank.
-		double[] gladiusDeal = {1.05, 1.1125, 1.175, 1.2375, 1.30};
-		double[] gladiusSpeed = {0.1, 0.2, 0.3, 0.4, 0.5};
-		double[] scutumArmor = {1.0, 2.0, 3.0, 4.0, 5.0};
+		double[] gladiusDeal = {1.05, 1.0925, 1.135, 1.1775, 1.22};
+		double[] gladiusSpeed = {0.1, 0.1875, 0.275, 0.3625, 0.45};
+		double[] scutumArmor = {1.0, 1.5, 2.0, 2.5, 3.0};
 		double[] scutumToughness = {0.0, 0.5, 1.0, 1.5, 2.0};
-		double[] scutumTaken = {1.10, 1.0375, 0.975, 0.9125, 0.85};
+		double[] scutumTaken = {1.05, 1.0125, 0.975, 0.9375, 0.90};
 		for (LegionaryRank rank : LegionaryRank.values()) {
 			int i = rank.ordinal();
 			assertEquals(gladiusDeal[i],
@@ -151,28 +151,28 @@ class MeleePlanTest {
 		assertEquals(1.30, MeleePlan.takeFor(legionary(), () -> tiro, 0), 1e-9);
 
 		PlayerRuntime miles = inStanceAt(RotateAbility.Stance.GLADIUS, LegionaryRank.MILES.opensAt());
-		assertEquals(1.1125, dealOf(legionary(), miles, 0), 1e-9);
+		assertEquals(1.0925, dealOf(legionary(), miles, 0), 1e-9);
 
 		// Just below Centurion the plan reads Princeps; at the gate it reads Centurion.
 		PlayerRuntime almost = inStanceAt(RotateAbility.Stance.GLADIUS, LegionaryRank.CENTURION_AT - 1);
-		assertEquals(1.2375, dealOf(legionary(), almost, 0), 1e-9);
+		assertEquals(1.1775, dealOf(legionary(), almost, 0), 1e-9);
 
 		PlayerRuntime centurion = inStanceAt(RotateAbility.Stance.GLADIUS, LegionaryRank.CENTURION_AT);
-		assertEquals(1.30, dealOf(legionary(), centurion, 0), 1e-9);
+		assertEquals(1.22, dealOf(legionary(), centurion, 0), 1e-9);
 		assertEquals(1.30, MeleePlan.takeFor(legionary(), () -> centurion, 0), 1e-9);
 	}
 
 	@Test
 	void rankUpSwapsNumbersMidStanceWithoutAFlip() {
 		PlayerRuntime runtime = inStanceAt(RotateAbility.Stance.SCUTUM, LegionaryRank.MILES.opensAt() - 1);
-		assertEquals(1.10, MeleePlan.takeFor(legionary(), () -> runtime, 0), 1e-9);
+		assertEquals(1.05, MeleePlan.takeFor(legionary(), () -> runtime, 0), 1e-9);
 
 		// The hit that crosses the gate: the next read is Miles, same stance.
 		// Scutum's dealt cut is fixed, so only its taken discount moves.
 		runtime.addRankPoints(1.0, 0);
 		assertEquals(RotateAbility.Stance.SCUTUM, runtime.state(0).stance());
 		assertEquals(0.85, dealOf(legionary(), runtime, 0), 1e-9);
-		assertEquals(1.0375, MeleePlan.takeFor(legionary(), () -> runtime, 0), 1e-9);
+		assertEquals(1.0125, MeleePlan.takeFor(legionary(), () -> runtime, 0), 1e-9);
 	}
 
 	@Test
@@ -206,7 +206,7 @@ class MeleePlanTest {
 
 		MeleePlan.HitPlan peak = MeleePlan.planHit(legionary(), attacker, legionary(), () -> victim, 1.0, false, 0, 0.5F);
 
-		double deal = 1.175;
+		double deal = 1.135;
 		assertEquals(deal, peak.deal(), 1e-9);
 		assertEquals(0.975, peak.take(), 1e-9);
 		assertEquals(CritRoll.Verdict.NORMAL, peak.dice().verdict());
@@ -294,11 +294,11 @@ class MeleePlanTest {
 		PlayerRuntime runtime = new PlayerRuntime();
 		RouletteAbility.fire(gambler(), runtime, 0, 0.8F); // Double Down
 
-		// Six 4-damage non-crits bank 0.8 each under Double Down; the cap holds at 4.5.
-		for (int hit = 0; hit < 6; hit++) {
+		// Seven 4-damage non-crits bank 0.8 each under Double Down; the cap holds at 5.0.
+		for (int hit = 0; hit < 7; hit++) {
 			MeleePlan.resolve(gambler(), runtime, null, null, 4.0, false, 0, 0.9F);
 		}
-		assertEquals(4.5, runtime.state(0).hotHand(), 1e-9);
+		assertEquals(5.0, runtime.state(0).hotHand(), 1e-9);
 	}
 
 	@Test
@@ -393,7 +393,7 @@ class MeleePlanTest {
 		// The plan read the stance at its own now: before the flip Scutum, after it
 		// Gladius — and neither carries a flip factor.
 		assertEquals(RotateAbility.SCUTUM_DEAL_MULT, before.deal(), 1e-9);
-		assertEquals(1.175, after.deal(), 1e-9);
+		assertEquals(1.135, after.deal(), 1e-9);
 	}
 
 	@Test
@@ -403,9 +403,9 @@ class MeleePlanTest {
 		MeleePlan.resolve(juggernaut(), runtime, null, null, 4.0, false, 0, 0.5F);
 		assertEquals(0.4, runtime.stacks(momentum()), 1e-9);
 
-		// The second hit pays Momentum's own x1.002 from the first hit's 0.4 points.
+		// The second hit pays Momentum's own x1.0022 from the first hit's 0.4 points.
 		MeleePlan.resolve(juggernaut(), runtime, null, null, 4.0, false, 0, 0.5F);
-		assertEquals(0.8008, runtime.stacks(momentum()), 1e-9);
+		assertEquals(0.80088, runtime.stacks(momentum()), 1e-9);
 	}
 
 	@Test

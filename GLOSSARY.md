@@ -188,7 +188,7 @@ shape instead of a per-bar dispatch. Stack counts are fractional (see `Stack`): 
 by the damage it dealt (ADR-0038). Momentum, the Juggernaut's one bar, is earned by dealt hits only
 (`on_hit_dealt`, +0.1 per point of damage dealt — 1 stack per 10 damage, a killing blow by pool lost; being hit earns 0 since ADR-0037), caps at 60.0,
 bleeds 1.0/s after 5s quiet, and pays continuously with no checkpoints (ADR-0042): every point adds
-+0.5% melee damage (a deal mult of 1 + stacks x0.005 the melee plan reads, x1.3 at cap), +0.05 armor
++0.55% melee damage (a deal mult of 1 + stacks x0.0055 the melee plan reads, x1.33 at cap), +0.05 armor
 and +1/60 knockback resistance as written rows. Spending points (Charge) gives those payments up
 until they are re-earned.
 _Avoid_: buff, stackable stat
@@ -286,15 +286,15 @@ _Avoid_: roman, tank class
 The Legionary's striking stance, its good numbers scaled linearly by **Legionary rank**
 (ADR-0043): dealt x1.05 (`GLADIUS_DEAL` row), `attack_speed` +0.1
 (`infusedclasses:gladius_alacrity`), taken x1.30 at Tiro; each rank a quarter-step to
-Centurion dealt x1.30 / +0.5 / taken x1.30. The taken downside never moves: glass at
+Centurion dealt x1.22 / +0.45 / taken x1.30. The taken downside never moves: glass at
 every rank, harder and faster as rank grows.
 _Avoid_: dps stance, sword form
 
 **Scutum**:
 The Legionary's plate stance and the default, its good numbers scaled linearly by
 **Legionary rank** (ADR-0043): Tiro `armor` +1 (`infusedclasses:scutum_plate`),
-`armor_toughness` +0 (`infusedclasses:scutum_toughness`), taken x1.10; each rank a
-quarter-step to Centurion +5 / +2 / x0.85. The downsides never move:
+`armor_toughness` +0 (`infusedclasses:scutum_toughness`), taken x1.05; each rank a
+quarter-step to Centurion +3 / +2 / x0.90. The downsides never move:
 `movement_speed` -0.015 flat (`infusedclasses:scutum_weight`) and dealt x0.85 at
 every rank. Plate reads as plate.
 _Avoid_: tank stance, shield form
@@ -370,7 +370,7 @@ transient state and what the hit took: how much the swing earns (by the damage i
 since ADR-0038; a hit that dealt no damage earns nothing and reads
 no state at all),
 the chassis deal mult (every always-on row's `dealMult`, on any hit; Bulwark's is 1.0), Momentum's
-per-point deal mult (1 + stacks x0.005, Momentum itself only), the stance deal and take
+per-point deal mult (1 + stacks x0.0055, Momentum itself only), the stance deal and take
 mults (1.0 for anyone else), and the wheel's live deal mult.
 `planHit` is the pure half:
 it decides the whole hit in field order — stack gain, dice verdict, combined mult
@@ -477,9 +477,9 @@ Hot Hand reset target cannot drift from the chance base.
 _Avoid_: crit config, dice passive
 
 **Crooked Dice**:
-The Gambler's crit rule: 15% crit at ×1.5, 5% betrayal at ×0.5, +10
-percentage points of crit chance per Hot Hand point. The crit band locks at 60%
-from 4.5 points; betrayal stays 5% forever.
+The Gambler's crit rule: 15% crit at ×1.4, 5% betrayal at ×0.5, +8
+percentage points of crit chance per Hot Hand point. The crit band locks at 55%
+from 5 points; betrayal stays 5% forever.
 _Avoid_: luck passive
 
 **Betrayal**:
@@ -488,10 +488,10 @@ deal ×0.5. It never grows and is never removable, and it still feeds Hot Hand.
 _Avoid_: backlash, mishap
 
 **Hot Hand** (`CritRule`, `AbilityState`):
-The Gambler's ramp, replacing Streak (ADR-0037): +10 percentage points of crit chance per
+The Gambler's ramp, replacing Streak (ADR-0037): +8 percentage points of crit chance per
 point. A non-crit hit adds 1 point per 10 damage dealt (a betrayal counts as one, by the damage it dealt; a killing blow banks by pool lost); any crit
 resets it to 0. While Roulette's Double Down band is live the banked points double (ADR-0044); the reset rule does not
-change. Points stop at the cap (4.5, where the band locks at 60%) — no over-bank.
+change. Points stop at the cap (5, where the band locks at 55%) — no over-bank.
 After 5s without a hit the points decay 1.0 per second (the shared decay rule; all owed time
 lost at once), wiped by class switch, respawn and relog. Shown as a part number with one decimal.
 _Avoid_: charge, counter, streak

@@ -1,6 +1,7 @@
 # Spec: Balance pass — one unit per stat family
 
-Status: done — shipped in 0.4.0 (beta); hand checks seen in the 1.21.11 client log
+Status: done — shipped in 0.4.0 (beta); hand checks seen in the 1.21.11 client log.
+Model v3 report added 2026-12-31; tuning round applied the same day (below, ADR-0045).
 
 ## Problem Statement
 
@@ -89,3 +90,67 @@ constants (ADR-0042): Bulwark swing -0.2, move -0.01, armor +2, toughness +1;
 Momentum at 30 points = x1.15 damage (the iron-sword match), x1.3 at cap,
 +0.05 armor per point; Charge spends 15 Momentum, +0.02 move speed for 6s,
 12s lane. `BalanceBudgetTest` pins these.
+
+## Budget model v3 (2026-12-31, report only)
+
+Grill-settled method (`model.py` rewritten in place; the v2 table above
+stays as the historical record): current rules only — ADR-0041 deletions,
+ADR-0042 Bulwark/continuous Momentum/Charge, ADR-0043 five linear ranks with
+fixed downsides, ADR-0044 Roulette bands; damage-based earning throughout.
+Scaling per `CODING_STANDARDS.md`: rank tables derive from one curve between
+endpoints (linear today); Momentum and Hot Hand per-point payouts are
+continuous, not tables, and stay linear as decided. Candidate set stays the
+five rows (classless, Juggernaut, Gladius, Scutum, Gambler), judged at Tiro
+and at Centurion (rank fixed per row), middle ranks context-only. The
+iron-armored check the Decisions above promised is now implemented: full
+iron (15 armor) worn by both fighters, band must pass there too. Charge and
+Roulette fire on their lanes and pay their prices; speed/knockback stay
+unpriced. Rows average seeds 11–20. No constants were changed this round;
+tuning is a later grill round.
+
+Tuning round (2026-12-31, ADR-0045): the owner widened the judged band
+±10% → ±20% (at ±10% the iron Tiro/Centurion means differ by 28%, more
+than a fixed row can span) and ordered a tune to all four sets passing.
+Moved endpoints/slopes only (linear quarters and fixed downsides stand):
+Gladius dealt Centurion x1.30 → x1.22, speed +0.5 → +0.45; Scutum armor
+Centurion +5 → +3, taken x1.10→x0.85 → x1.05→x0.90; crit mult x1.5 →
+x1.4, band cap 60% → 55%, Hot Hand step +10pp → +8pp (cap 5 points);
+Momentum deal slope +0.005 → +0.0055/pt (x1.33 at cap). Everything else
+unchanged. `BalanceBudgetTest` pins the new rows.
+
+Bare, Tiro set (mean 184.7, band 147.8–221.7):
+
+| class | DPS | EHP | score | rel mean |
+|---|---|---|---|---|
+| classless | 9.83 | 20.0 | 196.7 | 1.06 PASS |
+| Juggernaut | 8.96 | 20.4 | 182.8 | 0.99 PASS |
+| Gladius Tiro | 10.97 | 15.4 | 168.9 | 0.91 PASS |
+| Scutum Tiro | 8.35 | 19.2 | 160.5 | 0.87 PASS |
+| Gambler | 10.69 | 20.1 | 214.6 | 1.16 PASS |
+
+Bare, Centurion set (mean 204.2, band 163.4–245.0):
+
+| class | DPS | EHP | score | rel mean |
+|---|---|---|---|---|
+| classless | 9.83 | 20.0 | 196.7 | 0.96 PASS |
+| Juggernaut | 8.96 | 20.4 | 182.8 | 0.90 PASS |
+| Gladius Centurion | 15.36 | 15.4 | 236.5 | 1.16 PASS |
+| Scutum Centurion | 8.35 | 22.8 | 190.3 | 0.93 PASS |
+| Gambler | 10.69 | 20.1 | 214.6 | 1.05 PASS |
+
+Iron (15 both sides), Tiro set (mean 196.1, band 156.9–235.3):
+classless 196.7 (1.00 PASS), Juggernaut 226.2 (1.15 PASS), Gladius Tiro
+168.9 (0.86 PASS), Scutum Tiro 172.5 (0.88 PASS), Gambler 216.2 (1.10 PASS).
+DPS/EHP: classless 5.11/38.5, Juggernaut 4.66/48.6, Gladius 5.70/29.6,
+Scutum 4.34/39.7, Gambler 5.49/39.4.
+
+Iron, Centurion set (mean 226.5, band 181.2–271.8):
+classless 196.7 (0.87 PASS), Juggernaut 226.2 (1.00 PASS), Gladius Centurion
+236.5 (1.04 PASS), Scutum Centurion 256.9 (1.13 PASS), Gambler 216.2
+(0.95 PASS). All 20 judged rows PASS; worst deviation 16%.
+
+Middle ranks, bare (score, rel to bare Tiro mean): Gladius Miles 184.7
+(1.00), Hastatus 201.2 (1.09), Princeps 218.6 (1.18); Scutum Miles 167.1
+(0.90), Hastatus 174.3 (0.94), Princeps 182.0 (0.99). Iron context: Gladius
+184.7 / 201.2 / 218.6 (0.94 / 1.03 / 1.11); Scutum 189.6 / 209.0 / 231.2
+(0.97 / 1.07 / 1.18), rel to iron Tiro mean.

@@ -21,7 +21,9 @@ retired flip-buff era (ADR-0039 retired the buffs, kept the lock), and decay
 2. **Consistent linear scaling; downsides fixed.** Every good part scales
    linearly from its Tiro value to its Centurion value, each rank exactly a
    quarter of the climb: Gladius dealt x1.05→x1.30, attack speed +0.1→+0.5;
-   Scutum armor +1→+5, toughness +0→+2, taken x1.10→x0.85. Downsides never
+   Scutum armor +1→+5, toughness +0→+2, taken x1.10→x0.85. *(Endpoints
+   retuned by ADR-0045: dealt →x1.22, speed →+0.45, armor →+3, taken
+   x1.05→x0.90; the curve and fixed downsides stand.)* Downsides never
    shrink: Gladius taken x1.30, Scutum dealt x0.85 and Scutum move speed
    -0.015 at every rank. Supersedes ADR-0039 point 3 (three ranks, downsides
    shrunk) and the CODING_STANDARDS scaling rule records the curve choice.

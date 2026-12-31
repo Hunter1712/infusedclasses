@@ -18,14 +18,14 @@ public record CritRule(double critChance, double critMult, double betrayalChance
 	public static final double DAMAGE_PER_POINT = 10.0;
 
 	private static final CritRule UNIVERSAL = new CritRule(0.10, 1.25, 0.0, 1.0, 0.0);
-	private static final CritRule CROOKED_DICE_RULE = new CritRule(0.15, 1.5, 0.05, 0.5, 0.10);
+	private static final CritRule CROOKED_DICE_RULE = new CritRule(0.15, 1.4, 0.05, 0.5, 0.08);
 
 	/** The universal baseline: 10% crit at x1.25, no betrayal, no Hot Hand movement. Classless reads as this. */
 	public static CritRule universal() {
 		return UNIVERSAL;
 	}
 
-	/** The Gambler's Crooked Dice: 15% crit at x1.5, 5% betrayal at x0.5, +10pp of crit per Hot Hand point, locked at the 60% band cap. */
+	/** The Gambler's Crooked Dice: 15% crit at x1.4, 5% betrayal at x0.5, +8pp of crit per Hot Hand point, locked at the 55% band cap. */
 	public static CritRule crookedDice() {
 		return CROOKED_DICE_RULE;
 	}

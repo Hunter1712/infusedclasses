@@ -55,11 +55,11 @@ public final class RotateAbility {
 	// indexed by rank ordinal. Each row is one consistent linear scaling from
 	// its Tiro value to its Centurion value: every step is exactly a quarter of
 	// the whole climb (see the scaling rule in CODING_STANDARDS.md).
-	private static final double[] GLADIUS_DEAL = {1.05, 1.1125, 1.175, 1.2375, 1.30};
-	private static final double[] GLADIUS_SPEED_ROW = {0.1, 0.2, 0.3, 0.4, 0.5};
-	private static final double[] SCUTUM_ARMOR_ROW = {1.0, 2.0, 3.0, 4.0, 5.0};
+	private static final double[] GLADIUS_DEAL = {1.05, 1.0925, 1.135, 1.1775, 1.22};
+	private static final double[] GLADIUS_SPEED_ROW = {0.1, 0.1875, 0.275, 0.3625, 0.45};
+	private static final double[] SCUTUM_ARMOR_ROW = {1.0, 1.5, 2.0, 2.5, 3.0};
 	private static final double[] SCUTUM_TOUGHNESS_ROW = {0.0, 0.5, 1.0, 1.5, 2.0};
-	private static final double[] SCUTUM_TAKEN = {1.10, 1.0375, 0.975, 0.9125, 0.85};
+	private static final double[] SCUTUM_TAKEN = {1.05, 1.0125, 0.975, 0.9375, 0.90};
 
 	private RotateAbility() {
 	}

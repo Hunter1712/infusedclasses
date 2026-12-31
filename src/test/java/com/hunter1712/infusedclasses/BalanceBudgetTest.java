@@ -9,24 +9,22 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * flat, plus the tuning round's four knobs. This pins what the spec's sheet
  * (.scratch/balance-pass/spec.md) records as the declared constants and the tuning
  * round's knobs — never a simulation. Since ADR-0042 the Juggernaut's damage is
- * Momentum's, earned point by point: at 30 points it pays x1.15, what the old
- * chassis used to pay always-on. Since ADR-0043 Gladius scales linearly in
- * equal quarter-steps (Miles x1.1125, Hastatus x1.175), so no rank pays the old
- * x1.15: the budget row pins the exact linear steps around it.
+ * Momentum's, earned point by point: at 30 points it pays x1.165 (+0.55% per
+ * point, tuned 2026-12-31). Gladius scales linearly in equal quarter-steps
+ * (Miles x1.0925, Hastatus x1.135); the budget row pins the exact steps.
  */
 class BalanceBudgetTest {
 	@Test
-	void momentumAtThirtyPaysX115() {
-		assertEquals(1.15, Momentum.dealMult(30), 1e-9);
+	void momentumAtThirtyPaysX1165() {
+		assertEquals(1.165, Momentum.dealMult(30), 1e-9);
 	}
 
 	@Test
-	void gladiusScalesLinearlyAroundTheOldReference() {
-		// ADR-0043: each rank is exactly a quarter of the x1.05→x1.30 climb
-		// (+0.0625 per rank); the old x1.15 reference falls between Miles and
-		// Hastatus, and no rank pays it.
-		assertEquals(1.1125, RotateAbility.dealMult(RotateAbility.Stance.GLADIUS, LegionaryRank.MILES), 1e-9);
-		assertEquals(1.175, RotateAbility.dealMult(RotateAbility.Stance.GLADIUS, LegionaryRank.HASTATUS), 1e-9);
+	void gladiusScalesLinearly() {
+		// Each rank is exactly a quarter of the x1.05→x1.22 climb (+0.0425 per rank).
+		assertEquals(1.0925, RotateAbility.dealMult(RotateAbility.Stance.GLADIUS, LegionaryRank.MILES), 1e-9);
+		assertEquals(1.135, RotateAbility.dealMult(RotateAbility.Stance.GLADIUS, LegionaryRank.HASTATUS), 1e-9);
+		assertEquals(1.22, RotateAbility.dealMult(RotateAbility.Stance.GLADIUS, LegionaryRank.CENTURION), 1e-9);
 	}
 
 	@Test
@@ -34,7 +32,7 @@ class BalanceBudgetTest {
 		double chassis = ClassRegistry.byId(ClassRegistry.JUGGERNAUT).chassisDealMult();
 
 		assertEquals(1.0, chassis, 1e-9);
-		assertEquals(1.15, Momentum.dealMult(30), 1e-9);
+		assertEquals(1.165, Momentum.dealMult(30), 1e-9);
 	}
 
 	@Test

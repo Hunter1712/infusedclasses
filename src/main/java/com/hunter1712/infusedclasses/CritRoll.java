@@ -12,8 +12,8 @@ package com.hunter1712.infusedclasses;
  * entry draws the roll.
  */
 public final class CritRoll {
-	/** The band cap: the crit chance never loads past 60%, so the high band stays a peak to hold, not a permanent state. */
-	public static final double CRIT_CAP = 0.60;
+	/** The band cap: the crit chance never loads past 55%, so the high band stays a peak to hold, not a permanent state. */
+	public static final double CRIT_CAP = 0.55;
 
 	/** Verdict of one landed hit. NONE is a hit that could not roll: a blocked hit never touches the dice. */
 	public enum Verdict {

@@ -91,9 +91,9 @@ class LegionaryTest {
 		// Stance-only mults (RotateAbility) at the top rank: no flip factor rides
 		// the landing, and the downsides are still the fixed ones (ADR-0043).
 		assertEquals(1.30, RotateAbility.takeMult(RotateAbility.Stance.GLADIUS, LegionaryRank.CENTURION));
-		assertEquals(0.85, RotateAbility.takeMult(RotateAbility.Stance.SCUTUM, LegionaryRank.CENTURION));
+		assertEquals(0.90, RotateAbility.takeMult(RotateAbility.Stance.SCUTUM, LegionaryRank.CENTURION));
 		assertEquals(0.85, RotateAbility.dealMult(RotateAbility.Stance.SCUTUM, LegionaryRank.CENTURION));
-		assertEquals(1.30, RotateAbility.dealMult(RotateAbility.Stance.GLADIUS, LegionaryRank.CENTURION));
+		assertEquals(1.22, RotateAbility.dealMult(RotateAbility.Stance.GLADIUS, LegionaryRank.CENTURION));
 	}
 
 	@Test
@@ -134,8 +134,8 @@ class LegionaryTest {
 				java.util.List.of(RotateAbility.SCUTUM_PLATE_ID, RotateAbility.SCUTUM_TOUGHNESS_ID,
 						RotateAbility.SCUTUM_WEIGHT_ID),
 				scutum.stream().map(PassiveEffect.Modifier::modifierId).toList());
-		assertEquals(0.3, gladius.get(0).amount());
-		assertEquals(3.0, scutum.get(0).amount());
+		assertEquals(0.275, gladius.get(0).amount());
+		assertEquals(2.0, scutum.get(0).amount());
 		assertEquals(-0.015, scutum.get(2).amount());
 	}
 }

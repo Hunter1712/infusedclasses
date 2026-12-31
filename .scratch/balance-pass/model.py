@@ -1,256 +1,265 @@
 #!/usr/bin/env python3
-"""Budget model v2 for .scratch/balance-pass/spec.md.
+"""Budget model v3 for .scratch/balance-pass/spec.md (grill 2026-12-31).
 
-Offense and defense are measured on the same 90s timeline, both halves reported:
-- Offense: sustained full-charge DPS vs the bare reference, kit windows fired on
-  their lanes and gated by their prices (Onslaught needs 10 Momentum and spends 2
-  a full swing, Offload spends 5, Roulette spins free, All In on cooldown).
-- Defense: effective HP vs a classless iron-sword attacker (6 damage at 1.6
-  hits/s, universal 10% x1.25 crit), with armor read every hit: Momentum ramps
-  its checkpoints, Scutum reads Testudo on a flip cycle, Roulette Ward rides its
-  window. Armor DR via the 1.21.11 CombatRules formula.
+Same method as v2, current rules (ADR-0041..0044): offense and defense on one
+600s timeline, score = DPS x EHP vs the classless iron-sword referencer
+(6 damage, 1.6 hits/s), armor via the CombatRules formula. What changed:
 
-Not a game simulation: both fighters are assumed to land every full-charge swing,
-no shields, no healing, no knockback. Recompute after tuning.
+- Juggernaut: Bulwark (-0.2 swing, +2 armor, +1 toughness), continuous
+  Momentum (1 + stacks x0.0055 deal, +0.05 armor/pt, fed 1 per 10 damage
+  dealt, cap 60), Charge spends 15 on its 12s lane. No Onslaught/Offload.
+- Legionary: five fixed ranks (Tiro..Centurion). Good parts scale linearly
+  (each rank a quarter of the climb), downsides fixed (Gladius taken x1.30,
+  Scutum dealt x0.85). No Oath/Testudo/Impetus. Rank is fixed per row.
+- Gambler: Crooked Dice (15% crit x1.4, 5% betrayal x0.5, Hot Hand +8pp per
+  point, points by damage dealt, cap 5 pts / 55% band, crit resets),
+  Roulette 20s lane, seven casino bands. No All In/Bust.
+
+Judged candidate sets (classless, Juggernaut, Gladius, Scutum, Gambler):
+the band is +/-20% of the set mean (widened from +/-10% in the tuning
+round: at +/-10% the iron Tiro/Centurion means differ by 28%, more than a
+fixed row can span), checked bare AND with full iron (15 armor) worn by
+both fighters. Tiro and Centurion sets are judged; middle
+ranks print as context against the Tiro mean. Each row averages seeds
+11..20 (repeatable, less luck noise). Windows fire on their lanes and pay
+their prices; speed and knockback are unpriced (the dummy does not move).
+
+Not a game simulation: every swing lands full-charge, no shields, no
+healing, no knockback. Earning follows damage actually inflicted, so the
+iron check feeds slower. Mults fold post-mitigation like the settle does
+(DamageSettle): armor prices the base sword hit, then deal x take x dice
+scales what landed. Recompute after tuning.
+
+Tuning knobs are the named constants below (Bulwark rows, Momentum slopes,
+dice bands, rank-table endpoints). Rank middles are never hand-picked:
+each row derives linearly between its endpoints (CODING_STANDARDS scaling
+rule); per-point payouts stay linear, only their slopes move.
 
     python3 .scratch/balance-pass/model.py
 """
 import random
 
 SECONDS = 600.0
-REF_RATE = 1.6          # classless iron-sword attacker, full-charge hits per second
-REF_CRIT = 1.025        # universal 10% x1.25 crit, expected multiplier per hit
-D = 6.0                 # iron sword damage
-random.seed(11)
+REF_RATE = 1.6            # classless iron-sword attacker, full-charge hits/s
+REF_CRIT = 1.025          # universal 10% x1.25 crit, expected multiplier
+D = 6.0                   # iron sword damage
+IRON_ARMOR = 15.0         # full iron set: 2 + 6 + 5 + 2
+SEEDS = range(11, 21)
+BAND = 0.20               # judged band: within +/-20% of the set mean
+
+# --- Tuning knobs (declared constants; tune these, nothing else) ----------
+# Juggernaut (Bulwark + Momentum + Charge, ADR-0042)
+BULWARK_ARMOR = 2.0
+BULWARK_TOUGH = 1.0
+SWING_PENALTY = -0.2
+MOM_DEAL_PER = 0.0055     # deal mult per point (30 pts = x1.165 at 0.0055)
+MOM_ARMOR_PER = 0.05      # armor per point
+CHARGE_COST = 15.0
+CHARGE_LANE = 12.0
+
+# Gambler (Crooked Dice + Hot Hand + Roulette, ADR-0037/0044)
+CRIT_BASE = 0.15
+CRIT_MULT = 1.4
+BETRAYAL_CHANCE = 0.05
+BETRAYAL_MULT = 0.5
+HH_STEP = 0.08            # crit chance per Hot Hand point
+CRIT_CAP = 0.55
+WHEEL_LANE = 20.0
+WHEEL_WINDOW = 10.0
+WHEEL_DEAL_MULT = 1.3     # High Roller / Jackpot
+WHEEL_ARMOR = 3.0         # Bodyguard / Jackpot
+HH_GAIN = 2.0             # Double Down
+
+# Legionary rank tables (RotateAbility, ADR-0043): endpoints only, middles
+# derive as linear quarters. Downsides are fixed constants, not curves.
+GLADIUS_DEAL_EP = (1.05, 1.22)     # Tiro -> Centurion
+GLADIUS_SPEED_EP = (0.1, 0.45)
+GLADIUS_TAKEN = 1.30               # fixed downside
+SCUTUM_ARMOR_EP = (1.0, 3.0)
+SCUTUM_TOUGH_EP = (0.0, 2.0)
+SCUTUM_TAKEN_EP = (1.05, 0.90)
+SCUTUM_DEAL = 0.85                 # fixed downside
+RANKS = ["Tiro", "Miles", "Hastatus", "Princeps", "Centurion"]
 
 
-def dr(armor, toughness, damage=D):
-    """1.21.11 getDamageAfterAbsorb: damage * (1 - clamp(armor - damage/(2+t/4), armor*0.2, 20)/25)."""
+def lin(ep):
+    """One consistent linear scaling: five ranks, equal quarter steps."""
+    return [ep[0] + (ep[1] - ep[0]) * i / 4 for i in range(5)]
+
+
+def tables():
+    return (lin(GLADIUS_DEAL_EP), lin(GLADIUS_SPEED_EP), lin(SCUTUM_ARMOR_EP),
+            lin(SCUTUM_TOUGH_EP), lin(SCUTUM_TAKEN_EP))
+
+
+GLADIUS_DEAL, GLADIUS_SPEED, SCUTUM_ARMOR, SCUTUM_TOUGH, SCUTUM_TAKEN = tables()
+
+
+def dr(armor, toughness, damage):
+    """CombatRules: 1 - clamp(armor - damage/(2+toughness/4), armor*0.2, 20)/25."""
     inside = armor - damage / (2.0 + toughness / 4.0)
     return min(0.8, min(20.0, max(armor * 0.2, inside)) / 25.0)
 
 
-def hits(rate, seconds=SECONDS):
-    """Full-charge hit times for a constant rate."""
+def momentum_mult(stacks):
+    return 1.0 + min(max(stacks, 0.0), 60.0) * MOM_DEAL_PER
+
+
+def hh_cap_points():
+    """Points where the crit band locks at CRIT_CAP (CritRule.hotHandCap)."""
+    return (CRIT_CAP - CRIT_BASE) / HH_STEP if HH_STEP > 0 else 0.0
+
+
+def hits(rate):
     step = 1.0 / rate
     t = step
-    while t < seconds:
+    while t < SECONDS:
         yield t
         t += step
 
 
-def merge(*streams):
-    return sorted(streams)
-
-
-def score(dps, ehp):
-    return dps * ehp
-
-
-# ---------------------------------------------------------------- Juggernaut
-
-def juggernaut(swing_penalty=-0.5):
-    base_rate = 1.6 + swing_penalty
-    stacks = 10.0
-    last_feed = 0.0
-    onslaught_until = 0.0
-    onslaught_next = 0.0
-    offload_until = 0.0
-    offload_next = 0.0
+def simulate(cfg, worn, seed):
+    rng = random.Random(seed)
+    stacks = last_feed = 0.0        # Momentum
+    charge_next = 0.0
+    hot_hand = hh_last = 0.0        # Gambler points
+    wheel_next = 0.0
+    wheel_until = 0.0
+    wheel_deal, wheel_armor, wheel_hh = 1.0, 0.0, 1.0
     out = in_ = 0.0
     t_prev = 0.0
 
-    def feed(t, amount):
-        nonlocal stacks, last_feed
-        stacks = min(60.0, stacks + amount)
-        last_feed = t
-
-    def tier_armor():
-        return 5.0 if stacks >= 45 else 3.0 if stacks >= 30 else 1.0 if stacks >= 15 else 0.0
-
-    next_out = 1.0 / base_rate
-    next_in = 1.0 / REF_RATE
-    while True:
-        t = min(next_out, next_in)
-        if t >= SECONDS:
-            break
-        # bleed while quiet
+    events = [(t, 0) for t in hits(cfg["rate"])] + [(t, 1) for t in hits(REF_RATE)]
+    events.sort()
+    for t, side in events:
+        # Shared bleed: 1/s past a 5s quiet grace (never fires in a full-charge fight).
         if t - last_feed > 5.0:
             stacks = max(0.0, stacks - (t - max(last_feed + 5.0, t_prev)))
-        # windows on their lanes
-        if t >= offload_next and stacks >= 5.0:
-            stacks -= 5.0
-            offload_next = t + 10.0
-            offload_until = t + 5.0
-        if t >= onslaught_next and stacks >= 10.0 and t >= onslaught_until:
-            onslaught_next = t + 60.0
-            onslaught_until = t + 15.0
-        live = t < onslaught_until
-        if t == next_out:
-            if live:
-                stacks = max(0.0, stacks - 2.0)
-            damage = D * 1.15 * (1.15 if live else 1.0)
-            if random.random() < 0.10:
-                damage *= 1.25
+        if t - hh_last > 5.0:
+            hot_hand = max(0.0, hot_hand - (t - max(hh_last + 5.0, t_prev)))
+
+        if cfg.get("momentum") and t >= charge_next and stacks >= CHARGE_COST:
+            stacks -= CHARGE_COST                # Charge (ADR-0042); speed unpriced
+            charge_next = t + CHARGE_LANE
+        if cfg.get("roulette") and t >= wheel_next:
+            wheel_next = t + WHEEL_LANE          # Roulette lane (ADR-0044)
+            wheel_until = t + WHEEL_WINDOW
+            wheel_deal, wheel_armor, wheel_hh = 1.0, 0.0, 1.0
+            roll = rng.random()
+            if roll < 0.18 or 0.90 <= roll < 0.95:        # High Roller / Jackpot
+                wheel_deal = WHEEL_DEAL_MULT
+            if 0.18 <= roll < 0.36 or 0.90 <= roll < 0.95:  # Bodyguard / Jackpot
+                wheel_armor = WHEEL_ARMOR
+            if 0.72 <= roll < 0.90:                        # Double Down
+                wheel_hh = HH_GAIN
+            # Cash Out / Iron Chips: speed/knockback, unpriced. Zero: nothing.
+
+        # Wheel effects live only inside their 10s window (live = t < wheel_until).
+        live_deal = wheel_deal if t < wheel_until else 1.0
+        live_armor = wheel_armor if t < wheel_until else 0.0
+        live_hh = wheel_hh if t < wheel_until else 1.0
+
+        if side == 0:  # outgoing hit on the dummy: landed base x combined mult
+            combined = cfg["deal"] * live_deal
+            if cfg.get("momentum"):
+                combined *= momentum_mult(stacks)
+            bump = False
+            if cfg.get("gambler"):
+                roll = rng.random()
+                crit_up_to = min(CRIT_CAP, CRIT_BASE + HH_STEP * hot_hand)
+                if roll < BETRAYAL_CHANCE:
+                    combined *= BETRAYAL_MULT    # betrayal (still bumps)
+                    bump = True
+                elif roll < BETRAYAL_CHANCE + crit_up_to:
+                    combined *= CRIT_MULT        # crit resets Hot Hand below
+                else:
+                    bump = True
+            elif rng.random() < 0.10:
+                combined *= 1.25                 # universal crit
+            damage = D * (1.0 - dr(worn, 0.0, D)) * combined
             out += damage
-            if live:
-                last_feed = t  # the hit pays instead of earning; keep the clock fresh
-            else:
-                feed(t, 1.0)
-            rate = base_rate + (0.2 if t < offload_until else 0.0)
-            next_out = t + 1.0 / rate
-        else:
-            damage = D * REF_CRIT * (1.0 - dr(tier_armor(), 0.0))
-            in_ += damage
-            if live:
+            if cfg.get("momentum"):
+                stacks = min(60.0, stacks + damage / 10.0)
                 last_feed = t
-            else:
-                feed(t, 1.0)
-            next_in = t + 1.0 / REF_RATE
+            if cfg.get("gambler"):
+                if bump:
+                    hot_hand = min(hh_cap_points(), hot_hand + (damage / 10.0) * live_hh)
+                else:
+                    hot_hand = 0.0
+                hh_last = t
+        else:  # incoming hit: landed base x (attacker dice, expected) x take
+            armor = worn + cfg["armor"] + live_armor
+            if cfg.get("momentum"):
+                armor += min(stacks, 60.0) * MOM_ARMOR_PER
+            in_ += D * (1.0 - dr(armor, cfg["tough"], D)) * REF_CRIT * cfg["take"]
         t_prev = t
+
     dps = out / SECONDS
     ehp = 20.0 * (D * REF_RATE * REF_CRIT) / (in_ / SECONDS)
     return dps, ehp
 
 
-# ---------------------------------------------------------------- Legionary
-
-def legionary(stance, take=None, rate=None):
-    if stance == "gladius":
-        rate, deal, take = rate if rate is not None else 1.9, 1.15, take if take is not None else 1.1
-        armor, toughness = 0.0, 0.0
-    else:
-        rate, deal, take = 1.6, 0.9, 1.0
-        armor, toughness = 3.0, 1.0
-    oath_until = 0.0
-    oath_next = 0.0
-    flip_next = 0.0
-    impetus_pending = False
-    testudo_until = 0.0
-    out = in_ = 0.0
-
-    out_times = list(hits(rate))
-    in_times = list(hits(REF_RATE))
-    events = [(t, "out") for t in out_times] + [(t, "in") for t in in_times]
-    events.sort()
-    for t, side in events:
-        if t >= oath_next:
-            oath_next = t + 50.0
-            oath_until = t + 6.0
-        if t >= flip_next:
-            flip_next = t + 8.0
-            impetus_pending = True
-            if stance == "scutum":
-                testudo_until = t + 1.5
-        if side == "out":
-            damage = D * deal * (1.15 if t < oath_until else 1.0)
-            if impetus_pending:
-                damage *= 1.10
-                impetus_pending = False
-            if random.random() < 0.10:
-                damage *= 1.25
-            out += damage
-        else:
-            catch = 0.85 if t < testudo_until else 1.0
-            damage = D * REF_CRIT * (1.0 - dr(armor, toughness)) * take * catch
-            in_ += damage
-    dps = out / SECONDS
-    ehp = 20.0 * (D * REF_RATE * REF_CRIT) / (in_ / SECONDS)
+def row(cfg, worn):
+    runs = [simulate(cfg, worn, seed) for seed in SEEDS]
+    dps = sum(r[0] for r in runs) / len(runs)
+    ehp = sum(r[1] for r in runs) / len(runs)
     return dps, ehp
 
 
-# ---------------------------------------------------------------- Gambler
-
-def gambler(crit_base=0.2, allin_mult=2.0):
-    rate = 1.6
-    streak = 0.0
-    crit_chance = crit_base
-    out = in_ = 0.0
-    allin_until = 0.0
-    allin_next = 0.0
-    spin_next = 0.0
-    edge_until = 0.0
-    ward_until = 0.0
-    bust_until = 0.0
-
-    out_times = list(hits(rate))
-    in_times = list(hits(REF_RATE))
-    events = [(t, "out") for t in out_times] + [(t, "in") for t in in_times]
-    events.sort()
-    for t, side in events:
-        if t >= allin_next:
-            allin_next = t + 75.0
-            allin_until = t + 15.0
-        if t >= spin_next:
-            spin_next = t + 25.0
-            roll = random.random()
-            if roll < 0.25:
-                edge_until = t + 10.0
-            elif roll < 0.50:
-                ward_until = t + 10.0
-            elif roll < 0.60:
-                edge_until = ward_until = t + 10.0
-            elif roll < 0.70:
-                bust_until = t + 10.0
-        if side == "out":
-            crit = 0.05 + crit_chance
-            roll = random.random()
-            if roll < 0.05:
-                damage = D * 0.5
-                crit_chance = min(0.95, crit_chance + 0.15)
-            elif roll < crit:
-                crit_chance = crit_base
-                mult = allin_mult if t < allin_until else 1.5
-                damage = D * mult
-            else:
-                crit_chance = min(0.95, crit_chance + 0.15)
-                damage = D * 1.0
-            if t < edge_until:
-                damage *= 1.25
-            if t < bust_until:
-                damage *= 0.75
-            out += damage
-        else:
-            armor = 2.0 if t < ward_until else 0.0
-            in_ += D * REF_CRIT * (1.0 - dr(armor, 0.0))
-    dps = out / SECONDS
-    ehp = 20.0 * (D * REF_RATE * REF_CRIT) / (in_ / SECONDS)
-    return dps, ehp
-
-
-def classless():
-    out = in_ = 0.0
-    for t in hits(REF_RATE):
-        out += D * (1.25 if random.random() < 0.10 else 1.0)
-        in_ += D * REF_CRIT
-    dps = out / SECONDS
-    ehp = 20.0 * (D * REF_RATE * REF_CRIT) / (in_ / SECONDS)
-    return dps, ehp
+def configs():
+    rows = {
+        "classless": {"rate": 1.6, "deal": 1.0, "take": 1.0, "armor": 0.0, "tough": 0.0},
+        "juggernaut": {"rate": 1.6 + SWING_PENALTY, "deal": 1.0, "take": 1.0,
+                       "armor": BULWARK_ARMOR, "tough": BULWARK_TOUGH, "momentum": True},
+        "gambler": {"rate": 1.6, "deal": 1.0, "take": 1.0, "armor": 0.0, "tough": 0.0,
+                    "gambler": True, "roulette": True},
+    }
+    g_deal, g_speed, s_armor, s_tough, s_taken = tables()
+    for i, rank in enumerate(RANKS):
+        rows[f"gladius-{rank.lower()}"] = {
+            "rate": 1.6 + g_speed[i], "deal": g_deal[i],
+            "take": GLADIUS_TAKEN, "armor": 0.0, "tough": 0.0}
+        rows[f"scutum-{rank.lower()}"] = {
+            "rate": 1.6, "deal": SCUTUM_DEAL, "take": s_taken[i],
+            "armor": s_armor[i], "tough": s_tough[i]}
+    return rows
 
 
 def main():
-    rows = [
-        ("classless", classless()),
-        ("juggernaut -0.4", juggernaut(-0.4)),
-        ("juggernaut -0.5", juggernaut(-0.5)),
-        ("gladius today", legionary("gladius")),
-        ("gladius take x1.2", legionary("gladius", take=1.2)),
-        ("gladius alacrity +0.1", legionary("gladius", rate=1.7)),
-        ("scutum today", legionary("scutum")),
-        ("gambler today", gambler()),
-        ("gambler 15/1.75", gambler(crit_base=0.15, allin_mult=1.75)),
-    ]
-    # The candidate five: the four class rows with the proposed knob set plus the baseline.
-    candidate = [rows[0], rows[1], rows[4], rows[6], rows[8]]
-    scores = {name: score(dps, ehp) for name, (dps, ehp) in rows}
-    mean = sum(scores[name] for name, _ in candidate) / len(candidate)
-    lo = min(scores[name] for name, _ in candidate)
-    hi = max(scores[name] for name, _ in candidate)
-    print(f"candidate mean {mean:.1f}, band {mean * 0.9:.1f}-{mean * 1.1:.1f}, "
-          f"pairwise max/min {hi / lo:.2f}")
-    print(f"{'row':<28}{'DPS':>7}{'EHP':>7}{'score':>8}{'rel cand mean':>15}")
-    for name, (dps, ehp) in rows:
-        print(f"{name:<28}{dps:>7.2f}{ehp:>7.2f}{scores[name]:>8.1f}{scores[name] / mean:>15.2f}")
+    cfgs = configs()
+    cache = {}
+
+    def get(name, worn):
+        if (name, worn) not in cache:
+            cache[(name, worn)] = row(cfgs[name], worn)
+        return cache[(name, worn)]
+
+    for worn, label in [(0.0, "bare"), (IRON_ARMOR, "iron")]:
+        for judged_rank in (0, 4):
+            rank = RANKS[judged_rank].lower()
+            names = ["classless", "juggernaut", f"gladius-{rank}", f"scutum-{rank}", "gambler"]
+            scored = {n: get(n, worn)[0] * get(n, worn)[1] for n in names}
+            mean = sum(scored.values()) / len(scored)
+            print(f"== {label} (worn armor {worn:g} both sides), {RANKS[judged_rank]} set: "
+                  f"mean {mean:.1f}, band {mean * (1 - BAND):.1f}-{mean * (1 + BAND):.1f} ==")
+            print(f"{'row':<22}{'DPS':>7}{'EHP':>7}{'score':>8}{'rel mean':>9}  verdict")
+            for n in names:
+                dps, ehp = get(n, worn)
+                rel = scored[n] / mean
+                print(f"{n:<22}{dps:>7.2f}{ehp:>7.2f}{scored[n]:>8.1f}{rel:>9.2f}  "
+                      f"{'PASS' if 1 - BAND <= rel <= 1 + BAND else 'FAIL'}")
+            print()
+        # Middle ranks: context only, against the Tiro set mean of this reference.
+        tiro = ["classless", "juggernaut", "gladius-tiro", "scutum-tiro", "gambler"]
+        tiro_mean = sum(get(n, worn)[0] * get(n, worn)[1] for n in tiro) / len(tiro)
+        print(f"-- {label} middle ranks (context, rel to {label} Tiro mean {tiro_mean:.1f}) --")
+        print(f"{'row':<22}{'DPS':>7}{'EHP':>7}{'score':>8}{'rel mean':>9}")
+        for i in (1, 2, 3):
+            for stance in ("gladius", "scutum"):
+                n = f"{stance}-{RANKS[i].lower()}"
+                dps, ehp = get(n, worn)
+                print(f"{n:<22}{dps:>7.2f}{ehp:>7.2f}{dps * ehp:>8.1f}{dps * ehp / tiro_mean:>9.2f}")
+        print()
 
 
 if __name__ == "__main__":

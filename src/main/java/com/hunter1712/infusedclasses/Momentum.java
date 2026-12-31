@@ -25,8 +25,8 @@ public final class Momentum {
 	public static final int GRACE_SECONDS = 5;
 	/** Damage dealt per Momentum stack: a hit feeds the damage it dealt divided by this. */
 	public static final double DAMAGE_PER_STACK = 10.0;
-	/** Deal mult one point buys: +0.5% damage per point, x1.3 at the cap. */
-	public static final double DEAL_PER_STACK = 0.005;
+	/** Deal mult one point buys: +0.55% damage per point, x1.33 at the cap. */
+	public static final double DEAL_PER_STACK = 0.0055;
 	/** Armor one point writes: +0.05 per point, +3 at the cap. */
 	public static final double ARMOR_PER_STACK = 0.05;
 
