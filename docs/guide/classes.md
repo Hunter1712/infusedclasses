@@ -1,14 +1,17 @@
 # Classes
 
-There are three classes. The card in the picker shows every ability with
-its exact numbers. This page explains what each ability does. For points,
-stances, and what is saved, see [Stances and passives](stances-passives.md).
+There are three classes. The card in the picker shows each class's
+abilities with their numbers (for Legionary rank, the starting numbers
+and gates; top-rank numbers are in this guide). This page explains what
+each ability does. For points, stances, and what is saved, see
+[Stances and passives](stances-passives.md).
 
 - A **passive** is always active. You do not press a key for it.
 - An **ability** is active when you press its key. Every class uses the
   one skill key, `V` by default. You can change it in the controls settings.
 - After you use an ability, you wait before you can use it again. This
   wait is a **cooldown**. The status display shows the time left.
+- A **critical hit** is a stronger hit that deals extra damage.
 
 ## Juggernaut
 
@@ -19,10 +22,8 @@ little slower. This is always active. You cannot turn it off.
 
 ### Passive: Momentum (always active)
 
-A points bar, max 60. You gain 1 point per 10 damage your hits deal.
-Every point makes your hits hit harder, gives armor, and stops knockback.
-See [Stances and passives](stances-passives.md) for how it is gained,
-lost, and saved.
+Juggernaut's points bar. See [Stances and passives](stances-passives.md)
+for how it is gained, lost, and saved.
 
 ### Ability: Charge (skill key)
 
@@ -53,29 +54,10 @@ turn off.
 
 ### Rank (Tiro, Miles, Hastatus, Princeps, Centurion)
 
-Your good stance numbers grow with your rank. You start as a **Tiro**. Deal
-melee damage to earn rank points:
-
-- 1 point for every 10 damage you deal. Bonus damage counts too.
-- Damage to monsters and players pays. Damage to animals and other
-  peaceful mobs pays 0.
-
-You become a **Miles** at 50 total points, a **Hastatus** at 100, a
-**Princeps** at 150, and a **Centurion** at 200, and points stop. Each
-rank grows the good numbers by the same step. The bad points never get
-smaller. Rank changes apply at once, even in your current stance. There is no
-message or sound when your rank changes.
-
-If you deal no damage for 30 seconds, you start losing 1 point every
-30 seconds. This can drop your rank. Points do not go down while you
-are logged out. The status display shows your rank and points, for
-example `Miles · 50.0`.
-
-Your rank and points are saved when you log out. Dying or changing class
-starts you back at Tiro with 0 points.
-
-The card in the picker shows the exact number for every rank and stance.
-See [Stances and passives](stances-passives.md) for what is saved.
+Your good stance numbers grow with your rank, from **Tiro** to
+Centurion. The picker card shows the Tiro numbers and the points each
+rank needs. Gates, decay, top-rank numbers, and what is saved: see
+[Stances and passives](stances-passives.md).
 
 ## Gambler
 

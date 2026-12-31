@@ -16,40 +16,38 @@ Player-visible changes in each release, newest first. Writing rules are in
   damage.
 - Charge replaces Offload: spend 15 Momentum to run faster for 6 seconds.
   Ready again after 12 seconds.
-- Legionary now has five ranks: Tiro, Miles, Hastatus, Princeps and
-  Centurion. You earn 1 point per 10 damage dealt. Ranks start at 0, 50,
-  100, 150 and 200 points. Higher rank grows the good stance numbers; the
-  bad points stay the same, so Gladius stays glassy and Scutum stays slow
-  and hits softer.
-- Rank points stay after you log out. Death or changing class resets rank
-  to Tiro, even if you pick Legionary again. After 30 seconds with no
-  damage dealt, you lose 1 point every 30 seconds, and rank can drop.
-  Time logged out does not count.
+- Legionary now has five ranks (Tiro to Centurion), starting at 0, 50,
+  100, 150 and 200 points, earned 1 per 10 damage dealt. Higher rank
+  grows the good stance numbers; the bad points stay the same.
+- Rank points stay after you log out. Death or changing class resets
+  rank to Tiro. After 30 seconds with no damage dealt, you lose
+  1 point every 30 seconds, and rank can drop.
 - Rotate is ready again after 3 seconds instead of 8.
-- Roulette changed. Bust is gone, so no spin makes your hits weaker. New
-  results: Iron Chips makes knockback push you less, and Double Down builds Hot Hand two
-  times faster. Results have new casino names and new chances. Ready again
-  after 20 seconds instead of 25.
+- Roulette changed. Bust is gone, so no spin makes your hits weaker.
+  Ready again after 20 seconds instead of 25.
 - Hits on neutral monsters give no rank points.
 - Rank and points now show next to your stance.
 - Rotate is now only a stance switch. The Impetus and Testudo bonuses when
   it lands are gone.
-- Player text now uses simple English, and class card text no longer says
-  "Press R/V" or "No downside".
-- The class picker is simpler: no tagline under the class name, and no
+- Player text now uses simple English. The guide, the read-me, the store
+  page and in-game text are rewritten for new players. Names and numbers
+  are the same.
+- Class card text is fixed: it no longer says "Press R/V" or "No downside",
+  and hit conditions now say clearly what must happen.
+- The class picker is simpler: no words under the class name, and no
   lines above or below the card.
 - Minecraft 26.4.1 is now the only supported version. Minecraft 1.21.1 and
   26.3 get no fixes. Old jars stay downloadable.
-- Thorns armour no longer earns Momentum, Hot Hand or rank when it hurts
-  someone back, and deals no bonus damage.
+- Thorns armour no longer earns Momentum, Hot Hand or rank, and deals
+  no bonus damage.
 - A falling hit no longer plays the vanilla crit sound when your hit was
   not a crit.
 - Softened hits now give the saved damage back to your bonus shield first,
   then to health.
 - Picking the class you already have now fully resets it, like picking a
   new one.
-- Charge no longer says "Not enough Momentum" when you press it below the
-  price. Your Momentum bar on screen shows the count.
+- Charge no longer says "Not enough Momentum" below the price. The
+  Momentum bar shows the count.
 - You can now close the class picker with Esc.
 
 ## 0.6.1 - 2026-12-29

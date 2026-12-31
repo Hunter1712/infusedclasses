@@ -7,8 +7,9 @@ you spend them, and what is saved when you log out.
   a key for it.
 - A **stance** is a form you switch between. Only the current stance is
   active.
-- The class card in the picker shows the exact numbers. You gain and spend
-  points from the same numbers, so the card and the game always agree.
+- The class card in the picker shows the exact numbers for passives and
+  abilities. For Legionary rank it shows the Tiro numbers and the rank
+  gates; the top-rank numbers are on this page.
 
 ## Momentum (Juggernaut passive)
 
@@ -21,16 +22,14 @@ Momentum is a points bar, from 0 to 60.
 - Every point makes your hits hit harder, gives you armor, and stops
   knockback. At 60 points your hits deal x1.33 damage. Spending points
   loses that bonus until you earn it back.
-- Charge spends 15 points to make you run faster for 6 seconds.
 
 Momentum is **not saved**. It clears when you log out, when you die, and
 when you change class.
 
 ## Bulwark (Juggernaut passive)
 
-Bulwark is always active while you are a Juggernaut. You start with
-+2 armor and +1 toughness, but you walk and swing a little slower. It is
-not earned and it costs nothing. It turns off when you change class.
+Always active for Juggernaut, never earned. See
+[Classes](classes.md) for what it does.
 
 ## Stances (Legionary)
 
@@ -59,9 +58,9 @@ and you can drop a rank.
 The status display shows your rank and points. Dying or changing class
 starts you back at Tiro with 0 points.
 
-The card in the picker shows the exact number for every rank and stance.
-At Centurion, Gladius deals x1.22 damage with +0.45 attack speed, and
-Scutum gives +3 armor and +2 toughness.
+The picker card shows the Tiro numbers and the rank gates, not every
+rank's numbers. At Centurion, Gladius deals x1.22 damage with +0.45
+attack speed, and Scutum gives +3 armor and +2 toughness.
 
 ## Ready-again times (cooldowns)
 
@@ -82,4 +81,4 @@ count, and nothing is spent. Changing class or dying resets all waits.
 Your class choice is saved. A Legionary's rank points are saved too.
 Stances, bonuses, waits, and all other points are not saved. They clear
 when you log out, die, or change class. See
-[classes.md](classes.md) for what each ability does.
+[Classes](classes.md) for what each ability does.

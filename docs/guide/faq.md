@@ -51,8 +51,8 @@ also waits 12 seconds between uses. If you press the skill key during
 the wait, nothing happens.
 
 **Rotate did nothing.**
-Rotate waits 3 seconds between uses. Press the skill key when Rotate
-is ready (no number next to it in the status display).
+Press the skill key when Rotate is ready (no number next to it in the
+status display). Wait times: see [Stances and passives](stances-passives.md).
 
 **Is there one skill key, or two?**
 One. The skill key is Charge for Juggernaut, Rotate for Legionary, and

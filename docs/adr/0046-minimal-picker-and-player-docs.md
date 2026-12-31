@@ -18,9 +18,12 @@ numbers were still stale in the guide and the store listing).
    subtitle and footer lines. The card body lines, title, arrows, dots,
    and Select button stay.
 2. **Player docs point, not repeat.** Each topic has one home in the
-   guide; other pages link to it. Exact rank and Roulette tables leave
-   the guide: the in-game card, generated from the same constants,
-   shows them (ADR-0036). The store listing stays complete on its own.
+   guide; other pages link to it. The exact rank and Roulette tables
+   leave the guide: the in-game card, generated from the same
+   constants, shows the Roulette bands and the abilities' numbers
+   (ADR-0036); for rank it shows only the Tiro row and the gates, so
+   the guide keeps the Centurion endpoints in prose. The store
+   listing stays complete on its own.
 3. **Internal docs sync, not shrink.** Wrong facts are fixed (stale
    `.scratch` statuses, glossary entries for deleted picker elements);
    ADR history and done specs stay.

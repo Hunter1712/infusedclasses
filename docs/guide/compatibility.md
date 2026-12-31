@@ -38,7 +38,7 @@ with the mod.
 
 Your class choice is saved, and so are a Legionary's rank points. All
 other points, stances, bonuses, and waits are not. See
-[stances-passives.md](stances-passives.md) for the full list.
+[Stances and passives](stances-passives.md) for the full list.
 
 It is safe to add this mod to a world you already play. Each player picks
 a class on the next join. If you remove the mod, the saved class choice

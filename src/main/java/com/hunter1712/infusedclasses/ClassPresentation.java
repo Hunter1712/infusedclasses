@@ -56,7 +56,6 @@ public final class ClassPresentation {
 		};
 	}
 
-
 	/**
 	 * Lines shown on the focused card: Passives header plus, per passive, its rules line,
 	 * one per always-on row, the Legionary rank line for a class carrying

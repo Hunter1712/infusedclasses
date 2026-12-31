@@ -11,7 +11,8 @@ Decided by grill-with-docs (2026-12-31); ADR-0046.
   endpoints, dice x1.4 / Hot Hand +8pp to 55%, Momentum x1.33);
   saved-data claims corrected (Legionary rank points persist across
   logout); repeated topics keep one home and link from elsewhere;
-  exact rank/Roulette tables replaced by in-game card pointers.
+  exact rank/Roulette tables removed (card shows Roulette bands and
+  Tiro rank row + gates; guide keeps Centurion endpoints).
   Changelog history kept, draft slimmed. README and store listing
   kept, store text complete alone.
 - Internal docs: facts only — stale `.scratch` statuses, generic
