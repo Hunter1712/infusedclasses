@@ -23,7 +23,7 @@ class BalanceBudgetTest {
 	void legionaryStancesAreFixed() {
 		assertEquals(1.15, RotateAbility.dealMult(RotateAbility.Stance.GLADIUS), 1e-9);
 		assertEquals(0.95, RotateAbility.takeMult(RotateAbility.Stance.SCUTUM), 1e-9);
-		assertEquals(0.90, RotateAbility.dealMult(RotateAbility.Stance.SCUTUM), 1e-9);
+		assertEquals(0.85, RotateAbility.dealMult(RotateAbility.Stance.SCUTUM), 1e-9);
 	}
 
 	@Test
@@ -50,7 +50,7 @@ class BalanceBudgetTest {
 		assertEquals(1.30, RotateAbility.GLADIUS_TAKEN_MULT, 1e-9);
 		assertEquals(0.15, CritRule.crookedDice().critChance(), 1e-9);
 		// The v4 tune (model.py, ranks gone): crit mult x1.3 centers the Gambler
-		// inside the reinstated +/-10% band; Scutum dealt x0.90 is pinned above.
+		// inside the reinstated +/-10% band.
 		assertEquals(1.3, CritRule.crookedDice().critMult(), 1e-9);
 	}
 }

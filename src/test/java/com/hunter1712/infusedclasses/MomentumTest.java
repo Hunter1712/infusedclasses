@@ -77,9 +77,9 @@ class MomentumTest {
 
 	@Test
 	void copySpellsTheEarnsThePayoffAndTheRate() {
-		assertEquals("+0.1 per damage dealt. "
-				+ "At 60: 1.33x damage, +3 armor, +1 knockback resistance. "
-				+ "Decay 1.0/s after 5s.",
+		assertEquals("+1 per 10 damage dealt; "
+				+ "at 60: x1.33 damage, +3 armor, +100% knockback resistance; "
+				+ "-1/s after 5s idle",
 				Momentum.PASSIVE.rulesDesc());
 	}
 }

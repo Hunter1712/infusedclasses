@@ -41,8 +41,8 @@ public final class Bulwark {
 	public static String desc() {
 		return "+" + ConditionalPassive.amount(ARMOR_BONUS) + " armor, +"
 				+ ConditionalPassive.amount(TOUGHNESS_BONUS) + " toughness, "
-				+ ConditionalPassive.amount(MOVE_PENALTY) + " speed, "
-				+ ConditionalPassive.amount(SWING_PENALTY) + " attack speed.";
+				+ ConditionalPassive.signedPercent(MOVE_PENALTY, ConditionalPassive.MOVE_BASE) + " speed, "
+				+ ConditionalPassive.signedPercent(SWING_PENALTY, ConditionalPassive.ATTACK_BASE) + " attack speed";
 	}
 
 	/** The chassis as the definition's always-on row: the name, the copy and the four written rows. No deal mult. */

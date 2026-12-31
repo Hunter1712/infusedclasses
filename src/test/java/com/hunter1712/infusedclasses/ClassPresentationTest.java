@@ -39,9 +39,9 @@ class ClassPresentationTest {
 
 		assertTrue(texts.contains("Momentum \u2014 " + momentum.rulesDesc()));
 		assertEquals(1, texts.stream().filter(t -> t.startsWith("Momentum")).count());
-		assertTrue(texts.stream().anyMatch(t -> t.contains("At " + ConditionalPassive.amount(momentum.maxStacks()) + ":")));
+		assertTrue(texts.stream().anyMatch(t -> t.contains("at " + ConditionalPassive.amount(momentum.maxStacks()) + ":")));
 		assertTrue(texts.stream().anyMatch(t -> t.startsWith("Charge \u2014 ")
-				&& t.contains("Cooldown " + (Lane.CHARGE.cooldownMs() / 1000) + "s")));
+				&& t.contains("cooldown " + (Lane.CHARGE.cooldownMs() / 1000) + "s")));
 		assertFalse(texts.stream().anyMatch(t -> t.contains("Roots")));
 	}
 
@@ -67,10 +67,11 @@ class ClassPresentationTest {
 		List<ClassPresentation.CardLine> lines = ClassPresentation.cardLinesFor(legionary);
 		List<String> texts = lines.stream().map(ClassPresentation.CardLine::text).toList();
 
-		// No flip buffs: the Last Stand line is the only passive-section row, and the one
+		// No flip buffs: Last Stand and Morale are two passive-section rows, and the one
 		// active sits under Abilities as a pressed key.
 		assertFalse(texts.contains("No passive abilities"));
-		assertTrue(texts.stream().anyMatch(t -> t.startsWith("Last Stand \u2014 ")));
+		assertTrue(texts.contains("Last Stand \u2014 " + LastStand.desc()));
+		assertTrue(texts.contains("Morale \u2014 " + Morale.desc()));
 		assertTrue(texts.stream().anyMatch(t -> t.startsWith("Rotate \u2014 ")));
 		assertFalse(texts.stream().anyMatch(t -> t.startsWith("Impetus")));
 		assertFalse(texts.stream().anyMatch(t -> t.startsWith("Testudo")));

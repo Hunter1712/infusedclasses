@@ -113,7 +113,7 @@ _Avoid_: message, notification, cooldown echo
 The decision of what a conditional passive's picker copy says, generated from its own numbers so it
 cannot drift from behaviour. A bar draws as its one rules line — name plus short fragments only:
 the earn rate, the payoff at cap (which names the cap) and the decay rate
-(`+0.1 per damage dealt. At 60: 1.33x damage, +3 armor, +1 knockback resistance. Decay 1.0/s after 5s.`).
+(`+1 per 10 damage dealt; at 60: x1.33 damage, +3 armor, +100% knockback resistance; -1/s after 5s idle`).
 The killing-blow pool (`DamagePool`) saves a victim's health plus absorption pre-hit; the melee
 plan spends it as the lethal basis (ADR-0038).
 Copy stays short on purpose: fragments with numbers, no explaining sentences; every active desc
@@ -271,7 +271,7 @@ _Avoid_: execute, heal button, second ability
 
 **Legionary** (`ClassRegistry`):
 The second playable class: `infusedclasses:legionary`, display `Legionary`,
-accent bronze `0xFFB87333`, active Rotate, passive Last Stand (see below). It carries no
+accent bronze `0xFFB87333`, active Rotate, passives Last Stand and Morale (see below). It carries no
 conditional passives and no flip buffs: its stances are fixed-number auras on the runtime,
 not stacks, and the play lives in the stance toggle, the save and Morale. Every Legionary
 enters in `Scutum`.
@@ -287,7 +287,7 @@ _Avoid_: dps stance, sword form
 The Legionary's plate stance and the default (ADR-0047, fixed numbers, no ranks): `armor` +2
 (`infusedclasses:scutum_plate`), `armor_toughness` +1 (`infusedclasses:scutum_toughness`),
 taken x0.95. The downsides: `movement_speed` -0.015 flat (`infusedclasses:scutum_weight`)
-and dealt x0.90. Plate reads as plate.
+and dealt x0.85. Plate reads as plate.
 _Avoid_: tank stance, shield form
 
 **Last Stand** (`LastStand`, `LastStandSave`):
@@ -301,19 +301,19 @@ is swallowed whole, since it belongs to the hit the save already answered). A fi
 announces `Last Stand!` gold with the cast sound. The save is transient: ready on a fresh
 runtime, so death, respawn, relog and class change all re-arm it; the HUD row shows the
 re-arm seconds while counting (dim and numberless when ready, lane-style). Morale (below)
-is the other half of the passive. The old five-rank climb is deleted whole (ADR-0047):
+is its own passive now, split from the save (ADR-0048). The old five-rank climb is deleted whole (ADR-0047):
 saved `LegionaryRankPoints` totals are abandoned unread, no migration.
 _Avoid_: second life, cheat death, revive
 
-**Morale** (`LastStand`, stamped by `MeleePlan`):
-The kill window inside Last Stand (ADR-0047): a melee killing blow on a player or hostile
+**Morale** (`Morale`, stamped by `MeleePlan`):
+The Legionary's kill passive, split from Last Stand (ADR-0048): a melee killing blow on a player or hostile
 monster (the old rank-paying shapes: `Enemy` minus `NeutralMob`, plus players) stamps 5
 seconds of small-all — melee dealt x1.10 (read by the melee plan, never a written row),
 `armor` +1 (`infusedclasses:morale_plate`), `movement_speed` +0.01
 (`infusedclasses:morale_speed`), `attack_speed` +0.1 (`infusedclasses:morale_swing`) —
 refreshed by the next kill, never stacked stronger. Written through its own `WindowFamily`
-marked by Rotate, so a class switch sweeps it like any family. Morale draws on the HUD as
-the Last Stand row's dotted rider (`Last Stand 42s · Morale 4s`).
+marked by Rotate, so a class switch sweeps it like any family. Morale draws on the HUD on its
+own row (`Morale 4s`), beside Last Stand's own row.
 _Avoid_: berserk, bloodlust, buff window
 **Rotate** (`RotateAbility`):
 The Legionary's stance toggle: flips `Gladius`/`Scutum` any time off the
@@ -343,15 +343,14 @@ _Avoid_: casino class, luck build
 
 **Roulette** (`RouletteAbility`):
 The Gambler's free spin, 20s lane (ADR-0044): one roll over seven casino
-bands — High Roller ×1.3 damage (18%), Bodyguard +3 armor (18%), Cash Out
-+0.03 speed (18%), Iron Chips +0.5 knockback resistance (18%), Double Down
-×2 Hot Hand gain (18%), Jackpot ×1.3 damage, +3 armor and +0.03 speed
-(5%), Zero (5%) — the effects last 10s, and nothing touches HP. No band
+bands — High Roller ×1.3 damage (19%), Bodyguard +3 armor (19%), Cash Out
++0.03 speed (19%), Iron Chips +0.5 knockback resistance (19%), Double Down
+×2 Hot Hand gain (19%), Jackpot every buff above together (1%), Zero (4%) — the effects last 10s, and nothing touches HP. No band
 weakens the spinner; Bust is deleted. Fired spins announce their outcome;
 rejects arm nothing. Bodyguard, Cash Out and Iron Chips stat the player
 through the window-modifier path; High Roller and Jackpot deal mults and
-Double Down's gain are read by the melee plan. Jackpot is the one
-multi-stat band; every other band touches one thing.
+Double Down and Jackpot's gain are read by the melee plan. Jackpot is every
+buff at once, at 1%.
 _Avoid_: wheel button, gamble skill
 
 **All In** (`AllInAbility`):
@@ -619,7 +618,7 @@ _Avoid_: format, theme
 **Card lines** (`ClassPresentation.cardLinesFor`):
 The detail lines a focused card shows. A class shows a `Passives` header plus one
 name-plus-description rules line per passive,
-then one per always-on row, the generated `Last Stand` line for a class carrying Rotate
+then one per always-on row, the generated `Last Stand` and `Morale` lines for a class carrying Rotate
 plus the generated `Crooked Dice` and `Hot Hand` lines for a class carrying dice,
 or the
 header plus `No passives yet` when it has none, and an `Actives` header plus one
@@ -707,7 +706,7 @@ _Avoid_: card widget, draw helper
 The one thing on screen that shows class state: a vertical text stack anchored to the left
 screen edge, the block vertically centred. One row per chip family — the Legionary's stance,
 the one skill lane, then the state rows (Momentum, Hot Hand; counts show one decimal; the
-Legionary's Last Stand row when its save counts or Morale lives) — with the anchored
+Legionary's Last Stand row when its save counts, Morale's own row while it lives) — with the anchored
 chip's name first and its number after it, and riders after the number as dotted counts. The
 names are the glossary's own nouns in Title Case, never keys. Countdowns are whole seconds,
 rounded up, so a live chip never reads zero; a ready lane draws dim with no number, and the
@@ -722,8 +721,7 @@ _Avoid_: strip, overlay, widget
 A chip that draws on its lane's row after the lane's number: a window that rides
 its ability rather than owning a row. Riders are bare dotted counts — `Charge 12s · 6s`; one
 window per lane, so the number needs no word — with one exception: the Roulette outcome keeps
-its band word (`· Jackpot 8s`) because which band spun is the information. Morale keeps its
-word too (`Last Stand 42s · Morale 4s`): a shared word, not a number anyone can infer. There are no
+its band word (`· Jackpot 8s`) because which band spun is the information. There are no
 badges and no `+` marker: the `IMP`/`TES`/`AEQ`/`ALL` vocabulary retired with ADR-0021, and
 the Charge window's count reads the same spent or loaded. A Zero outcome draws no rider at all.
 _Avoid_: window chip, badge

@@ -77,6 +77,7 @@ public final class ClassPresentation {
 			}
 			if (def.hasAbility(ClassRegistry.ROTATE_ABILITY)) {
 				lines.add(new CardLine(LastStand.NAME, LastStand.desc(), LineKind.PASSIVE, accent));
+				lines.add(new CardLine(Morale.NAME, Morale.desc(), LineKind.PASSIVE, accent));
 			}
 			if (def.critRule().hasDice()) {
 				lines.add(new CardLine(CritRule.CROOKED_DICE, def.critRule().crookedDiceDesc(), LineKind.PASSIVE, accent));

@@ -74,10 +74,10 @@ public final class Momentum {
 
 	/** Picker copy for the per-point payoff, generated from the numbers so it cannot drift from behaviour. */
 	static String payoffDesc() {
-		return "At " + ConditionalPassive.amount(MAX_STACKS) + ": "
-				+ ConditionalPassive.amount(rounded(dealMult(MAX_STACKS))) + "x damage, +"
+		return "at " + ConditionalPassive.amount(MAX_STACKS) + ": x"
+				+ ConditionalPassive.amount(rounded(dealMult(MAX_STACKS))) + " damage, +"
 				+ ConditionalPassive.amount(rounded(MAX_STACKS * ARMOR_PER_STACK)) + " armor, +"
-				+ ConditionalPassive.amount(KNOCKBACK_MAX) + " knockback resistance.";
+				+ ConditionalPassive.amount(KNOCKBACK_MAX * 100) + "% knockback resistance";
 	}
 
 	/** Copy numbers rounded to cents: 60 * 0.05 must read as 3, not 3.0000000000000004. */

@@ -38,10 +38,12 @@ stances, and it fires before a held totem. Falling into the void and the
 the status display shows the time left. Dying, logging out, or changing
 class makes it ready again at once.
 
+## Morale (Legionary passive)
+
 Your melee killing blows on players and hostile monsters raise Morale
 for 5 seconds: x1.10 melee damage, a little faster on foot and faster
 swings, +1 armor. Animals and neutral monsters do not count. A new kill
-refreshes the timer, and the status display shows it after a dot.
+refreshes the timer, and the status display shows its own row.
 
 ## Stances (Legionary)
 
@@ -60,7 +62,7 @@ off.
 
 Stance numbers never change. Gladius deals x1.15 damage with +0.2 swing
 speed, and takes x1.30 damage. Scutum gives +2 armor and +1 toughness,
-takes x0.95 damage, deals x0.90 damage, and walks a little slower.
+takes x0.95 damage, deals x0.85 damage, and walks a little slower.
 
 ## Ready-again times (cooldowns)
 

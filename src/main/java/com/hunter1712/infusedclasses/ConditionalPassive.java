@@ -31,6 +31,9 @@ public record ConditionalPassive(
 ) {
 	/** The one decay rate every decaying count bleeds at past its grace (ADR-0037). */
 	public static final double DECAY_PER_SECOND = 1.0;
+	/** Vanilla player bases for % card copy (Player.createAttributes, 26.4.1): flat modifiers are ADD_VALUE, so an amount is that share of the base. */
+	static final double MOVE_BASE = 0.1;
+	static final double ATTACK_BASE = 4.0;
 
 	/** A bar that writes no attribute rows, for passives that only carry semantics. */
 	public ConditionalPassive(String name, List<Earn> earns, double maxStacks, int graceSeconds) {
@@ -60,22 +63,42 @@ public record ConditionalPassive(
 		return 0;
 	}
 
-	/** The rules copy: earns, the payoff sentence, cap and bleed rate. Generated from the numbers so it cannot drift from behaviour. */
+	/** The rules copy: earns, the payoff fragment, cap and bleed rate, as `;`-separated fragments. Generated from the numbers so it cannot drift from behaviour. */
 	public String rulesDesc() {
 		StringBuilder copy = new StringBuilder();
 		for (Earn earn : earns) {
-			// Gain by damage dealt (ADR-0038): the earn amount is stacks per point of damage.
-			copy.append("+").append(amount(earn.stacks())).append(" per damage dealt. ");
+			copy.append(earnCopy(earn)).append("; ");
 		}
 		if (payoff.isPresent()) {
-			// The payoff names the cap ("At 60: ..."), so a separate Max line would repeat it.
-			copy.append(payoff.get()).append(" ");
+			// The payoff names the cap ("at 60: ..."), so a separate max fragment would repeat it.
+			copy.append(payoff.get());
 		} else {
-			copy.append("Max ").append(amount(maxStacks)).append(". ");
+			copy.append("max ").append(amount(maxStacks));
 		}
-		copy.append("Decay ").append(oneDecimal(DECAY_PER_SECOND))
-				.append("/s after ").append(graceSeconds).append("s.");
+		copy.append("; ").append(decayTail(graceSeconds));
 		return copy.toString();
+	}
+
+	/** Earn fragment: a whole-number reciprocal reads "+1 per 10 damage dealt", else the rate itself. */
+	private static String earnCopy(Earn earn) {
+		if (earn.stacks() > 0 && earn.stacks() < 1) {
+			double per = 1.0 / earn.stacks();
+			if (Math.abs(per - Math.rint(per)) < 1e-9) {
+				return "+1 per " + amount(per) + " damage dealt";
+			}
+		}
+		return "+" + amount(earn.stacks()) + " per damage dealt";
+	}
+
+	/** A flat attribute amount as a signed share of its base: +0.02 speed reads "+20%". */
+	static String signedPercent(double value, double base) {
+		double pct = Math.round(value / base * 1000.0) / 10.0;
+		return (pct > 0 ? "+" : "") + amount(pct) + "%";
+	}
+
+	/** The one decay tail every decaying bar spells the same way. */
+	static String decayTail(int graceSeconds) {
+		return "-" + amount(DECAY_PER_SECOND) + "/s after " + graceSeconds + "s idle";
 	}
 
 	/** Whole numbers read as "1", not "1.0", so the copy matches the game. */

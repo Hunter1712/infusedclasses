@@ -34,15 +34,15 @@ class WindowFamilyTest {
 	@Test
 	void moraleWantsItsRowsOnlyWhileLive() {
 		PlayerRuntime runtime = new PlayerRuntime();
-		WindowFamily family = LastStand.windowFamily();
+		WindowFamily family = Morale.windowFamily();
 
 		assertEquals(ClassRegistry.ROTATE_ABILITY, family.marker());
 		assertEquals(List.of(), family.wanted().apply(runtime.state(0)));
 
 		runtime.stampMorale(0);
-		assertEquals(LastStand.moraleRows(), family.wanted().apply(runtime.state(0)));
-		assertEquals(LastStand.moraleRows(), family.wanted().apply(runtime.state(LastStand.MORALE_MS - 1)));
-		assertEquals(List.of(), family.wanted().apply(runtime.state(LastStand.MORALE_MS)));
+		assertEquals(Morale.rows(), family.wanted().apply(runtime.state(0)));
+		assertEquals(Morale.rows(), family.wanted().apply(runtime.state(Morale.WINDOW_MS - 1)));
+		assertEquals(List.of(), family.wanted().apply(runtime.state(Morale.WINDOW_MS)));
 	}
 
 	@Test

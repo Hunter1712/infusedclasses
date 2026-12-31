@@ -163,28 +163,28 @@ class StatusHudTest {
 	}
 
 	@Test
-	void lastStandRowShowsRearmAndMoraleRider() {
+	void lastStandAndMoraleRowsEachShowTheirOwnCount() {
 		Snap snap = new Snap();
 		snap.classId = LEGIONARY;
 		snap.lastStandRemaining = 42_000;
 		snap.moraleRemaining = 4_000;
 
-		// Last Stand row: re-arm seconds, Morale riding after a dot.
+		// Two passives, two rows: Last Stand with its re-arm seconds, Morale with its own.
 		assertEquals(new StatusHud.Chip(LastStand.NAME, "42s", true, false), chip(snap.build(), 2, 0));
-		assertEquals(rider("Morale", "4s"), chip(snap.build(), 2, 1));
+		assertEquals(new StatusHud.Chip(Morale.NAME, "4s", true, false), chip(snap.build(), 3, 0));
 		// Elapsed counts both down.
 		assertEquals("41s", rows(snap.build(), 1_000).get(2).chips().get(0).value());
-		assertEquals(rider("Morale", "3s"), rows(snap.build(), 1_000).get(2).chips().get(1));
+		assertEquals(new StatusHud.Chip(Morale.NAME, "3s", true, false), rows(snap.build(), 1_000).get(3).chips().get(0));
 
-		// Ready with no Morale: no row at all (the save is ready, nothing to show).
+		// Ready with no Morale: neither row draws (the save is ready, nothing to show).
 		snap.lastStandRemaining = 0;
 		snap.moraleRemaining = 0;
 		assertEquals(2, rows(snap.build(), 0).size());
 
-		// Morale alone still draws the row, dim name with no re-arm number.
+		// Morale alone draws its own row only.
 		snap.moraleRemaining = 3_000;
-		assertEquals(new StatusHud.Chip(LastStand.NAME, "", false, false), chip(snap.build(), 2, 0));
-		assertEquals(rider("Morale", "3s"), chip(snap.build(), 2, 1));
+		assertEquals(3, rows(snap.build(), 0).size());
+		assertEquals(new StatusHud.Chip(Morale.NAME, "3s", true, false), chip(snap.build(), 2, 0));
 	}
 
 	@Test

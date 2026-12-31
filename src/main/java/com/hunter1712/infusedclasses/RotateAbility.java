@@ -55,8 +55,8 @@ public final class RotateAbility {
 	public static final double SCUTUM_TOUGHNESS = 1.0;
 	/** Scutum upside: melee taken x0.95. */
 	public static final double SCUTUM_TAKEN_MULT = 0.95;
-	/** Scutum downside: melee dealt x0.90, plate reads as plate. */
-	public static final double SCUTUM_DEAL_MULT = 0.90;
+	/** Scutum downside: melee dealt x0.85, plate reads as plate. */
+	public static final double SCUTUM_DEAL_MULT = 0.85;
 	/** Scutum downside: slower, flat -0.015 move speed. */
 	public static final double SCUTUM_WEIGHT = -0.015;
 
@@ -117,19 +117,21 @@ public final class RotateAbility {
 
 	/** Picker copy for the toggle, generated from the numbers so it cannot drift from behaviour. */
 	public static String desc() {
-		return "Switch stance. Cooldown " + (Lane.ROTATE.cooldownMs() / 1000) + "s.";
+		return "switch stance; cooldown " + (Lane.ROTATE.cooldownMs() / 1000) + "s";
 	}
 
-	/** One picker row per stance, generated from the fixed numbers. */
+	/** One picker row per stance, generated from the fixed numbers, in the cards' one stat order. */
 	public static List<String[]> stanceRows() {
 		return List.of(
-				new String[]{"Gladius", ConditionalPassive.amount(GLADIUS_DEAL) + "x damage, +"
-						+ ConditionalPassive.amount(GLADIUS_SPEED)
-						+ " attack speed. Damage taken " + ConditionalPassive.amount(GLADIUS_TAKEN_MULT) + "x."},
-				new String[]{"Scutum", "+" + ConditionalPassive.amount(SCUTUM_ARMOR)
-						+ " armor, +" + ConditionalPassive.amount(SCUTUM_TOUGHNESS)
-						+ " toughness. Damage dealt " + ConditionalPassive.amount(SCUTUM_DEAL_MULT)
-						+ "x, speed " + ConditionalPassive.amount(SCUTUM_WEIGHT) + "."});
+				new String[]{"Gladius", "x" + ConditionalPassive.amount(GLADIUS_DEAL) + " damage, x"
+						+ ConditionalPassive.amount(GLADIUS_TAKEN_MULT) + " damage taken, "
+						+ ConditionalPassive.signedPercent(GLADIUS_SPEED, ConditionalPassive.ATTACK_BASE)
+						+ " attack speed"},
+				new String[]{"Scutum", "x" + ConditionalPassive.amount(SCUTUM_DEAL_MULT) + " damage, x"
+						+ ConditionalPassive.amount(SCUTUM_TAKEN_MULT) + " damage taken, +"
+						+ ConditionalPassive.amount(SCUTUM_ARMOR) + " armor, +"
+						+ ConditionalPassive.amount(SCUTUM_TOUGHNESS) + " toughness, "
+						+ ConditionalPassive.signedPercent(SCUTUM_WEIGHT, ConditionalPassive.MOVE_BASE) + " speed"});
 	}
 
 	/**

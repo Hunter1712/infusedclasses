@@ -187,3 +187,28 @@ at the tune above: Juggernaut 182.8 bare / 226.2 iron; 5 fails at 243.1 /
 266.2). The bar earns ~12 stacks per 12s lane bare, so costs above income
 keep it draining below cap while lower costs pin it at cap — 10 is the
 highest passing cost, and the table above is priced at it.
+
+## Budget model v5 (2026-12-31, ADR-0048)
+
+Owner's round: Jackpot at 1% carrying every buff, the five win bands at
+19% each and Zero at 4%; Last Stand split into the save and Morale. Morale
+is priced for the first time (flat +10% DPS on both stance rows — the
+kill-chain upper bound; a 20–100 HP target sim showed +4–10%). The wheel
+change alone nets out (Gambler 209.4 → 208.2 bare). With Morale priced,
+only Scutum iron failed (1.14); one notch at the owner's pick fixed it:
+Scutum dealt x0.90 → x0.85 (iron 1.09, bare 0.95). Everything else stands.
+
+Bare (mean 207.4, band 186.6–228.1):
+
+| class | DPS | EHP | score | rel mean |
+|---|---|---|---|---|
+| classless | 9.83 | 20.0 | 196.7 | 0.95 PASS |
+| Juggernaut | 10.36 | 21.2 | 219.7 | 1.06 PASS |
+| Gladius | 13.99 | 15.4 | 215.5 | 1.04 PASS |
+| Scutum | 9.19 | 21.4 | 196.8 | 0.95 PASS |
+| Gambler | 10.38 | 20.1 | 208.2 | 1.00 PASS |
+
+Iron (15 both sides; mean 215.7, band 194.2–237.3):
+classless 196.7 (0.91 PASS), Juggernaut 220.8 (1.02 PASS), Gladius 215.5
+(1.00 PASS), Scutum 236.0 (1.09 PASS), Gambler 209.7 (0.97 PASS). All 10
+judged rows PASS at ±10%; worst deviation 9% (Scutum iron).

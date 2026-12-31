@@ -59,6 +59,8 @@ for next time. Falling into the void and the `/kill` command still kill
 you. The save comes back after 60 seconds. Dying, logging out, or
 changing class makes it ready again at once.
 
+### Passive: Morale (always active)
+
 Your melee killing blows raise Morale for 5 seconds: x1.10 damage, a
 little faster on foot and faster swings, +1 armor. A new kill refreshes
 the timer. Players and hostile monsters count. Animals do not.
@@ -66,7 +68,7 @@ the timer. Players and hostile monsters count. Animals do not.
 ### Stance numbers
 
 Gladius: x1.15 damage, +0.2 swing speed. You take x1.30 damage.
-Scutum: +2 armor, +1 toughness, you take x0.95 damage. You deal x0.90
+Scutum: +2 armor, +1 toughness, you take x0.95 damage. You deal x0.85
 damage and walk a little slower.
 
 ## Gambler

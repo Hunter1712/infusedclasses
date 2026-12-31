@@ -9,9 +9,12 @@ Same method as v3, current rules (ADR-0041..0047): offense and defense on one
   Momentum (1 + stacks x0.0055 deal, +0.05 armor/pt, fed 1 per 10 damage
   dealt, cap 60), Charge spends 10 on its 12s lane. No Onslaught/Offload.
 - Legionary: ranks deleted (ADR-0047); Gladius and Scutum are single fixed
-  rows (no Tiro/Centurion sets). Last Stand's lethal save and Morale's
-  kill buff are unpriced here: the dummy never dies, so no kill chain and
-  no lethal hit ever fires (same bucket as speed/knockback below).
+  rows (no Tiro/Centurion sets). Last Stand's lethal save is unpriced here
+  (the dummy never lands a lethal hit). Morale (its own passive now) is priced
+  as a flat +10% DPS on both stance rows: its 5s window refreshes on every
+  melee kill, and a kill-chain sim at 20-100 HP targets showed +4-10% DPS
+  (+10% whenever the fight never pauses 5s) — the upper bound. Speed and
+  knockback stay unpriced (the dummy does not move).
 - Gambler: Crooked Dice (15% crit x1.3, 5% betrayal x0.5, Hot Hand +8pp per
   point, points by damage dealt, cap 5 pts / 55% band, crit resets),
   Roulette 20s lane, seven casino bands. No All In/Bust.
@@ -77,7 +80,8 @@ GLADIUS_TAKEN = 1.30
 SCUTUM_ARMOR = 2.0
 SCUTUM_TOUGH = 1.0
 SCUTUM_TAKEN = 0.95
-SCUTUM_DEAL = 0.90
+SCUTUM_DEAL = 0.85
+MORALE_DPS = 1.10             # Morale kill-chain upper bound (see docstring)
 
 
 def dr(armor, toughness, damage):
@@ -131,11 +135,12 @@ def simulate(cfg, worn, seed):
             wheel_until = t + WHEEL_WINDOW
             wheel_deal, wheel_armor, wheel_hh = 1.0, 0.0, 1.0
             roll = rng.random()
-            if roll < 0.18 or 0.90 <= roll < 0.95:        # High Roller / Jackpot
+            jackpot = 0.95 <= roll < 0.96                  # Jackpot: every buff
+            if roll < 0.19 or jackpot:                     # High Roller / Jackpot
                 wheel_deal = WHEEL_DEAL_MULT
-            if 0.18 <= roll < 0.36 or 0.90 <= roll < 0.95:  # Bodyguard / Jackpot
+            if 0.19 <= roll < 0.38 or jackpot:             # Bodyguard / Jackpot
                 wheel_armor = WHEEL_ARMOR
-            if 0.72 <= roll < 0.90:                        # Double Down
+            if 0.76 <= roll < 0.95 or jackpot:             # Double Down / Jackpot
                 wheel_hh = HH_GAIN
             # Cash Out / Iron Chips: speed/knockback, unpriced. Zero: nothing.
 
@@ -146,6 +151,8 @@ def simulate(cfg, worn, seed):
 
         if side == 0:  # outgoing hit on the dummy: landed base x combined mult
             combined = cfg["deal"] * live_deal
+            if cfg.get("morale"):
+                combined *= MORALE_DPS       # kill-chain upper bound (docstring)
             if cfg.get("momentum"):
                 combined *= momentum_mult(stacks)
             bump = False
@@ -201,10 +208,10 @@ def configs():
     }
     rows["gladius"] = {
         "rate": 1.6 + GLADIUS_SPEED, "deal": GLADIUS_DEAL,
-        "take": GLADIUS_TAKEN, "armor": 0.0, "tough": 0.0}
+        "take": GLADIUS_TAKEN, "armor": 0.0, "tough": 0.0, "morale": True}
     rows["scutum"] = {
         "rate": 1.6, "deal": SCUTUM_DEAL, "take": SCUTUM_TAKEN,
-        "armor": SCUTUM_ARMOR, "tough": SCUTUM_TOUGH}
+        "armor": SCUTUM_ARMOR, "tough": SCUTUM_TOUGH, "morale": True}
     return rows
 
 

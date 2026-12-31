@@ -37,9 +37,9 @@ public final class ChargeAbility {
 
 	/** Picker copy, generated from the numbers so it cannot drift from behaviour. */
 	public static String desc() {
-		return "Spend " + ConditionalPassive.amount(COST_STACKS) + " Momentum: +"
-				+ ConditionalPassive.amount(SPEED_BONUS) + " speed for " + (WINDOW_TICKS / 20)
-				+ "s. Cooldown " + (Lane.CHARGE.cooldownMs() / 1000) + "s.";
+		return "cost " + ConditionalPassive.amount(COST_STACKS) + " Momentum; "
+				+ ConditionalPassive.signedPercent(SPEED_BONUS, ConditionalPassive.MOVE_BASE) + " speed for "
+				+ (WINDOW_TICKS / 20) + "s; cooldown " + (Lane.CHARGE.cooldownMs() / 1000) + "s";
 	}
 
 	/**

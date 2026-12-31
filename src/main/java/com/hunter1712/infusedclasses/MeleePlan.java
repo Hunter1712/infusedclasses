@@ -101,7 +101,7 @@ public final class MeleePlan {
 		double momentumDeal = bar == Momentum.PASSIVE && atkRuntime != null
 				? Momentum.dealMult(atkRuntime.stacks(bar)) : 1.0;
 		double deal = chassisDeal(atkDef) * momentumDeal * stanceDeal(atkDef, state)
-				* RouletteAbility.dealMult(state) * LastStand.dealMult(state);
+				* RouletteAbility.dealMult(state) * Morale.dealMult(state);
 		double take = victimDef == null || victimRuntime == null ? 1.0 : takeFor(victimDef, victimRuntime, now);
 		CritRule rule = atkDef == null ? CritRule.universal() : atkDef.critRule();
 		CritRoll.Result dice = CritRoll.roll(rule, state == null ? 0.0 : state.hotHand(), roll);

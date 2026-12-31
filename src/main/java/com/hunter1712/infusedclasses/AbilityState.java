@@ -89,7 +89,7 @@ final class AbilityState {
 
 	/** Raises Morale: live for its window from {@code now}; a fresh kill refreshes it. */
 	void stampMorale(long now) {
-		moraleUntil = now + LastStand.MORALE_MS;
+		moraleUntil = now + Morale.WINDOW_MS;
 	}
 
 	/** Millis of Morale left at {@code now}, 0 when it has run out. */

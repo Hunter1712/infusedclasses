@@ -56,7 +56,7 @@ class MeleePlanTest {
 				PlayerRuntime scutum = inStanceAt(RotateAbility.Stance.SCUTUM);
 		PlayerRuntime gladius = inStanceAt(RotateAbility.Stance.GLADIUS);
 
-		assertEquals(0.90, dealOf(legionary(), scutum, 0));
+		assertEquals(0.85, dealOf(legionary(), scutum, 0));
 		assertEquals(1.15, dealOf(legionary(), gladius, 10_000));
 		assertEquals(1.0, dealOf(juggernaut(), scutum, 0));
 		assertEquals(1.0, dealOf(null, scutum, 0));
@@ -118,7 +118,7 @@ class MeleePlanTest {
 		assertEquals(1.15, RotateAbility.dealMult(RotateAbility.Stance.GLADIUS), 1e-9);
 		assertEquals(0.2, RotateAbility.auraFor(RotateAbility.Stance.GLADIUS).get(0).amount(), 1e-9);
 		assertEquals(1.30, RotateAbility.takeMult(RotateAbility.Stance.GLADIUS), 1e-9);
-		assertEquals(0.90, RotateAbility.dealMult(RotateAbility.Stance.SCUTUM), 1e-9);
+		assertEquals(0.85, RotateAbility.dealMult(RotateAbility.Stance.SCUTUM), 1e-9);
 		assertEquals(0.95, RotateAbility.takeMult(RotateAbility.Stance.SCUTUM), 1e-9);
 
 		var scutum = RotateAbility.auraFor(RotateAbility.Stance.SCUTUM);
@@ -136,10 +136,10 @@ class MeleePlanTest {
 
 		// A lethal hit on a paying victim stamps Morale: deal rises x1.10 in Gladius.
 		MeleePlan.resolve(legionary(), runtime, null, null, 4.0, true, 0, 0.5F, true);
-		assertEquals(LastStand.MORALE_MS, runtime.state(0).moraleRemainingMs());
-		assertEquals(1.15 * LastStand.MORALE_DEAL_MULT, dealOf(legionary(), runtime, 0), 1e-9);
+		assertEquals(Morale.WINDOW_MS, runtime.state(0).moraleRemainingMs());
+		assertEquals(1.15 * Morale.DEAL_MULT, dealOf(legionary(), runtime, 0), 1e-9);
 		// And it expires with the window.
-		assertEquals(1.15, dealOf(legionary(), runtime, LastStand.MORALE_MS), 1e-9);
+		assertEquals(1.15, dealOf(legionary(), runtime, Morale.WINDOW_MS), 1e-9);
 
 		// A lethal hit on a free victim stamps nothing.
 		PlayerRuntime free = inStanceAt(RotateAbility.Stance.GLADIUS);
@@ -209,9 +209,9 @@ class MeleePlanTest {
 
 		MeleePlan.HitPlan plan = MeleePlan.planHit(legionary(), scutum, null, null, 1.0, false, 0, 0.05F);
 
-		// Scutum x0.90 combined with the x1.25 crit: the mults multiply, none replaces another.
-		assertEquals(0.90, plan.deal(), 1e-9);
-		assertEquals(0.90 * 1.25, plan.combined(), 1e-9);
+		// Scutum x0.85 combined with the x1.25 crit: the mults multiply, none replaces another.
+		assertEquals(0.85, plan.deal(), 1e-9);
+		assertEquals(0.85 * 1.25, plan.combined(), 1e-9);
 	}
 
 	@Test

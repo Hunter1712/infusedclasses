@@ -45,18 +45,17 @@ public record CritRule(double critChance, double critMult, double betrayalChance
 
 	/** Crooked Dice card line, generated from the bands so copy cannot drift from the roll. */
 	public String crookedDiceDesc() {
-		return percent(critChance) + " crit chance, " + ConditionalPassive.amount(critMult)
-				+ "x damage. " + percent(betrayalChance) + " weak-hit chance, "
-				+ ConditionalPassive.amount(betrayalMult) + "x damage.";
+		return percent(critChance) + " crit (x" + ConditionalPassive.amount(critMult)
+				+ " damage); " + percent(betrayalChance) + " weak hit (x"
+				+ ConditionalPassive.amount(betrayalMult) + " damage)";
 	}
 
 	/** Hot Hand card line, generated from the step, the cap and the shared decay rate. */
 	public String hotHandDesc() {
 		return "+1 per " + ConditionalPassive.amount(DAMAGE_PER_POINT)
-				+ " damage on non-crit hits. +" + percent(hotHandStep) + " crit chance per point, max "
-				+ percent(CritRoll.CRIT_CAP) + ". Crit: reset to 0. Decay "
-				+ ConditionalPassive.oneDecimal(ConditionalPassive.DECAY_PER_SECOND)
-				+ "/s after " + (HOT_HAND_GRACE_MS / 1000) + "s.";
+				+ " damage on non-crit hit; +" + percent(hotHandStep) + " crit chance per point, max "
+				+ percent(CritRoll.CRIT_CAP) + "; crit resets to 0; "
+				+ ConditionalPassive.decayTail((int) (HOT_HAND_GRACE_MS / 1000));
 	}
 
 	/** Whole percentages read as the picker says them: 0.15 reads "15%". */

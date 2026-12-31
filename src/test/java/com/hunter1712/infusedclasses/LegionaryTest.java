@@ -36,16 +36,17 @@ class LegionaryTest {
 				.map(ClassPresentation.CardLine::text).toList();
 		String copy = String.join("\n", lines);
 
-		assertTrue(copy.contains("Cooldown " + (Lane.ROTATE.cooldownMs() / 1000) + "s"));
+		assertTrue(copy.contains("cooldown " + (Lane.ROTATE.cooldownMs() / 1000) + "s"));
 		assertFalse(copy.contains("switch to Gladius"));
 		assertFalse(copy.contains("switch to Scutum"));
 		assertFalse(copy.contains("next hit"));
 		// The Last Stand line and the fixed stance numbers ride the same numbers the behaviour reads.
 		assertTrue(copy.contains("Last Stand"));
-		assertTrue(copy.contains("1.15x damage"));
+		assertTrue(copy.contains("x1.15 damage"));
 		assertTrue(copy.contains("+2 armor"));
-		assertTrue(copy.contains("Damage taken 1.3x"));
-		assertTrue(copy.contains("Damage dealt 0.9x"));
+		assertTrue(copy.contains("x1.3 damage taken"));
+		assertTrue(copy.contains("x0.85 damage"));
+		assertTrue(copy.contains("x0.95 damage taken"));
 		assertFalse(copy.contains("knockback"));
 		assertFalse(copy.contains("Announces"));
 		assertFalse(copy.contains("Whoosh"));
@@ -93,7 +94,7 @@ class LegionaryTest {
 		// Fixed stance mults, no ranks: upsides and downsides alike.
 		assertEquals(1.30, RotateAbility.takeMult(RotateAbility.Stance.GLADIUS));
 		assertEquals(0.95, RotateAbility.takeMult(RotateAbility.Stance.SCUTUM));
-		assertEquals(0.90, RotateAbility.dealMult(RotateAbility.Stance.SCUTUM));
+		assertEquals(0.85, RotateAbility.dealMult(RotateAbility.Stance.SCUTUM));
 		assertEquals(1.15, RotateAbility.dealMult(RotateAbility.Stance.GLADIUS));
 	}
 
@@ -111,12 +112,12 @@ class LegionaryTest {
 	@Test
 	void moraleDealMultFollowsItsWindow() {
 		PlayerRuntime runtime = new PlayerRuntime();
-		assertEquals(1.0, LastStand.dealMult(runtime.state(0)), 1e-9);
+		assertEquals(1.0, Morale.dealMult(runtime.state(0)), 1e-9);
 
 		runtime.stampMorale(0);
-		assertEquals(LastStand.MORALE_DEAL_MULT, LastStand.dealMult(runtime.state(0)), 1e-9);
-		assertEquals(LastStand.MORALE_DEAL_MULT, LastStand.dealMult(runtime.state(LastStand.MORALE_MS - 1)), 1e-9);
-		assertEquals(1.0, LastStand.dealMult(runtime.state(LastStand.MORALE_MS)), 1e-9);
+		assertEquals(Morale.DEAL_MULT, Morale.dealMult(runtime.state(0)), 1e-9);
+		assertEquals(Morale.DEAL_MULT, Morale.dealMult(runtime.state(Morale.WINDOW_MS - 1)), 1e-9);
+		assertEquals(1.0, Morale.dealMult(runtime.state(Morale.WINDOW_MS)), 1e-9);
 	}
 
 	@Test

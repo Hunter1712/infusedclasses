@@ -98,9 +98,9 @@ class CritRollTest {
 
 	@Test
 	void generatedDiceCopyMatchesTheRuleNumbers() {
-		assertEquals("15% crit chance, 1.3x damage. 5% weak-hit chance, 0.5x damage.", DICE.crookedDiceDesc());
-		assertEquals("+1 per 10 damage on non-crit hits. +8% crit chance per point, max 55%. "
-				+ "Crit: reset to 0. Decay 1.0/s after 5s.",
+		assertEquals("15% crit (x1.3 damage); 5% weak hit (x0.5 damage)", DICE.crookedDiceDesc());
+		assertEquals("+1 per 10 damage on non-crit hit; +8% crit chance per point, max 55%; "
+				+ "crit resets to 0; -1/s after 5s idle",
 				DICE.hotHandDesc());
 		assertTrue(DICE.hasDice());
 		assertTrue(DICE.hotHandDesc().length() <= 200, "the Hot Hand line stays short");

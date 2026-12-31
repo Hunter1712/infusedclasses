@@ -40,12 +40,12 @@ public final class RouletteAbility {
 	 * not Jackpot, because the cut compares at the same precision the wheel is spun at.
 	 */
 	public enum Outcome {
-		HIGH_ROLLER("High Roller", 0.18F, HIGH_ROLLER_MULT, 1.0),
-		BODYGUARD("Bodyguard", 0.36F, 1.0, 1.0),
-		CASH_OUT("Cash Out", 0.54F, 1.0, 1.0),
-		IRON_CHIPS("Iron Chips", 0.72F, 1.0, 1.0),
-		DOUBLE_DOWN("Double Down", 0.90F, 1.0, HOT_HAND_GAIN_MULT),
-		JACKPOT("Jackpot", 0.95F, HIGH_ROLLER_MULT, 1.0),
+		HIGH_ROLLER("High Roller", 0.19F, HIGH_ROLLER_MULT, 1.0),
+		BODYGUARD("Bodyguard", 0.38F, 1.0, 1.0),
+		CASH_OUT("Cash Out", 0.57F, 1.0, 1.0),
+		IRON_CHIPS("Iron Chips", 0.76F, 1.0, 1.0),
+		DOUBLE_DOWN("Double Down", 0.95F, 1.0, HOT_HAND_GAIN_MULT),
+		JACKPOT("Jackpot", 0.96F, HIGH_ROLLER_MULT, HOT_HAND_GAIN_MULT),
 		ZERO("Zero", 1.00F, 1.0, 1.0);
 
 		private final String label;
@@ -80,7 +80,7 @@ public final class RouletteAbility {
 			return dealMult;
 		}
 
-		/** Hot Hand gain multiple while this outcome's window is live: Double Down alone doubles it. */
+		/** Hot Hand gain multiple while this outcome's window is live: Double Down and Jackpot double it. */
 		public double hotHandGainMult() {
 			return hotHandGain;
 		}
@@ -98,7 +98,8 @@ public final class RouletteAbility {
 
 	/** Picker copy, generated from the numbers so it cannot drift from behaviour. */
 	public static String desc() {
-		return (WINDOW_TICKS / 20) + "s. Cooldown " + (Lane.ROULETTE.cooldownMs() / 1000) + "s.";
+		return "random effect for " + (WINDOW_TICKS / 20) + "s; cooldown "
+				+ (Lane.ROULETTE.cooldownMs() / 1000) + "s";
 	}
 
 	/** One picker row per result: name, then its chance and effect, generated from the band. */
@@ -106,15 +107,19 @@ public final class RouletteAbility {
 		List<String[]> rows = new ArrayList<>();
 		for (Outcome outcome : Outcome.values()) {
 			String effect = switch (outcome) {
-				case HIGH_ROLLER -> ConditionalPassive.amount(HIGH_ROLLER_MULT) + "x damage";
+				case HIGH_ROLLER -> "x" + ConditionalPassive.amount(HIGH_ROLLER_MULT) + " damage";
 				case BODYGUARD -> "+" + ConditionalPassive.amount(BODYGUARD_ARMOR) + " armor";
-				case CASH_OUT -> "+" + ConditionalPassive.amount(CASH_OUT_SPEED) + " speed";
-				case IRON_CHIPS -> "+" + ConditionalPassive.amount(IRON_KNOCKBACK) + " knockback";
-				case DOUBLE_DOWN -> ConditionalPassive.amount(HOT_HAND_GAIN_MULT) + "x Hot Hand gain";
-				case JACKPOT -> "damage+armor+speed";
+				case CASH_OUT -> ConditionalPassive.signedPercent(CASH_OUT_SPEED, ConditionalPassive.MOVE_BASE) + " speed";
+				case IRON_CHIPS -> ConditionalPassive.signedPercent(IRON_KNOCKBACK, 1.0) + " knockback resistance";
+				case DOUBLE_DOWN -> "x" + ConditionalPassive.amount(HOT_HAND_GAIN_MULT) + " Hot Hand gain";
+				case JACKPOT -> "x" + ConditionalPassive.amount(HIGH_ROLLER_MULT) + " damage, +"
+						+ ConditionalPassive.amount(BODYGUARD_ARMOR) + " armor, "
+						+ ConditionalPassive.signedPercent(CASH_OUT_SPEED, ConditionalPassive.MOVE_BASE) + " speed, "
+						+ ConditionalPassive.signedPercent(IRON_KNOCKBACK, 1.0) + " knockback resistance, x"
+						+ ConditionalPassive.amount(HOT_HAND_GAIN_MULT) + " Hot Hand gain";
 				case ZERO -> "nothing";
 			};
-			rows.add(new String[]{outcome.label(), outcome.percent() + "% chance, " + effect});
+			rows.add(new String[]{outcome.label(), outcome.percent() + "%: " + effect});
 		}
 		return rows;
 	}
@@ -140,7 +145,7 @@ public final class RouletteAbility {
 			case BODYGUARD -> List.of(BODYGUARD_PLATE);
 			case CASH_OUT -> List.of(CASH_OUT_ALACRITY);
 			case IRON_CHIPS -> List.of(IRON_GRIP);
-			case JACKPOT -> List.of(BODYGUARD_PLATE, CASH_OUT_ALACRITY);
+			case JACKPOT -> List.of(BODYGUARD_PLATE, CASH_OUT_ALACRITY, IRON_GRIP);
 			default -> List.of();
 		};
 	}

@@ -16,8 +16,8 @@ import java.util.Locale;
  * legend. The words are the owners' own: the {@link AbilityRoster} carries the ability
  * names, the stance its display name, the passive and the crit rule their own. Row order
  * is fixed: the anchored stance (Legionary), the one skill row, then the state rows
- * (Momentum, Hot Hand; counts show one decimal; Last Stand shows its re-arm count
- * and Morale rides after a dot). The skill
+ * (Momentum, Hot Hand; counts show one decimal; Last Stand and Morale each show
+ * their own count on their own row). The skill
  * row is the class's fired row — {@link BindMorph#rowFor} — so the stack cannot draw one
  * skill while the key fires another. Each lane line is its roster row's: the word,
  * the countdown, and whatever riders the row's rules draw beside them — usually a dotted
@@ -70,15 +70,13 @@ public final class StatusHud {
 		if (def.critRule().hasDice() && status.state().hotHand() > 0) {
 			rows.add(new Row(List.of(new Chip(CritRule.HOT_HAND, ConditionalPassive.oneDecimal(status.state().hotHand()), true, false))));
 		}
-		if (legionary && (status.lastStandRemainingMs() > elapsed || status.moraleRemainingMs() > elapsed)) {
-			List<Chip> chips = new ArrayList<>();
-			String value = status.lastStandRemainingMs() > elapsed
-					? countdown(status.lastStandRemainingMs() - elapsed) : "";
-			chips.add(new Chip(LastStand.NAME, value, status.lastStandRemainingMs() > elapsed, false));
-			if (status.moraleRemainingMs() > elapsed) {
-				chips.add(rider("Morale", status.moraleRemainingMs() - elapsed));
-			}
-			rows.add(new Row(List.copyOf(chips)));
+		if (legionary && status.lastStandRemainingMs() > elapsed) {
+			rows.add(new Row(List.of(new Chip(LastStand.NAME,
+					countdown(status.lastStandRemainingMs() - elapsed), true, false))));
+		}
+		if (legionary && status.moraleRemainingMs() > elapsed) {
+			rows.add(new Row(List.of(new Chip(Morale.NAME,
+					countdown(status.moraleRemainingMs() - elapsed), true, false))));
 		}
 		// A definition whose abilities map to no lane draws no row rather than a blank one.
 		rows.removeIf(row -> row.chips().isEmpty());

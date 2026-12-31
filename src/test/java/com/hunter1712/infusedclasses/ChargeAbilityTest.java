@@ -129,8 +129,8 @@ class ChargeAbilityTest {
 	void copySpellsThePriceTheSpeedAndTheLane() {
 		String copy = ChargeAbility.desc();
 
-		assertTrue(copy.contains("Spend 10 Momentum"));
-		assertTrue(copy.contains("+0.02 speed"));
-		assertTrue(copy.contains("Cooldown 12s"));
+		assertTrue(copy.contains("cost 10 Momentum"));
+		assertTrue(copy.contains("+20% speed"));
+		assertTrue(copy.contains("cooldown 12s"));
 	}
 }
