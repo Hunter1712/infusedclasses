@@ -392,7 +392,7 @@ touches nothing. The base it scales is what the hit landed on the victim: the
 post-shield amount the damage hook reports, put through armor, resistance and
 enchantments the way the hit itself paid them (`HitMitigation`), so a blocked hit
 settles nothing. The bonus hurt rides `infusedclasses:settle`, whose tag files keep
-armor, effects and shields from pricing mitigation a second time. Every attacker-side mult — chassis,
+armor, effects, shields and enchantments from pricing mitigation a second time. Every attacker-side mult — chassis,
 stance, wheel and dice — arrives as the one combined mult, so the
 settle is the single landing point.
 Vanilla drops any same-tick

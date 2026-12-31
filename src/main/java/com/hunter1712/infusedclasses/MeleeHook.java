@@ -77,7 +77,7 @@ final class MeleeHook {
 		double pool = DamagePool.take(entity);
 		ServerPlayer attacker = playerMeleeAttacker(entity, source);
 		if (attacker != null) {
-			resolveAttackerHit(attacker, entity, pool, 0.0F, ModIds.now(), true, victimPaysMorale(entity));
+			resolveAttackerHit(attacker, entity, pool, 0.0F, ModIds.now(), true, victimPaysMorale(entity), 0.0F);
 		}
 	}
 
@@ -128,11 +128,6 @@ final class MeleeHook {
 	 * excluded by the attacker check, projectiles and spells by the direct check. A
 	 * lethal hit skips only the settle.
 	 */
-	private static void resolveAttackerHit(ServerPlayer attacker, Entity entity, double basis,
-			float damageTaken, long now, boolean lethal, boolean victimPaysMorale) {
-		resolveAttackerHit(attacker, entity, basis, damageTaken, now, lethal, victimPaysMorale, 0.0F);
-	}
-
 	private static void resolveAttackerHit(ServerPlayer attacker, Entity entity, double basis,
 			float damageTaken, long now, boolean lethal, boolean victimPaysMorale, float preAbsorption) {
 		ClassDefinition atkDef = PlayerClassAccess.of(attacker).currentDefinition();

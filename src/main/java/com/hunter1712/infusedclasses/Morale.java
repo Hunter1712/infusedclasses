@@ -31,12 +31,15 @@ public final class Morale {
 	private Morale() {
 	}
 
-	/** Morale's written rows while live: a little armor, pace on foot and swing. */
+	/** Morale's written rows while live, built once: a little armor, pace on foot and swing. */
+	private static final List<PassiveEffect.Modifier> ROWS = List.of(
+			new PassiveEffect.Modifier(ClassRegistry.ARMOR, PLATE_ID, ARMOR),
+			new PassiveEffect.Modifier(ClassRegistry.MOVEMENT_SPEED, SPEED_ID, MOVE),
+			new PassiveEffect.Modifier(ClassRegistry.ATTACK_SPEED, SWING_ID, SWING));
+
+	/** Morale's written rows while live. Shared instance: the tick iterates it, never mutates. */
 	public static List<PassiveEffect.Modifier> rows() {
-		return List.of(
-				new PassiveEffect.Modifier(ClassRegistry.ARMOR, PLATE_ID, ARMOR),
-				new PassiveEffect.Modifier(ClassRegistry.MOVEMENT_SPEED, SPEED_ID, MOVE),
-				new PassiveEffect.Modifier(ClassRegistry.ATTACK_SPEED, SWING_ID, SWING));
+		return ROWS;
 	}
 
 	/**

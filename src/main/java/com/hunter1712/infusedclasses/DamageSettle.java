@@ -18,7 +18,7 @@ import java.util.function.Supplier;
  * stance-mult settle every melee branch funnels through. The mults are post-mitigation:
  * the base each one scales is what the hit landed on the victim after armor, resistance
  * and enchantments (see {@link HitMitigation}), and the bonus then bypasses those —
- * the settle type's tag files put it in the three bypass tags — because that price was
+ * the settle type's tag files put it in the four bypass tags — because that price was
  * already paid once. Bonus hurts re-enter the damage hook on the same thread, so one
  * re-entrancy flag guards them all: the entry returns early while it is set, and nested
  * hurts set it around the inner call. Server logic is single-threaded, so a plain flag
@@ -27,9 +27,9 @@ import java.util.function.Supplier;
 public final class DamageSettle {
 	/**
 	 * The bonus hurt's damage type: its datapack entry ships with the mod, and its tag
-	 * files put it in {@code bypasses_armor}, {@code bypasses_effects} and
-	 * {@code bypasses_shield}, because a mult priced off what landed must not pay
-	 * mitigation a second time.
+	 * files put it in {@code bypasses_armor}, {@code bypasses_effects},
+	 * {@code bypasses_shield} and {@code bypasses_enchantments}, because a mult priced
+	 * off what landed must not pay mitigation a second time.
 	 */
 	private static final ResourceKey<DamageType> SETTLE_KEY = ResourceKey.create(Registries.DAMAGE_TYPE,
 			Identifier.fromNamespaceAndPath(ModIds.MOD_ID, "settle"));
@@ -145,11 +145,14 @@ public final class DamageSettle {
 				LivingEntityAccessor access = (LivingEntityAccessor) living;
 				float lastHurt = access.infused$lastHurt();
 				access.infused$lastHurt(0.0F);
-				float before = living.getHealth();
+				// The pool is health plus absorption: a bonus the shield eats must
+				// still fold into the memory the combined swing leaves behind.
+				float before = living.getHealth() + living.getAbsorptionAmount();
 				try {
 					living.hurtServer(level, settled, amount);
 				} finally {
-					access.infused$lastHurt(LastHurtMemory.restore(lastHurt, before, living.getHealth()));
+					access.infused$lastHurt(LastHurtMemory.restore(lastHurt, before,
+							living.getHealth() + living.getAbsorptionAmount()));
 				}
 			} else {
 				target.hurtServer(level, settled, amount);

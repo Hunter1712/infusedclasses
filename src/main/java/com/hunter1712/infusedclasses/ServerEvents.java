@@ -15,12 +15,18 @@ import net.minecraft.server.level.ServerPlayer;
  * the wiring, the lifecycle fan-outs and the one steady-state emission point.
  */
 final class ServerEvents {
+	/** The floor under client intents: picks and presses queue main-thread work per packet. */
+	private static final IntentThrottle INTENT_THROTTLE = new IntentThrottle();
+
 	private ServerEvents() {
 	}
 
 	static void register() {
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
 			ServerPlayer player = handler.getPlayer();
+			// Saved permanent modifiers include ids retired by older builds; strip ours
+			// before the tick rewrites what the current class wants.
+			AttributeWriter.sweepOwnNamespace(player);
 			if (!PlayerClassAccess.of(player).hasClass()) {
 				ClassCommands.openPicker(player);
 			}
@@ -37,6 +43,11 @@ final class ServerEvents {
 			InfusedClasses.runtimes().respawn(newPlayer.getUUID());
 			StatusSync.forget(newPlayer.getUUID());
 			PickerGrants.clear(newPlayer.getUUID());
+			// Dying with the picker open (it never pauses the world) must not strand a
+			// classless player: reopen, exactly as first join does.
+			if (!PlayerClassAccess.of(newPlayer).hasClass()) {
+				ClassCommands.openPicker(newPlayer);
+			}
 			StatusSync.sendNow(newPlayer, ModIds.now());
 		});
 
@@ -44,6 +55,7 @@ final class ServerEvents {
 			InfusedClasses.runtimes().remove(handler.getPlayer().getUUID());
 			StatusSync.forget(handler.getPlayer().getUUID());
 			PickerGrants.clear(handler.getPlayer().getUUID());
+			INTENT_THROTTLE.clear(handler.getPlayer().getUUID());
 		});
 
 		// The melee hook: one AFTER_DAMAGE body, routed and settled in MeleeHook, plus
@@ -87,6 +99,9 @@ final class ServerEvents {
 		ServerPlayNetworking.registerGlobalReceiver(SelectClassPayload.TYPE, (payload, context) -> context.server()
 				.execute(() -> {
 					ServerPlayer player = context.player();
+					if (!INTENT_THROTTLE.allow(player.getUUID(), ModIds.now())) {
+						return;
+					}
 					if (!PickerGrants.isGranted(player.getUUID())) {
 						return;
 					}
@@ -98,6 +113,11 @@ final class ServerEvents {
 				}));
 
 		ServerPlayNetworking.registerGlobalReceiver(SlotPayload.TYPE, (payload, context) -> context.server()
-				.execute(() -> SlotPresses.press(context.player())));
+				.execute(() -> {
+					ServerPlayer player = context.player();
+					if (INTENT_THROTTLE.allow(player.getUUID(), ModIds.now())) {
+						SlotPresses.press(player);
+					}
+				}));
 	}
 }

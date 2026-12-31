@@ -9,6 +9,8 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
@@ -28,7 +30,40 @@ final class AttributeWriter {
 	/** Resolved attribute holders, cached by id: vanilla attribute holders are one static set. */
 	private static final Map<String, Optional<Holder.Reference<Attribute>>> HOLDERS = new ConcurrentHashMap<>();
 
+	/** Every attribute this mod writes, for the join sweep: nothing else can carry our modifiers. */
+	private static final List<AttributeRef> WRITTEN = List.of(ClassRegistry.ARMOR,
+			ClassRegistry.ATTACK_SPEED, ClassRegistry.MOVEMENT_SPEED, ClassRegistry.ARMOR_TOUGHNESS,
+			ClassRegistry.KNOCKBACK_RESISTANCE);
+
 	private AttributeWriter() {
+	}
+
+	/**
+	 * The permanent modifiers in this mod's namespace: permanent writes are saved with
+	 * the player, so ids retired by older builds would otherwise stay applied forever.
+	 */
+	static List<Identifier> ownNamespaceIds(Collection<AttributeModifier> modifiers) {
+		return modifiers.stream()
+				.map(AttributeModifier::id)
+				.filter(id -> id.getNamespace().equals(ModIds.MOD_ID))
+				.toList();
+	}
+
+	/**
+	 * Join cleanup: strip every saved modifier of ours, current or retired. The tick
+	 * rewrites what the current class wants within the same tick, so nothing current
+	 * is lost and orphans from older builds do not outlive one relog.
+	 */
+	static void sweepOwnNamespace(ServerPlayer player) {
+		for (AttributeRef ref : WRITTEN) {
+			AttributeInstance instance = attribute(player, ref);
+			if (instance == null) {
+				continue;
+			}
+			for (Identifier id : ownNamespaceIds(instance.getPermanentModifiers())) {
+				instance.removeModifier(id);
+			}
+		}
 	}
 
 	/** Writes exactly what the decision names, and only when it differs from what is applied. */

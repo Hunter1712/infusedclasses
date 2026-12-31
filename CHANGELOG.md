@@ -18,7 +18,7 @@ Player-visible changes in each release, newest first. Writing rules are in
   Ready again after 12 seconds.
 - Legionary ranks are gone. Stance numbers are fixed now: Gladius deals
   x1.15 damage and swings faster, Scutum has +2 armor, takes x0.95
-  damage and deals x0.9 damage. Saved rank points are dropped.
+  damage and deals x0.85 damage. Saved rank points are dropped.
 - Legionary has a new passive, Last Stand. A hit that would kill you
   leaves you at half a heart instead, once every 60 seconds, and it
   fires before a totem in your hand. Void and `/kill` still kill you.

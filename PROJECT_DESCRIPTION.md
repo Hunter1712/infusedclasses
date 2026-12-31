@@ -8,11 +8,10 @@ Pick a class when you join. Each class gives you different abilities.
   You build Momentum by hitting. Charge (skill key) spends it to run
   faster for a short time.
 - **Legionary** — sword and shield. Rotate (skill key) switches
-  between a fast, high-damage stance and a strong, safe stance. Your
-  rank grows as you deal damage, and higher rank makes both stances
-  stronger.
+  between a fast, high-damage stance and a strong, safe stance. A lethal
+  hit leaves you at half a heart instead of killing you.
 - **Gambler** — your hits depend on luck. Crooked Dice gives your hits
-  a 15% chance of a critical hit for x1.4 damage, and a 5% chance of a
+  a 15% chance of a critical hit for x1.3 damage, and a 5% chance of a
   weak hit for x0.5 damage. Roulette (skill key) spins for a random
   bonus. Your critical hits grow as you keep hitting.
 

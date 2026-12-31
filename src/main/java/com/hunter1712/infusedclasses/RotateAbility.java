@@ -63,6 +63,20 @@ public final class RotateAbility {
 	private RotateAbility() {
 	}
 
+	/** Gladius aura, built once: the tick only iterates it, never mutates. */
+	private static final List<PassiveEffect.Modifier> GLADIUS_AURA = List.of(
+			new PassiveEffect.Modifier(ClassRegistry.ATTACK_SPEED, GLADIUS_ALACRITY_ID, GLADIUS_SPEED));
+
+	/** Scutum aura, built once on the same terms. */
+	private static final List<PassiveEffect.Modifier> SCUTUM_AURA = List.of(
+			new PassiveEffect.Modifier(ClassRegistry.ARMOR, SCUTUM_PLATE_ID, SCUTUM_ARMOR),
+			new PassiveEffect.Modifier(ClassRegistry.ARMOR_TOUGHNESS, SCUTUM_TOUGHNESS_ID, SCUTUM_TOUGHNESS),
+			new PassiveEffect.Modifier(ClassRegistry.MOVEMENT_SPEED, SCUTUM_WEIGHT_ID, SCUTUM_WEIGHT));
+
+	/** Both stances' auras: the family's sweep set, so write and remove cannot drift. */
+	private static final List<PassiveEffect.Modifier> STANCE_AURAS = java.util.stream.Stream
+			.concat(GLADIUS_AURA.stream(), SCUTUM_AURA.stream()).toList();
+
 	/**
 	 * The stance aura as modifiers: what sits on the player while in this stance.
 	 * Single source for the applier's write and remove paths, so they cannot
@@ -70,26 +84,8 @@ public final class RotateAbility {
 	 */
 	public static List<PassiveEffect.Modifier> auraFor(Stance stance) {
 		// A null stance reads as the default Scutum.
-		Stance resolved = stance == null ? Stance.SCUTUM : stance;
-		return resolved == Stance.GLADIUS ? gladiusAura() : scutumAura();
+		return stance == Stance.GLADIUS ? GLADIUS_AURA : SCUTUM_AURA;
 	}
-
-	private static List<PassiveEffect.Modifier> gladiusAura() {
-		return List.of(new PassiveEffect.Modifier(ClassRegistry.ATTACK_SPEED, GLADIUS_ALACRITY_ID,
-				GLADIUS_SPEED));
-	}
-
-	private static List<PassiveEffect.Modifier> scutumAura() {
-		return List.of(
-				new PassiveEffect.Modifier(ClassRegistry.ARMOR, SCUTUM_PLATE_ID, SCUTUM_ARMOR),
-				new PassiveEffect.Modifier(ClassRegistry.ARMOR_TOUGHNESS, SCUTUM_TOUGHNESS_ID, SCUTUM_TOUGHNESS),
-				new PassiveEffect.Modifier(ClassRegistry.MOVEMENT_SPEED, SCUTUM_WEIGHT_ID, SCUTUM_WEIGHT));
-	}
-
-	/** Both stances' auras: the family's sweep set, so write and remove cannot drift. */
-	private static final List<PassiveEffect.Modifier> STANCE_AURAS = List.of(
-			gladiusAura().get(0),
-			scutumAura().get(0), scutumAura().get(1), scutumAura().get(2));
 
 	/**
 	 * The stance family row: both stances' auras in play, the current stance wanted.

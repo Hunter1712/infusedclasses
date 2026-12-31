@@ -10,10 +10,12 @@ import java.nio.charset.StandardCharsets;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * The settle type is a data contract: the bonus is priced off what landed, so vanilla's
- * difficulty scaling must not scale it a second time.
+ * difficulty scaling must not scale it a second time, and no mitigation layer — armor,
+ * effects, shields or protection enchantments — may price it a second time either.
  */
 class SettleTypeTest {
 	@Test
@@ -25,5 +27,19 @@ class SettleTypeTest {
 				new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
 
 		assertEquals("never", json.get("scaling").getAsString());
+	}
+
+	@Test
+	void settleBypassesEveryMitigationLayer() {
+		for (String tag : new String[] {"bypasses_armor", "bypasses_effects", "bypasses_shield",
+				"bypasses_enchantments"}) {
+			InputStream in = SettleTypeTest.class.getResourceAsStream(
+					"/data/minecraft/tags/damage_type/" + tag + ".json");
+			assertNotNull(in, () -> tag + " tag file ships with the mod");
+			JsonObject json = JsonParser.parseReader(
+					new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
+			assertTrue(json.getAsJsonArray("values").toString().contains("infusedclasses:settle"),
+					() -> "settle is filed under " + tag);
+		}
 	}
 }

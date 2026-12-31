@@ -37,7 +37,9 @@ public final class StatusSync {
 		ClassDefinition def = PlayerClassAccess.of(player).currentDefinition();
 		// A classless player materialises no runtime: the empty shape is the truth.
 		PlayerRuntime runtime = def == null ? null : InfusedClasses.runtime(player);
-		PlayerStatusPayload snapshot = snapshot(def, runtime, runtime == null ? null : runtime.state(now), now);
+		// of() reads a null definition as the classless empty shape, so one call serves both.
+		PlayerStatusPayload snapshot = PlayerStatusPayload.of(def, runtime,
+				runtime == null ? null : runtime.state(now), now);
 		ServerPlayNetworking.send(player, snapshot);
 		lastSent.put(player.getUUID(), snapshot);
 	}
@@ -45,11 +47,5 @@ public final class StatusSync {
 	/** Logout, and the stale half of a respawn: the shared UUID's last-sent snapshot goes. */
 	public static void forget(UUID id) {
 		lastSent.remove(id);
-	}
-
-	/** The snapshot rule in one place: a classless player is the empty shape, no runtime read. */
-	private static PlayerStatusPayload snapshot(ClassDefinition def, PlayerRuntime runtime,
-			PlayerRuntime.State state, long now) {
-		return def == null ? PlayerStatusPayload.classless() : PlayerStatusPayload.of(def, runtime, state, now);
 	}
 }

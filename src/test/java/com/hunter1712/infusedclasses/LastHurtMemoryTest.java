@@ -26,6 +26,13 @@ class LastHurtMemoryTest {
 	}
 
 	@Test
+	void aPoolLossEatenByTheShieldStillCounts() {
+		// Pool is health plus absorption: 20 health + 4 shield fell to 20 + 1, so the
+		// bonus took 3 even though health never moved.
+		assertEquals(5.0F, LastHurtMemory.restore(2.0F, 24.0F, 21.0F));
+	}
+
+	@Test
 	void aBonusThatSomehowRaisesHealthGainsNothing() {
 		assertEquals(2.0F, LastHurtMemory.restore(2.0F, 20.0F, 21.0F));
 	}
