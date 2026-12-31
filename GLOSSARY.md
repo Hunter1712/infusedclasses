@@ -590,6 +590,8 @@ band. Rider rules read the wire snapshot value itself; there is no second shape 
 What a class switch must take off: every modifier the old class's kit could write minus every
 one the new class writes, keyed by attribute and id so a re-earned modifier is kept and rewritten rather
 than removed and re-added, and the same id on another attribute never keeps the old one. One entry per pair.
+The join sweep (`AttributeWriter.sweepOwnNamespace`) is the other half: permanent writes saved by
+older builds (including retired ids) are stripped on join, before the tick rewrites the current ones.
 
 **Card wrap** (`CardWrap`):
 The card body's text layout as a decision: one wrapped row and the whole body measured for a
@@ -670,7 +672,7 @@ screen size (card rectangle, `CardModel` and measured layout together; only the 
 across the background, body and scroll passes, clamping the scroll against that view's own measure;
 how the card
 draws is the card renderer's business, and what the card says is the card text's. It never pauses, and Esc closes it
-(the picker reopens on the next join while the player is classless). A new class definition adds its own page with no layout change.
+(the picker reopens on the next join, and on respawn after dying classless, while the player has no class). A new class definition adds its own page with no layout change.
 _Avoid_: GUI, menu
 
 **Card layout** (`client/CardLayout`):
@@ -772,7 +774,9 @@ _Avoid_: cache
 **Select intent** (`SelectClassPayload`):
 The client's `infusedclasses:select_class` intent: "I picked this class". The server accepts it
 only while the player holds a picker grant, then validates it against the choice module; a pick
-with no grant is ignored, and a rejected pick leaves the picker open for retry. An accepted switch
+with no grant is ignored, and a rejected pick leaves the picker open for retry. Both intents share
+one per-player floor (250 ms between accepted intents, `IntentThrottle`): an over-fast intent is
+dropped before it queues, silently. An accepted switch
 clears what the old class earned and resets the cooldown, so no stale modifier survives.
 _Avoid_: select packet
 
@@ -795,7 +799,8 @@ _Avoid_: pick permission, open flag
 **Picker signal** (`OpenClassScreenPayload`):
 The server's `infusedclasses:open_class_screen` signal telling the client to open the picker,
 carrying the player's current class id (empty when none) so reopening lands on its page. Sent
-once, on first join when the player has no class, and on demand by the select command.
+on first join when the player has no class, again on respawn when a classless player dies, and
+on demand by the select command.
 _Avoid_: open packet
 
 **Pick confirm** (`ClassConfirmedPayload`):

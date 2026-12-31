@@ -36,8 +36,9 @@ jobs:
         # datapack loading only fail loudly here instead of on a player's launch.
         timeout-minutes: 10
         run: |
-          mkdir -p run
+          mkdir -p run/logs
           echo "eula=true" > run/eula.txt
+          rm -f run/logs/latest.log
           ./gradlew runServer > server-smoke.log 2>&1 &
           pid=$!
           for i in $(seq 1 36); do
@@ -45,13 +46,20 @@ jobs:
             kill -0 "$pid" 2>/dev/null || break
             sleep 5
           done
-          if ! grep -q "Done (" run/logs/latest.log 2>/dev/null; then
-            echo "server-boot-smoke: server never finished loading"
+          smoke_ok=1
+          grep -q "Done (" run/logs/latest.log 2>/dev/null || smoke_ok=0
+          # A mod exception logged before Done must fail the step, not pass green.
+          # Vanilla's first-boot missing-server.properties line is expected noise.
+          if grep -E "infusedclasses.*(ERROR|Exception|Caused by)|ERROR.*infusedclasses" run/logs/latest.log server-smoke.log 2>/dev/null | grep -v "Failed to load properties from file: server.properties" | grep -q .; then
+            smoke_ok=0
+          fi
+          if [ "$smoke_ok" -ne 1 ]; then
+            echo "server-boot-smoke: server failed to boot cleanly"
+            grep -E "infusedclasses|Exception|Caused by" run/logs/latest.log server-smoke.log 2>/dev/null | head -30 || true
             tail -50 server-smoke.log run/logs/latest.log 2>/dev/null || true
-            kill "$pid" 2>/dev/null || true
-            exit 1
           fi
           kill "$pid" 2>/dev/null || true
           wait "$pid" 2>/dev/null || true
+          exit $((1 - smoke_ok))
       # No mixin-targets step: 26.4.1 ships deobfuscated, so the built jar has
       # no intermediary ids to resolve (tools/mixin-targets.sh exits 1 there).

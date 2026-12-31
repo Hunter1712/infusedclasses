@@ -38,8 +38,11 @@ class SettleTypeTest {
 			assertNotNull(in, () -> tag + " tag file ships with the mod");
 			JsonObject json = JsonParser.parseReader(
 					new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
-			assertTrue(json.getAsJsonArray("values").toString().contains("infusedclasses:settle"),
-					() -> "settle is filed under " + tag);
+			boolean filed = false;
+			for (com.google.gson.JsonElement v : json.getAsJsonArray("values")) {
+				filed |= v.getAsString().equals("infusedclasses:settle");
+			}
+			assertTrue(filed, () -> "settle is filed under " + tag);
 		}
 	}
 }

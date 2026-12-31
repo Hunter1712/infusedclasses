@@ -8,7 +8,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
- * Server event wiring for the entry: intent receivers, first-join picker, respawn copy,
+ * Server event wiring for the entry: intent receivers, first-join and classless-respawn picker,
  * logout drop, hit trigger, and the per-tick decay-plus-apply. Decisions stay in pure
  * modules and application in adapters; this only routes between them. The hit body lives
  * in {@link MeleeHook} and the slot presses in {@link SlotPresses}, so this file keeps
@@ -96,28 +96,30 @@ final class ServerEvents {
 	 * payload registration and delegates.
 	 */
 	static void registerReceivers() {
-		ServerPlayNetworking.registerGlobalReceiver(SelectClassPayload.TYPE, (payload, context) -> context.server()
-				.execute(() -> {
-					ServerPlayer player = context.player();
-					if (!INTENT_THROTTLE.allow(player.getUUID(), ModIds.now())) {
-						return;
-					}
-					if (!PickerGrants.isGranted(player.getUUID())) {
-						return;
-					}
-					ClassDefinition def = ClassSwitch.trySwitch(player, payload.classId());
-					if (def == null) {
-						return;
-					}
-					context.responseSender().sendPacket(new ClassConfirmedPayload());
-				}));
+		// The throttle gate runs here, before execute(): a flood must not even enqueue
+		// main-thread work, so the shared stamp is checked on the packet thread.
+		ServerPlayNetworking.registerGlobalReceiver(SelectClassPayload.TYPE, (payload, context) -> {
+			ServerPlayer player = context.player();
+			if (!INTENT_THROTTLE.allow(player.getUUID(), ModIds.now())) {
+				return;
+			}
+			context.server().execute(() -> {
+				if (!PickerGrants.isGranted(player.getUUID())) {
+					return;
+				}
+				ClassDefinition def = ClassSwitch.trySwitch(player, payload.classId());
+				if (def == null) {
+					return;
+				}
+				context.responseSender().sendPacket(new ClassConfirmedPayload());
+			});
+		});
 
-		ServerPlayNetworking.registerGlobalReceiver(SlotPayload.TYPE, (payload, context) -> context.server()
-				.execute(() -> {
-					ServerPlayer player = context.player();
-					if (INTENT_THROTTLE.allow(player.getUUID(), ModIds.now())) {
-						SlotPresses.press(player);
-					}
-				}));
+		ServerPlayNetworking.registerGlobalReceiver(SlotPayload.TYPE, (payload, context) -> {
+			ServerPlayer player = context.player();
+			if (INTENT_THROTTLE.allow(player.getUUID(), ModIds.now())) {
+				context.server().execute(() -> SlotPresses.press(player));
+			}
+		});
 	}
 }

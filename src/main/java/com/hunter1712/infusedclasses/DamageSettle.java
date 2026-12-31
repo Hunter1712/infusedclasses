@@ -126,7 +126,7 @@ public final class DamageSettle {
 	 * memory for the inner call routes the bonus through the difference branch instead:
 	 * absorption, death protection and kill credit still apply, with no second sound,
 	 * knockback or hurt flash since the feedback belongs to the base hit. The bonus rides
-	 * the settle source, whose tags keep armor, effects and shields from pricing it twice,
+	 * the settle source, whose tags keep armor, effects, shields and enchantments from pricing it twice,
 	 * and the memory is put back by what the bonus actually took off — a rejected or fully
 	 * eaten bonus adds nothing — so it reads as a single hit of base plus bonus.
 	 */

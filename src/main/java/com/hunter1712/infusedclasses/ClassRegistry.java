@@ -28,6 +28,10 @@ public final class ClassRegistry {
 	public static final AttributeRef ARMOR_TOUGHNESS = new AttributeRef("minecraft:armor_toughness");
 	public static final AttributeRef KNOCKBACK_RESISTANCE = new AttributeRef("minecraft:knockback_resistance");
 
+	/** Every attribute this mod writes, in one list: the join sweep reads it, so a new written attribute cannot be missed. */
+	public static final List<AttributeRef> WRITTEN_ATTRIBUTES =
+			List.of(ARMOR, ATTACK_SPEED, MOVEMENT_SPEED, ARMOR_TOUGHNESS, KNOCKBACK_RESISTANCE);
+
 	private static final Map<String, ClassDefinition> BY_ID = new LinkedHashMap<>();
 
 	static {

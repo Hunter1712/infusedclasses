@@ -30,11 +30,6 @@ final class AttributeWriter {
 	/** Resolved attribute holders, cached by id: vanilla attribute holders are one static set. */
 	private static final Map<String, Optional<Holder.Reference<Attribute>>> HOLDERS = new ConcurrentHashMap<>();
 
-	/** Every attribute this mod writes, for the join sweep: nothing else can carry our modifiers. */
-	private static final List<AttributeRef> WRITTEN = List.of(ClassRegistry.ARMOR,
-			ClassRegistry.ATTACK_SPEED, ClassRegistry.MOVEMENT_SPEED, ClassRegistry.ARMOR_TOUGHNESS,
-			ClassRegistry.KNOCKBACK_RESISTANCE);
-
 	private AttributeWriter() {
 	}
 
@@ -55,7 +50,7 @@ final class AttributeWriter {
 	 * is lost and orphans from older builds do not outlive one relog.
 	 */
 	static void sweepOwnNamespace(ServerPlayer player) {
-		for (AttributeRef ref : WRITTEN) {
+		for (AttributeRef ref : ClassRegistry.WRITTEN_ATTRIBUTES) {
 			AttributeInstance instance = attribute(player, ref);
 			if (instance == null) {
 				continue;
