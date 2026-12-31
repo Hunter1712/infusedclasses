@@ -34,9 +34,8 @@ public class InfusedClasses implements ModInitializer {
 	 */
 	static PlayerRuntime runtime(ServerPlayer player) {
 		PlayerRuntime runtime = RUNTIMES.runtime(player.getUUID());
-		if (!runtime.rankSeeded()) {
-			runtime.seedRankPoints(PlayerClassAccess.of(player).rankPoints());
-		}
+		// Seeded on every lookup; the session answers once per lifetime.
+		runtime.seedRankPoints(PlayerClassAccess.of(player).rankPoints());
 		return runtime;
 	}
 

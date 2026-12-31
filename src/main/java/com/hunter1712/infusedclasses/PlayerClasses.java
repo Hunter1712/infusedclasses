@@ -37,7 +37,7 @@ public final class PlayerClasses {
 
 	/** Reads the persisted rank total on login; a missing key reads as a fresh Legionary. */
 	public void readRankPoints(double points) {
-		rankPoints = LegionaryRank.clamp(points);
+		setRankPoints(points);
 	}
 
 	/** Rank points reset to Tiro at 0: death and changing away from Legionary both land here. */

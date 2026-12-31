@@ -135,11 +135,12 @@ final class MeleeHook {
 		// The verdict's cue lands once per hit, classless included: a crit replays the
 		// vanilla cue, a betrayal gets its own crack.
 		CritCue.apply(attacker, entity, landed.verdict());
-		// The plan banked damage points: the settled total writes back to the
+		// The plan banked damage points: a moved total writes back to the
 		// persisted choice at once, so the climb survives logout even mid-session;
 		// no announcement or sound rides it. A null runtime banked nothing.
 		if (atkRuntime != null) {
-			PlayerClassAccess.of(attacker).setRankPoints(atkRuntime.rankPointsTotal());
+			atkRuntime.drainRankPersisted()
+					.ifPresent(points -> PlayerClassAccess.of(attacker).setRankPoints(points));
 		}
 		if (lethal) {
 			return;

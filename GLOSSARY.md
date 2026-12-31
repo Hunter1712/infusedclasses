@@ -544,7 +544,10 @@ one passive by an exact amount (each positive feed re-stamps grace), `decay` ble
 past its grace at 1.0 per second (and the Hot Hand points past theirs) and catches up all owed time in one step, and `spendStacks` pays
 a price without re-stamping.
 `clear` drops one class's
-stacks; cooldowns and windows are lane-keyed (`Lane`): the one
+stacks. The session copy of **Legionary rank** lives in `LegionaryRankSession` beside them:
+it seeds once from the persisted total, banks damage-dealt points, bleeds while idle,
+and answers the one write-back trigger (`drainRankPersisted`) the hit and tick adapters
+drain into the choice module; cooldowns and windows are lane-keyed (`Lane`): the one
 `arm`/`rotate`/`roulette` set arms both together, only an ability `fire` calls the arm set, and `resetAll` readies every lane for the
 adapter's switch and
 respawn. Each ability names its window constant once, at its arm site; reads take only the
