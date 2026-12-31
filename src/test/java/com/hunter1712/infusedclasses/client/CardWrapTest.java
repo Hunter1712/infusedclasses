@@ -26,7 +26,7 @@ class CardWrapTest {
 
 	@Test
 	void wrapsOnlyAtWordBoundariesAndKeepsEveryWord() {
-		ClassPresentation.CardLine offload = line("Offload", "Loosens the swing for 10s.");
+		ClassPresentation.CardLine offload = line("Charge", "Loosens the swing for 10s.");
 
 		List<CardWrap.TextRow> rows = CardWrap.wrapRows(offload, 20, PIXELS);
 
@@ -42,11 +42,11 @@ class CardWrapTest {
 
 	@Test
 	void toneBoundaryLandsOnRowOneAndZeroAfter() {
-		ClassPresentation.CardLine offload = line("Offload", "Loosens the swing for 10s.");
+		ClassPresentation.CardLine offload = line("Charge", "Loosens the swing for 10s.");
 
 		List<CardWrap.TextRow> rows = CardWrap.wrapRows(offload, 20, PIXELS);
 
-		assertEquals("Offload \u2014 ".length(), rows.get(0).descStart());
+		assertEquals("Charge \u2014 ".length(), rows.get(0).descStart());
 		for (int i = 1; i < rows.size(); i++) {
 			assertEquals(0, rows.get(i).descStart(), "row " + i + " is pure description");
 		}
@@ -71,25 +71,9 @@ class CardWrapTest {
 				"Passives", null, ClassPresentation.LineKind.PASSIVE_HEADER, 0xFFE74C3C);
 
 		// Null and blank descriptions are the same line: the name alone, boundary at the end.
-		assertEquals(List.of(new CardWrap.TextRow("Passives", "Passives".length(), header.style(), 0)),
+		assertEquals(List.of(new CardWrap.TextRow("Passives", "Passives".length(), header.style())),
 				CardWrap.wrapRows(header, 4, PIXELS));
 		assertEquals(1, CardWrap.wrapRows(line("Vigor", ""), 4, PIXELS).size());
-	}
-
-	@Test
-	void checkpointRowsCarryTheirIndent() {
-		ClassPresentation.CardLine tier = new ClassPresentation.CardLine(
-				"Steady at 15", "text after", ClassPresentation.LineKind.TIER, 0xFFE74C3C);
-
-		List<CardWrap.TextRow> rows = CardWrap.wrapRows(tier, 40, PIXELS);
-
-		for (CardWrap.TextRow row : rows) {
-			assertEquals(CardLayout.TIER_INDENT, row.indent(), row.text());
-		}
-		// Every other kind starts at the body's left edge.
-		for (CardWrap.TextRow row : CardWrap.wrapRows(line("Offload", "Engage."), 40, PIXELS)) {
-			assertEquals(0, row.indent());
-		}
 	}
 
 	@Test

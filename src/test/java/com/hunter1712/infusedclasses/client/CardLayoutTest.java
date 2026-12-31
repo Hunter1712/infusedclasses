@@ -86,17 +86,10 @@ class CardLayoutTest {
 	}
 
 	@Test
-	void bodyLinesLeftAlignAndTiersIndent() {
+	void bodyLinesLeftAlign() {
 		CardRect card = CardLayout.focusedCard(854, 480);
 
 		assertEquals(card.x() + CardLayout.PAD, CardLayout.bodyLeft(card));
-		assertEquals(CardLayout.TIER_INDENT, CardLayout.rowIndent(ClassPresentation.LineKind.TIER));
-		assertEquals(0, CardLayout.rowIndent(ClassPresentation.LineKind.PASSIVE));
-		assertEquals(0, CardLayout.rowIndent(ClassPresentation.LineKind.ABILITY));
-		assertEquals(0, CardLayout.rowIndent(ClassPresentation.LineKind.PASSIVE_HEADER));
-		// An indented checkpoint still fits the inner width.
-		assertTrue(CardLayout.bodyLeft(card) + CardLayout.TIER_INDENT + 40
-				<= CardLayout.bodyLeft(card) + CardLayout.innerWidth(card));
 	}
 
 	@Test

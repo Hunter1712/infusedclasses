@@ -61,42 +61,43 @@ class ClassRegistryTest {
 	}
 
 	@Test
-	void juggernautCarriesTheBurdenAlwaysOnChassis() {
+	void juggernautCarriesTheBulwarkAlwaysOnChassis() {
 		ClassDefinition juggernaut = ClassRegistry.byId(ClassRegistry.JUGGERNAUT);
 
 		assertEquals(1, juggernaut.alwaysOn().size());
-		assertEquals("Burden", juggernaut.alwaysOn().get(0).name());
-		assertEquals(List.of("infusedclasses:burden_swing"),
+		assertEquals("Bulwark", juggernaut.alwaysOn().get(0).name());
+		assertEquals(List.of("infusedclasses:bulwark_plate", "infusedclasses:bulwark_toughness",
+						"infusedclasses:bulwark_weight", "infusedclasses:bulwark_swing"),
 				juggernaut.alwaysOn().get(0).modifiers().stream()
 						.map(PassiveEffect.Modifier::modifierId)
 						.map(Object::toString)
 						.toList());
-		// The heavier hit is a deal mult the plan reads, never a written attribute.
-		assertEquals(Burden.DEAL_MULT, juggernaut.alwaysOn().get(0).dealMult());
+		assertEquals(List.of(2.0, 1.0, -0.01, -0.2),
+				juggernaut.alwaysOn().get(0).modifiers().stream()
+						.map(PassiveEffect.Modifier::amount)
+						.toList());
+		// Bulwark pays no damage: Momentum's mult is the damage, earned point by point.
+		assertEquals(1.0, juggernaut.alwaysOn().get(0).dealMult(), 1e-9);
 	}
 
 	@Test
 	void juggernautPassiveCopySaysWhatItDoesToday() {
 		ConditionalPassive momentum = ClassRegistry.byId(ClassRegistry.JUGGERNAUT).passives().get(0);
 
-		assertEquals("Land a hit: +0.1 per damage dealt. Max 60. "
+		assertEquals("Land a hit: +0.1 per damage dealt. "
+				+ "Each point adds a little damage, armor, and knockback resistance. "
+				+ "At 60 points: x1.3 damage, +3 armor, +1 knockback resistance. Max 60. "
 				+ "After 5s without gaining a point, you lose 1.0 per second.",
 				momentum.rulesDesc());
-		assertEquals("+1 armor, -0.005 move speed, +0.25 knockback resistance.",
-				momentum.tierDesc(momentum.tiers().get(0)));
-		assertEquals(3, momentum.tiers().size());
 	}
 
 	@Test
 	void passiveCopyIsGeneratedFromItsOwnNumbersAndItsTriggersOwnWords() {
 		ConditionalPassive swift = new ConditionalPassive("Swift",
-				List.of(new ConditionalPassive.Earn(Trigger.ON_HIT_DEALT, 2.0)), 4.0,
-				List.of(new ConditionalPassive.Tier(2.0, "Quick", 0.5, -0.001, 0.25)), 3);
+				List.of(new ConditionalPassive.Earn(Trigger.ON_HIT_DEALT, 2.0)), 4.0, 3);
 
 		// The words ride the earns and the numbers: amount 2 reads as +2 per damage dealt.
 		assertEquals("Land a hit: +2 per damage dealt. Max 4. After 3s without gaining a point, you lose 1.0 per second.", swift.rulesDesc());
-		assertEquals("+0.5 armor, -0.001 move speed, +0.25 knockback resistance.",
-				swift.tierDesc(swift.tiers().get(0)));
 	}
 
 	@Test
@@ -130,7 +131,7 @@ class ClassRegistryTest {
 	void hasAbilityReadsTheRowsAndIsNullSafeOnTheId() {
 		ClassDefinition juggernaut = ClassRegistry.byId(ClassRegistry.JUGGERNAUT);
 
-		assertTrue(juggernaut.hasAbility(ClassRegistry.OFFLOAD_ABILITY));
+		assertTrue(juggernaut.hasAbility(ClassRegistry.CHARGE_ABILITY));
 		assertFalse(juggernaut.hasAbility(ClassRegistry.ROTATE_ABILITY));
 		assertFalse(juggernaut.hasAbility(null));
 	}

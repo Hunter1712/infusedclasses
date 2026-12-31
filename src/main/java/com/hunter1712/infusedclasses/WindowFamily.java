@@ -1,6 +1,5 @@
 package com.hunter1712.infusedclasses;
 
-
 import java.util.List;
 import java.util.function.Function;
 
@@ -19,7 +18,7 @@ public record WindowFamily(
 	/**
 	 * A family whose window is the lane's own: wanted exactly while that lane's window
 	 * lives, the full set swept otherwise. The families that read a plain lane clock
-	 * (Offload) shares this one wanted shape.
+	 * (Charge) shares this one wanted shape.
 	 */
 	public static WindowFamily whileLive(String marker, Lane lane, List<PassiveEffect.Modifier> all) {
 		return new WindowFamily(marker, all, state -> state.lane(lane).windowRemainingMs() > 0 ? all : List.of());
@@ -34,7 +33,7 @@ public record WindowFamily(
 	private static final List<WindowFamily> ALL_FAMILIES = List.of(
 			RotateAbility.windowFamily(),
 			RouletteAbility.windowFamily(),
-			OffloadAbility.windowFamily());
+			ChargeAbility.windowFamily());
 
 	public static List<WindowFamily> allFamilies() {
 		return ALL_FAMILIES;

@@ -4,10 +4,9 @@
 
 Pick a class when you join. Each class gives you different abilities.
 
-- **Juggernaut** — a strong fighter. You build Momentum by hitting and by
-  getting hit. Offload (Signature key) makes you faster for a short time.
-  Onslaught (Ultimate key)
-  spends your Momentum for stronger hits.
+- **Juggernaut** — a strong fighter. You start armored but a little slow.
+  You build Momentum by hitting. Charge (skill key) spends it to run
+  faster for a short time.
 - **Legionary** — sword and shield. Rotate (Signature key) switches
   between a fast, high-damage stance and a strong, safe stance.
   Aequilibrium (Ultimate key) gives you

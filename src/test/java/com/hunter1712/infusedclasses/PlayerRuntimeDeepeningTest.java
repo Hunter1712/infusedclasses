@@ -17,8 +17,7 @@ class PlayerRuntimeDeepeningTest {
 
 	private static ConditionalPassive swift() {
 		// Fed by dealt hits like Momentum, on its own shorter grace clock.
-		return new ConditionalPassive("Swift", List.of(new ConditionalPassive.Earn(Trigger.ON_HIT_DEALT, 1.0)), 6.0,
-				List.of(new ConditionalPassive.Tier(2.0, "Quick", 0.5, -0.001, 0.25)), 2);
+		return new ConditionalPassive("Swift", List.of(new ConditionalPassive.Earn(Trigger.ON_HIT_DEALT, 1.0)), 6.0, 2);
 	}
 
 	private static ClassDefinition withPassives(ConditionalPassive... passives) {
@@ -84,22 +83,22 @@ class PlayerRuntimeDeepeningTest {
 	@Test
 	void laneVerbsArmWithoutExposingMutation() {
 		PlayerRuntime runtime = new PlayerRuntime();
-		assertEquals(0, runtime.state(0).laneRemaining(Lane.OFFLOAD));
-		assertTrue(runtime.arm(Lane.OFFLOAD, 0, OffloadAbility.WINDOW_TICKS * 50L));
-		assertEquals(Lane.OFFLOAD.cooldownMs(), runtime.state(0).laneRemaining(Lane.OFFLOAD));
+		assertEquals(0, runtime.state(0).laneRemaining(Lane.CHARGE));
+		assertTrue(runtime.arm(Lane.CHARGE, 0, ChargeAbility.WINDOW_TICKS * 50L));
+		assertEquals(Lane.CHARGE.cooldownMs(), runtime.state(0).laneRemaining(Lane.CHARGE));
 		runtime.resetAll();
-		assertEquals(0, runtime.state(0).laneRemaining(Lane.OFFLOAD));
+		assertEquals(0, runtime.state(0).laneRemaining(Lane.CHARGE));
 	}
 
 	/** A rejected arm is one decision: the cooling lane and its window are left untouched together. */
 	@Test
 	void rejectedArmLeavesTheWindowUntouched() {
 		PlayerRuntime runtime = new PlayerRuntime();
-		runtime.arm(Lane.OFFLOAD, 0, OffloadAbility.WINDOW_TICKS * 50L);
+		runtime.arm(Lane.CHARGE, 0, ChargeAbility.WINDOW_TICKS * 50L);
 
-		assertFalse(runtime.arm(Lane.OFFLOAD, 1_000, OffloadAbility.WINDOW_TICKS * 50L));
-		assertEquals(OffloadAbility.WINDOW_TICKS * 50L - 1_000,
-				runtime.state(1_000).lane(Lane.OFFLOAD).windowRemainingMs());
+		assertFalse(runtime.arm(Lane.CHARGE, 1_000, ChargeAbility.WINDOW_TICKS * 50L));
+		assertEquals(ChargeAbility.WINDOW_TICKS * 50L - 1_000,
+				runtime.state(1_000).lane(Lane.CHARGE).windowRemainingMs());
 	}
 
 	@Test
@@ -185,13 +184,13 @@ class PlayerRuntimeDeepeningTest {
 	void everyWindowReadsZeroWhenDeadAndItsExactBoundaryWhenLive() {
 		PlayerRuntime runtime = new PlayerRuntime();
 		long base = 1_000L;
-		assertTrue(runtime.arm(Lane.OFFLOAD, base, OffloadAbility.WINDOW_TICKS * 50L));
+		assertTrue(runtime.arm(Lane.CHARGE, base, ChargeAbility.WINDOW_TICKS * 50L));
 		assertTrue(runtime.rotate(base, RotateAbility.Stance.GLADIUS));
 		assertTrue(runtime.roulette(base, RouletteAbility.Outcome.EDGE));
 
-		assertEquals(5_000, runtime.state(base).lane(Lane.OFFLOAD).windowRemainingMs());
-		assertEquals(1, runtime.state(base + 4_999).lane(Lane.OFFLOAD).windowRemainingMs());
-		assertEquals(0, runtime.state(base + 5_000).lane(Lane.OFFLOAD).windowRemainingMs());
+		assertEquals(6_000, runtime.state(base).lane(Lane.CHARGE).windowRemainingMs());
+		assertEquals(1, runtime.state(base + 5_999).lane(Lane.CHARGE).windowRemainingMs());
+		assertEquals(0, runtime.state(base + 6_000).lane(Lane.CHARGE).windowRemainingMs());
 
 		// Rotate arms only its lock: no window lives on the lane at any clock.
 		assertEquals(0, runtime.state(base).lane(Lane.ROTATE).windowRemainingMs());
@@ -211,7 +210,7 @@ class PlayerRuntimeDeepeningTest {
 	@Test
 	void resetWipesEveryWindowAndTheStance() {
 		PlayerRuntime runtime = new PlayerRuntime();
-		assertTrue(runtime.arm(Lane.OFFLOAD, 0, OffloadAbility.WINDOW_TICKS * 50L));
+		assertTrue(runtime.arm(Lane.CHARGE, 0, ChargeAbility.WINDOW_TICKS * 50L));
 		assertTrue(runtime.rotate(0, RotateAbility.Stance.GLADIUS));
 
 		runtime.resetAll();

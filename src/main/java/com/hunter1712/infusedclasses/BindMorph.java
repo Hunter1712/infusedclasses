@@ -3,7 +3,7 @@ package com.hunter1712.infusedclasses;
 /**
  * Bind morph decisions: what the one reused bind means for a class. Every class reuses
  * the ultimate bind so the key survives the class (ADR-0041): Rotate for Legionaries,
- * Roulette for Gamblers, Offload for everyone else. One walk of the class's actives picks
+ * Roulette for Gamblers, Charge for everyone else. One walk of the class's actives picks
  * the first roster row it names, so the same row answers what the key fires and what the
  * stack draws: a further ability adds a row, not a branch, and the stack can never draw
  * one skill while the key fires another.

@@ -5,67 +5,81 @@ import java.util.List;
 
 /**
  * The Juggernaut's one mechanic, as a decision: a 60-stack Momentum bar fed by damage
- * dealt (ADR-0038) and worth a three-checkpoint payoff the
- * world can see. Pure: the
- * bar's numbers, its rows and the modifiers each row writes live here, so plain JUnit
- * asserts the mapping and the server entry only has to apply it. The row words and the
- * picker copy ride the {@link ConditionalPassive} row itself; this module owns the ids
- * and the attributes those rows land on, and the fixed amount each event pays.
+ * dealt (ADR-0038) that pays continuously — every point adds damage, armor and
+ * knockback resistance, with no checkpoints to reach (ADR-0042). Pure: the bar's
+ * numbers, its rows and the modifiers each row writes live here, so plain JUnit
+ * asserts the mapping and the server entry only has to apply it. The damage a point
+ * buys is a deal mult the melee plan reads ({@link #dealMult}); the armor and
+ * knockback rows are written attributes ({@link #forStacks}).
  *
- * <p>The bar is read, never remembered: a spend or a bleed changes the count and the
- * next tick reconciles to the row the bar names then. Above the last checkpoint the bar
- * stays Rooted, with the headroom up to {@link #MAX_STACKS} as spend reserve.
+ * <p>The bar is read, never remembered: spending (Charge) or bleeding changes the
+ * count and the next tick reconciles to what the count earns then, so a spend pays
+ * for the points it took away until they are re-earned.
  */
 public final class Momentum {
 	public static final String NAME = "Momentum";
-	/** The bar's ceiling: the top checkpoint is 45, so 60 leaves a 15-stack reserve above Rooted. */
+	/** The bar's ceiling: every point up to it pays, so the cap is the payoff's top. */
 	public static final double MAX_STACKS = 60.0;
 	/** Quiet seconds after a feed before the bar bleeds, then at the shared decay rate. */
 	public static final int GRACE_SECONDS = 5;
 	/** Damage dealt per Momentum stack: a hit feeds the damage it dealt divided by this. */
 	public static final double DAMAGE_PER_STACK = 10.0;
-
-	/** The three checkpoints: armor up, feet slower, a firmer stance against knockback each row. */
-	public static final List<ConditionalPassive.Tier> TIERS = List.of(
-			new ConditionalPassive.Tier(15.0, "Steady", 1.0, -0.005, 0.25),
-			new ConditionalPassive.Tier(30.0, "Braced", 3.0, -0.01, 0.5),
-			new ConditionalPassive.Tier(45.0, "Rooted", 5.0, -0.015, 1.0));
+	/** Deal mult one point buys: +0.5% damage per point, x1.3 at the cap. */
+	public static final double DEAL_PER_STACK = 0.005;
+	/** Armor one point writes: +0.05 per point, +3 at the cap. */
+	public static final double ARMOR_PER_STACK = 0.05;
 
 	/** Armor modifier id, resolved by the applier. */
 	public static final String ARMOR_ID =
 			ModIds.MOD_ID + ":momentum_armor";
-	/** Weight modifier id: the move-speed cost of the current row. */
-	public static final String WEIGHT_ID =
-			ModIds.MOD_ID + ":momentum_weight";
-	/** Knockback-resistance modifier id: on every row, per the heavy-wall identity. */
+	/** Knockback-resistance modifier id: scales to +1 at the cap. */
+	public static final double KNOCKBACK_MAX = 1.0;
 	public static final String KNOCKBACK_ID =
 			ModIds.MOD_ID + ":momentum_knockback";
 
-	/** The one passive: fed by hits dealt only, tiered 15/30/45, quiet 5s then bleeding. Its rows are its own. */
+	/** The one passive: fed by hits dealt only, paying per point, quiet 5s then bleeding. Its rows are its own. */
 	public static final ConditionalPassive PASSIVE = new ConditionalPassive(
 			NAME,
 			List.of(new ConditionalPassive.Earn(Trigger.ON_HIT_DEALT, 1.0 / DAMAGE_PER_STACK)),
 			MAX_STACKS,
-			TIERS,
 			GRACE_SECONDS,
-			Momentum::forStacks);
+			Momentum::forStacks,
+			payoffDesc());
 
 	private Momentum() {
 	}
 
+	/** The deal mult a stack count buys: 1.0 at empty, x1.3 at the cap, read by the melee plan. */
+	public static double dealMult(double stacks) {
+		return 1.0 + stacks * DEAL_PER_STACK;
+	}
+
 	/**
-	 * The modifiers the current bar calls for: the reached row's armor, move-speed delta and
-	 * knockback entries, empty below the first checkpoint. One list for the whole row,
-	 * so the applier's write and remove sides read the same answer.
+	 * The modifiers the current bar calls for: armor and knockback resistance scaled
+	 * by the count, empty at zero. One list for the whole count, so the applier's
+	 * write and remove sides read the same answer.
 	 */
 	public static List<PassiveEffect.Modifier> forStacks(double stacks) {
-		ConditionalPassive.Tier row = PASSIVE.tierFor(stacks);
-		if (row == null) {
+		if (stacks <= 0) {
 			return List.of();
 		}
 		return List.of(
-				new PassiveEffect.Modifier(ClassRegistry.ARMOR, ARMOR_ID, row.armor()),
-				new PassiveEffect.Modifier(ClassRegistry.MOVEMENT_SPEED, WEIGHT_ID, row.weight()),
-				new PassiveEffect.Modifier(ClassRegistry.KNOCKBACK_RESISTANCE, KNOCKBACK_ID, row.knockback()));
+				new PassiveEffect.Modifier(ClassRegistry.ARMOR, ARMOR_ID, stacks * ARMOR_PER_STACK),
+				new PassiveEffect.Modifier(ClassRegistry.KNOCKBACK_RESISTANCE, KNOCKBACK_ID,
+						Math.min(KNOCKBACK_MAX, stacks / MAX_STACKS)));
+	}
+
+	/** Picker copy for the per-point payoff, generated from the numbers so it cannot drift from behaviour. */
+	static String payoffDesc() {
+		return "Each point adds a little damage, armor, and knockback resistance. At "
+				+ ConditionalPassive.amount(MAX_STACKS) + " points: x"
+				+ ConditionalPassive.amount(rounded(dealMult(MAX_STACKS))) + " damage, +"
+				+ ConditionalPassive.amount(rounded(MAX_STACKS * ARMOR_PER_STACK)) + " armor, +"
+				+ ConditionalPassive.amount(KNOCKBACK_MAX) + " knockback resistance.";
+	}
+
+	/** Copy numbers rounded to cents: 60 * 0.05 must read as 3, not 3.0000000000000004. */
+	private static double rounded(double value) {
+		return Math.round(value * 100.0) / 100.0;
 	}
 }

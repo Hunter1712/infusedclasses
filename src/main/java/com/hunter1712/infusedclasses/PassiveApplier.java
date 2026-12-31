@@ -11,9 +11,9 @@ public final class PassiveApplier {
 	}
 
 	/**
-	 * One tick for one player: the single reconcile home. Bleed, then the tiered bars,
+	 * One tick for one player: the single reconcile home. Bleed, then the bars,
 	 * then the always-on chassis, then the window-aura families
-	 * (the stance, the wheel's live spin, Offload's loosened
+	 * (the stance, the wheel's live spin, Charge's speed
 	 * window), in that order; the switch's cleanup takes off what
 	 * {@link PassiveSweep#sweepFor} decides is stale. The tick order and the write-only-on-change discipline are
 	 * decided once. The caller owns the tick's one state read and passes it: the stack

@@ -74,8 +74,7 @@ class ConditionalPassiveStacksTest {
 
 		// Swift's own bar takes the exact amount fed to it, on its own shorter clock.
 		ConditionalPassive swift = new ConditionalPassive("Swift",
-				List.of(new ConditionalPassive.Earn(Trigger.ON_HIT_DEALT, 2.0)), 4.0,
-				List.of(new ConditionalPassive.Tier(2.0, "Quick", 0.5, -0.001, 0.25)), 2);
+				List.of(new ConditionalPassive.Earn(Trigger.ON_HIT_DEALT, 2.0)), 4.0, 2);
 		runtime.feedStacks(swift, 2.0, base);
 
 		assertEquals(2.0, runtime.stacks(swift), 1e-9);
@@ -213,7 +212,7 @@ class ConditionalPassiveStacksTest {
 		}
 		runtime.feedStacks(momentum(), 0.6, 0);
 
-		// Offload's exact 5.0 spend keeps a 2.6 remainder: part stacks are real currency.
+		// An exact 5.0 spend keeps a 2.6 remainder: part stacks are real currency.
 		assertEquals(5.0, runtime.spendStacks(momentum(), 5.0), 1e-9);
 		assertEquals(2.6, runtime.stacks(momentum()), 1e-6);
 	}
@@ -249,8 +248,7 @@ class ConditionalPassiveStacksTest {
 	@Test
 	void capAndGraceComeFromThePassiveNotFromThisModule() {
 		ConditionalPassive swift = new ConditionalPassive("Swift",
-				List.of(new ConditionalPassive.Earn(Trigger.ON_HIT_DEALT, 1.0)), 4.0,
-				List.of(new ConditionalPassive.Tier(2.0, "Quick", 0.5, -0.001, 0.25)), 2);
+				List.of(new ConditionalPassive.Earn(Trigger.ON_HIT_DEALT, 1.0)), 4.0, 2);
 		ClassDefinition def = withPassives(swift);
 		PlayerRuntime runtime = new PlayerRuntime();
 		long base = 1_000_000L;
@@ -270,8 +268,7 @@ class ConditionalPassiveStacksTest {
 	@Test
 	void eachPassiveIsCountedSeparately() {
 		ConditionalPassive swift = new ConditionalPassive("Swift",
-				List.of(new ConditionalPassive.Earn(Trigger.ON_HIT_DEALT, 1.0)), 4.0,
-				List.of(new ConditionalPassive.Tier(2.0, "Quick", 0.5, -0.001, 0.25)), 2);
+				List.of(new ConditionalPassive.Earn(Trigger.ON_HIT_DEALT, 1.0)), 4.0, 2);
 		ClassDefinition def = withPassives(momentum(), swift);
 		PlayerRuntime runtime = new PlayerRuntime();
 		long base = 1_000_000L;

@@ -2,7 +2,7 @@ package com.hunter1712.infusedclasses;
 
 /**
  * The focused card's colours, derived from the class accent in one pure decision:
- * the body, divider, tagline, class name, every item name, checkpoint rows and the
+ * the body, divider, tagline, class name, every item name and the
  * border/hover pair all sit somewhere between the accent and the card's dark base.
  * Neutral tones (section headers, descriptions) stay accent-free on purpose, and
  * nothing here reads a line's text. Pure ints, no game types.
@@ -25,8 +25,6 @@ public final class CardPalette {
 	private static final double BORDER_TINT = 0.20;
 	private static final double TAGLINE_TINT = 0.12;
 	private static final double DIVIDER_TINT = 0.45;
-	/** Checkpoint rows sit this far below the legible accent. */
-	private static final double TIER_DIM = 0.78;
 
 	private CardPalette() {
 	}
@@ -44,11 +42,6 @@ public final class CardPalette {
 	/** Class name and ability names: the accent, lightened until it reads on the body. */
 	public static int accentText(int accent) {
 		return lightenTo(accent, TEXT_LUMINANCE);
-	}
-
-	/** Checkpoint rows: the bar's colour a step back, still tied to its bar. */
-	public static int tierText(int accent) {
-		return dim(accentText(accent), TIER_DIM);
 	}
 
 	/** Tagline: the warm mood tone, nudged toward the class accent. */

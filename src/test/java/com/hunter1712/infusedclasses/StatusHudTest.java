@@ -109,7 +109,7 @@ class StatusHudTest {
 	@Test
 	void readyJuggernautShowsOneDimWordLane() {
 		assertEquals(List.of(
-				new StatusHud.Row(List.of(ready(AbilityRoster.OFFLOAD.name())))),
+				new StatusHud.Row(List.of(ready(AbilityRoster.CHARGE.name())))),
 				rows(new Snap().build(), 0));
 	}
 
@@ -118,30 +118,30 @@ class StatusHudTest {
 		long[] remaining = {10_000, 9_999, 1_000, 999, 1};
 		String[] text = {"10s", "10s", "1s", "1s", "1s"};
 		for (int i = 0; i < remaining.length; i++) {
-			Snap snap = new Snap().lane(Lane.OFFLOAD, remaining[i]);
+			Snap snap = new Snap().lane(Lane.CHARGE, remaining[i]);
 			assertEquals(text[i], chip(snap.build(), 0, 0).value(), "offload " + remaining[i] + "ms");
 			assertTrue(chip(snap.build(), 0, 0).lit());
-			assertEquals(AbilityRoster.OFFLOAD.name(), chip(snap.build(), 0, 0).label());
+			assertEquals(AbilityRoster.CHARGE.name(), chip(snap.build(), 0, 0).label());
 		}
 	}
 
 	@Test
 	void elapsedCountsDownAndReadyLandsAtItsBoundary() {
-		PlayerStatusPayload status = new Snap().lane(Lane.OFFLOAD, 10_000).build();
+		PlayerStatusPayload status = new Snap().lane(Lane.CHARGE, 10_000).build();
 
 		assertEquals("5s", rows(status, 5_000).get(0).chips().get(0).value());
 		assertEquals("1s", rows(status, 9_001).get(0).chips().get(0).value());
-		assertEquals(ready(AbilityRoster.OFFLOAD.name()), rows(status, 10_000).get(0).chips().get(0));
-		assertEquals(ready(AbilityRoster.OFFLOAD.name()), rows(status, 15_000).get(0).chips().get(0));
+		assertEquals(ready(AbilityRoster.CHARGE.name()), rows(status, 10_000).get(0).chips().get(0));
+		assertEquals(ready(AbilityRoster.CHARGE.name()), rows(status, 15_000).get(0).chips().get(0));
 	}
 
 	@Test
 	void offloadWindowRiderIsABareNumberForItsWholeLife() {
-		Snap snap = new Snap().window(Lane.OFFLOAD, 5_000);
+		Snap snap = new Snap().window(Lane.CHARGE, 5_000);
 		assertEquals(rider("", "5s"), chip(snap.build(), 0, 1));
 
 		// The price is paid at the press: the countdown is the whole story.
-		snap.spend(Lane.OFFLOAD);
+		snap.spend(Lane.CHARGE);
 		assertEquals(rider("", "5s"), chip(snap.build(), 0, 1));
 
 		// The rider counts with elapsed; the window expiring drops it.
@@ -205,29 +205,15 @@ class StatusHudTest {
 	}
 
 	@Test
-	void momentumRowCarriesItsCheckpointWord() {
+	void momentumRowCarriesNoCheckpointWord() {
 		Snap snap = new Snap();
 
-		snap.stacks = 15;
-		assertEquals(rider("Steady", ""), chip(snap.build(), 1, 1));
-
-		snap.stacks = 30;
-		assertEquals(rider("Braced", ""), chip(snap.build(), 1, 1));
-
-		snap.stacks = 45;
-		assertEquals(rider("Rooted", ""), chip(snap.build(), 1, 1));
-
-		// The reserve above the top checkpoint stays Rooted.
-		snap.stacks = Momentum.MAX_STACKS;
-		assertEquals(rider("Rooted", ""), chip(snap.build(), 1, 1));
-	}
-
-	@Test
-	void aBarBelowTheFirstCheckpointDrawsNoRider() {
-		Snap snap = new Snap();
-		snap.stacks = 14;
-
-		assertEquals(1, row(snap.build(), 1).chips().size());
+		// No tiers any more: every count draws the same single chip, name plus stacks.
+		for (double stacks : new double[] {1, 15, 30, 45, Momentum.MAX_STACKS}) {
+			snap.stacks = stacks;
+			assertEquals(1, rows(snap.build(), 0).get(1).chips().size());
+			assertEquals(false, rows(snap.build(), 0).get(1).chips().get(0).rider());
+		}
 	}
 
 	@Test

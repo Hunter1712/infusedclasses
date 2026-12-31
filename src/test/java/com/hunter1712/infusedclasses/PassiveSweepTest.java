@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * The sweep-set invariant every passive bar must keep: every tier writes the same modifier
  * ids as the top row, so the max-stack row can stand in for the whole bar in the switch
- * sweep. A tier that drops an id would otherwise leave that modifier on the player forever.
+ * sweep. A count that drops an id would otherwise leave that modifier on the player forever.
  */
 class PassiveSweepTest {
 	private static Set<String> ids(List<PassiveEffect.Modifier> modifiers) {
@@ -24,26 +24,26 @@ class PassiveSweepTest {
 	}
 
 	@Test
-	void everyTierWritesTheSameIdsAsTheTopRow() {
+	void everyCountWritesTheSameIdsAsTheTop() {
 		for (ClassDefinition def : ClassRegistry.all()) {
 			for (ConditionalPassive passive : def.passives()) {
 				Set<String> top = ids(passive.barRows().apply(passive.maxStacks()));
-				for (ConditionalPassive.Tier tier : passive.tiers()) {
-					assertEquals(top, ids(passive.barRows().apply(tier.threshold())),
-							def.displayName() + " " + passive.name() + " at " + tier.threshold());
+				for (double count : List.of(0.5, 1.0, passive.maxStacks() / 2, passive.maxStacks())) {
+					assertEquals(top, ids(passive.barRows().apply(count)),
+							def.displayName() + " " + passive.name() + " at " + count);
 				}
 			}
 		}
 	}
 
 	@Test
-	void aClassSwitchSweepsEveryIdALowerTierCanWrite() {
+	void aClassSwitchSweepsEveryIdAnyCountCanWrite() {
 		for (ClassDefinition def : ClassRegistry.all()) {
 			Set<String> swept = ids(PassiveSweep.sweepFor(def, null));
 			for (ConditionalPassive passive : def.passives()) {
-				for (ConditionalPassive.Tier tier : passive.tiers()) {
-					assertTrue(swept.containsAll(ids(passive.barRows().apply(tier.threshold()))),
-							def.displayName() + " " + passive.name() + " at " + tier.threshold());
+				for (double count : List.of(0.5, 1.0, passive.maxStacks() / 2, passive.maxStacks())) {
+					assertTrue(swept.containsAll(ids(passive.barRows().apply(count))),
+							def.displayName() + " " + passive.name() + " at " + count);
 				}
 			}
 		}

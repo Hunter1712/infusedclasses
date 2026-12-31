@@ -16,7 +16,7 @@ public final class ClassPresentation {
 
 	/** One rendered card line plus which section it belongs to. */
 	public enum LineKind {
-		PASSIVE_HEADER, PASSIVE, TIER, ABILITY_HEADER, ABILITY
+		PASSIVE_HEADER, PASSIVE, ABILITY_HEADER, ABILITY
 	}
 
 	/** The colour and weight a line draws with. Decided by line kind, never by its text. */
@@ -47,14 +47,12 @@ public final class ClassPresentation {
 
 	/**
 	 * Style per line kind and class accent: headers white bold, every item name the
-	 * accent lightened until it reads, checkpoint rows the same accent dimmed. Text
-	 * never decides.
+	 * accent lightened until it reads. Text never decides.
 	 */
 	public static LineStyle styleFor(LineKind kind, int accent) {
 		return switch (kind) {
 			case PASSIVE_HEADER, ABILITY_HEADER -> new LineStyle(HEADER_COLOR, true);
 			case PASSIVE, ABILITY -> new LineStyle(CardPalette.accentText(accent), false);
-			case TIER -> new LineStyle(CardPalette.tierText(accent), false);
 		};
 	}
 
@@ -64,9 +62,8 @@ public final class ClassPresentation {
 	}
 
 	/**
-	 * Lines shown on the focused card: Passives header plus, per passive, its rules line
-	 * then one `TIER` row per checkpoint (e.g. `Steady at 15`, drawn indented so it hangs
-	 * off its bar), one per always-on row, the Legionary rank line for a class carrying
+	 * Lines shown on the focused card: Passives header plus, per passive, its rules line,
+	 * one per always-on row, the Legionary rank line for a class carrying
 	 * Rotate, plus the generated Crooked Dice and Hot Hand lines for a class carrying
 	 * dice, then Actives header plus one detail line per fired active. Every detail
 	 * line carries name plus short description, so nothing hides behind hover.
@@ -79,12 +76,6 @@ public final class ClassPresentation {
 				|| def.hasAbility(ClassRegistry.ROTATE_ABILITY) || def.critRule().hasDice()) {
 			for (ConditionalPassive p : def.passives()) {
 				lines.add(new CardLine(p.name(), p.rulesDesc(), LineKind.PASSIVE, accent));
-				// Each checkpoint gets its own TIER row: a bar scans tier by tier
-				// instead of running together as one paragraph.
-				for (ConditionalPassive.Tier tier : p.tiers()) {
-					lines.add(new CardLine(tier.name() + " at " + ConditionalPassive.amount(tier.threshold()),
-							p.tierDesc(tier), LineKind.TIER, accent));
-				}
 			}
 			for (ClassDefinition.AlwaysOn alwaysOn : def.alwaysOn()) {
 				lines.add(new CardLine(alwaysOn.name(), alwaysOn.desc(), LineKind.PASSIVE, accent));

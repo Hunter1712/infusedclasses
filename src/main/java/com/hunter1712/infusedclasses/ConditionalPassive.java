@@ -6,46 +6,37 @@ import java.util.function.DoubleFunction;
 
 /**
  * Conditional passive, the one live shape: a bar fed by earning events and their amounts,
- * a cap, three-checkpoint tiers of attributes, and a grace before the bar bleeds at the
- * shared decay rate. Counts are fractional: a dealt hit feeds by the damage it dealt
- * (ADR-0038). Plain data, no game bootstrap needed, so tests assert on it
- * directly. The picker copy is generated from these numbers, so it can say what the passive
- * does but never an earning event its earns do not carry. The bar also names the attribute
- * rows it writes at a stack count, so the applier reconciles every bar through one shape
- * instead of a per-bar dispatch.
+ * a cap, and a grace before the bar bleeds at the shared decay rate. Counts are fractional:
+ * a dealt hit feeds by the damage it dealt (ADR-0038). Plain data, no game bootstrap needed,
+ * so tests assert on it directly. The picker copy is generated from these numbers, so it
+ * can say what the passive does but never an earning event its earns do not carry. The bar
+ * also names the attribute rows it writes at a stack count, so the applier reconciles every
+ * bar through one shape instead of a per-bar dispatch.
  *
  * @param name the passive's word, as the stack and the card draw it
  * @param earns the events that feed the bar, each with its own amount and its own copy
- * @param maxStacks the bar's ceiling: headroom above the top tier is spend reserve
- * @param tiers the checkpoints, ascending: the bar reads the last one it has reached
+ * @param maxStacks the bar's ceiling
  * @param graceSeconds quiet seconds after a feed before the bar starts bleeding
  * @param barRows the modifier rows the bar writes at a stack count; empty when it writes none
+ * @param payoff the rules-line sentence naming what each point pays; empty when the bar pays through rows alone
  */
 public record ConditionalPassive(
 		String name,
 		List<Earn> earns,
 		double maxStacks,
-		List<Tier> tiers,
 		int graceSeconds,
-		DoubleFunction<List<PassiveEffect.Modifier>> barRows
+		DoubleFunction<List<PassiveEffect.Modifier>> barRows,
+		String payoff
 ) {
 	/** The one decay rate every decaying count bleeds at past its grace (ADR-0037). */
 	public static final double DECAY_PER_SECOND = 1.0;
 
 	/** A bar that writes no attribute rows, for passives that only carry semantics. */
-	public ConditionalPassive(String name, List<Earn> earns, double maxStacks, List<Tier> tiers, int graceSeconds) {
-		this(name, earns, maxStacks, tiers, graceSeconds, stacks -> List.of());
+	public ConditionalPassive(String name, List<Earn> earns, double maxStacks, int graceSeconds) {
+		this(name, earns, maxStacks, graceSeconds, stacks -> List.of(), "");
 	}
 	/** One earning event: the trigger plus the stacks it pays per point of damage dealt. */
 	public record Earn(Trigger trigger, double stacks) {
-	}
-
-	/**
-	 * One checkpoint: the bar's floor for this row, its word, and what the row is worth
-	 * in armor, move-speed weight (an absolute delta; negative is slower) and knockback
-	 * resistance.
-	 */
-	public record Tier(double threshold, String name, double armor, double weight, double knockback) {
 	}
 
 	/** Whether any earning event names this trigger. */
@@ -68,24 +59,7 @@ public record ConditionalPassive(
 		return 0;
 	}
 
-	/** The row the bar has reached, null below the first checkpoint. The last row holds above its floor. */
-	public Tier tierFor(double stacks) {
-		Tier reached = null;
-		for (Tier tier : tiers) {
-			if (stacks >= tier.threshold()) {
-				reached = tier;
-			}
-		}
-		return reached;
-	}
-
-	/** The reached row's word, empty below the first checkpoint. */
-	public String tierNameFor(double stacks) {
-		Tier tier = tierFor(stacks);
-		return tier == null ? "" : tier.name();
-	}
-
-	/** The rules copy: earns, cap and bleed rate. Generated from the numbers so it cannot drift from behaviour. */
+	/** The rules copy: earns, the payoff sentence, cap and bleed rate. Generated from the numbers so it cannot drift from behaviour. */
 	public String rulesDesc() {
 		StringBuilder copy = new StringBuilder();
 		for (Earn earn : earns) {
@@ -93,17 +67,14 @@ public record ConditionalPassive(
 			copy.append(earn.trigger().earn()).append(": +")
 					.append(amount(earn.stacks())).append(" per damage dealt. ");
 		}
+		if (!payoff.isEmpty()) {
+			copy.append(payoff).append(" ");
+		}
 		copy.append("Max ").append(amount(maxStacks)).append(". ");
 		copy.append("After ").append(graceSeconds)
 				.append("s without gaining a point, you lose ")
 				.append(oneDecimal(DECAY_PER_SECOND)).append(" per second.");
 		return copy.toString();
-	}
-
-	/** One checkpoint's copy: its own numbers in the unit the game writes them. Generated like the rules line. */
-	public String tierDesc(Tier tier) {
-		return "+" + amount(tier.armor()) + " armor, " + amount(tier.weight()) + " move speed, +"
-				+ amount(tier.knockback()) + " knockback resistance.";
 	}
 
 	/** Whole numbers read as "1", not "1.0", so the copy matches the game. */

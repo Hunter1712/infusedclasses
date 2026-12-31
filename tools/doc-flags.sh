@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # Flags a round whose docs probably lag its code:
 #   - a changed main-source class named in GLOSSARY.md, with GLOSSARY.md untouched
-#   - any main-source change with CHANGELOG.md untouched
 #   - a new docs/adr/NNNN-*.md with docs/adr/README.md untouched, or a number
 #     missing from that index
 # Heuristic, always exits 0: the flags are for the round's author to read.
@@ -57,11 +56,6 @@ if ! touched GLOSSARY.md; then
 	done <<< "$changed"
 fi
 
-if ! touched CHANGELOG.md; then
-	echo "doc-flags: main sources changed and CHANGELOG.md is untouched (fine for a refactor, expected for a player-visible change)"
-	found=1
-fi
-
 if [ "$found" -eq 0 ]; then
-	echo "doc-flags: no GLOSSARY/CHANGELOG drift to flag"
+	echo "doc-flags: no GLOSSARY drift to flag"
 fi

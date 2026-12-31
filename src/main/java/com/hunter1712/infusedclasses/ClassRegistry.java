@@ -8,15 +8,15 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * All classes. Adding a class = one definition here. Juggernaut carries Burden (the
- * always-on heavy chassis) plus one Momentum bar, spent by its one active, Offload.
+ * All classes. Adding a class = one definition here. Juggernaut carries Bulwark (the
+ * always-on armored chassis) plus one Momentum bar, spent by its one active, Charge.
  * Legionary carries Rotate; its stances are transient auras, not passives. Gambler
  * carries the free Roulette wheel, with Crooked Dice and Hot Hand generated from its
  * crit rule and rendering as its passives.
  */
 public final class ClassRegistry {
 	public static final String JUGGERNAUT = ModIds.MOD_ID + ":juggernaut";
-	public static final String OFFLOAD_ABILITY = ModIds.MOD_ID + ":offload";
+	public static final String CHARGE_ABILITY = ModIds.MOD_ID + ":charge";
 	public static final String LEGIONARY = ModIds.MOD_ID + ":legionary";
 	public static final String ROTATE_ABILITY = ModIds.MOD_ID + ":rotate";
 	public static final String GAMBLER = ModIds.MOD_ID + ":gambler";
@@ -35,11 +35,11 @@ public final class ClassRegistry {
 				JUGGERNAUT,
 				"Juggernaut",
 				List.of(Momentum.PASSIVE),
-				List.of(Burden.chassis()),
+				List.of(Bulwark.chassis()),
 				0xFFE74C3C,
 				"Fights close and hits hard",
 				List.of(new ClassDefinition.ActiveAbility(
-						OFFLOAD_ABILITY, OffloadAbility.NAME, OffloadAbility.desc())),
+						CHARGE_ABILITY, ChargeAbility.NAME, ChargeAbility.desc())),
 				CritRule.universal()));
 
 		register(new ClassDefinition(

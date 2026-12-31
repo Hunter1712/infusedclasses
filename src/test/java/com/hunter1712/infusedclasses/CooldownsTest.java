@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class CooldownsTest {
 	@Test
 	void firstUseFires() {
-		assertTrue(new Cooldowns().use(Lane.OFFLOAD, 0));
+		assertTrue(new Cooldowns().use(Lane.CHARGE, 0));
 	}
 
 	@Test
@@ -34,15 +34,15 @@ class CooldownsTest {
 	@Test
 	void lanesAdvanceIndependentlyAndResetTogether() {
 		Cooldowns cooldowns = new Cooldowns();
-		cooldowns.use(Lane.OFFLOAD, 0);
+		cooldowns.use(Lane.CHARGE, 0);
 
-		assertEquals(Lane.OFFLOAD.cooldownMs(), cooldowns.remaining(Lane.OFFLOAD, 0));
+		assertEquals(Lane.CHARGE.cooldownMs(), cooldowns.remaining(Lane.CHARGE, 0));
 		assertEquals(0, cooldowns.remaining(Lane.ROTATE, 0));
 		assertTrue(cooldowns.use(Lane.ROTATE, 0));
 
 		cooldowns.reset();
 
-		assertEquals(0, cooldowns.remaining(Lane.OFFLOAD, 0));
+		assertEquals(0, cooldowns.remaining(Lane.CHARGE, 0));
 		assertEquals(0, cooldowns.remaining(Lane.ROTATE, 0));
 	}
 
@@ -52,7 +52,7 @@ class CooldownsTest {
 		cooldowns.use(Lane.ROULETTE, 0);
 
 		assertEquals(Lane.ROULETTE.cooldownMs(), cooldowns.remaining(Lane.ROULETTE, 0));
-		assertEquals(0, cooldowns.remaining(Lane.OFFLOAD, 0));
+		assertEquals(0, cooldowns.remaining(Lane.CHARGE, 0));
 		assertFalse(cooldowns.use(Lane.ROULETTE, 1));
 		assertTrue(cooldowns.use(Lane.ROULETTE, Lane.ROULETTE.cooldownMs()));
 	}
@@ -60,7 +60,7 @@ class CooldownsTest {
 	/** The lane owns its own length: a seventh window is its own value here, never a copy elsewhere. */
 	@Test
 	void everyLaneOwnsItsOwnLength() {
-		assertEquals(10_000, Lane.OFFLOAD.cooldownMs());
+		assertEquals(12_000, Lane.CHARGE.cooldownMs());
 		assertEquals(8_000, Lane.ROTATE.cooldownMs());
 		assertEquals(25_000, Lane.ROULETTE.cooldownMs());
 		// Deleted lanes (ADR-0041) carry no wait: nothing arms them again.

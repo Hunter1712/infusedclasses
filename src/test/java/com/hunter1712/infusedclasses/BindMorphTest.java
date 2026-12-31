@@ -23,10 +23,10 @@ class BindMorphTest {
 	}
 
 	@Test
-	void theBindIsWheelForGamblersRotateForLegionariesOffloadForEveryoneElse() {
+	void theBindIsWheelForGamblersRotateForLegionariesChargeForEveryoneElse() {
 		assertEquals(AbilityRoster.ROULETTE, BindMorph.rowFor(ClassRegistry.byId(ClassRegistry.GAMBLER)));
 		assertEquals(AbilityRoster.ROTATE, BindMorph.rowFor(ClassRegistry.byId(ClassRegistry.LEGIONARY)));
-		assertEquals(AbilityRoster.OFFLOAD, BindMorph.rowFor(ClassRegistry.byId(ClassRegistry.JUGGERNAUT)));
+		assertEquals(AbilityRoster.CHARGE, BindMorph.rowFor(ClassRegistry.byId(ClassRegistry.JUGGERNAUT)));
 	}
 
 	@Test
@@ -47,14 +47,14 @@ class BindMorphTest {
 	@Test
 	void theFirstActiveWins() {
 		ClassDefinition offloadThenRotate = defWith(
-				active(ClassRegistry.OFFLOAD_ABILITY, "Offload"),
+				active(ClassRegistry.CHARGE_ABILITY, "Charge"),
 				active(ClassRegistry.ROTATE_ABILITY, "Rotate"));
-		ClassDefinition rotateThenOffload = defWith(
+		ClassDefinition rotateThenCharge = defWith(
 				active(ClassRegistry.ROTATE_ABILITY, "Rotate"),
-				active(ClassRegistry.OFFLOAD_ABILITY, "Offload"));
+				active(ClassRegistry.CHARGE_ABILITY, "Charge"));
 
-		assertEquals(AbilityRoster.OFFLOAD, BindMorph.rowFor(offloadThenRotate));
+		assertEquals(AbilityRoster.CHARGE, BindMorph.rowFor(offloadThenRotate));
 		// Order is the class's own actives, not the roster's.
-		assertEquals(AbilityRoster.ROTATE, BindMorph.rowFor(rotateThenOffload));
+		assertEquals(AbilityRoster.ROTATE, BindMorph.rowFor(rotateThenCharge));
 	}
 }

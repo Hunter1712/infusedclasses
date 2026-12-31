@@ -33,26 +33,26 @@ class ClassInfoTest {
 
 	@Test
 	void freshJuggernautShowsItsOneLaneReady() {
-		assertEquals(List.of("Class: Juggernaut", "Offload: ready"),
+		assertEquals(List.of("Class: Juggernaut", "Charge: ready"),
 				texts(juggernaut(), new PlayerRuntime(), 0));
 	}
 
 	@Test
 	void coolingJuggernautPinsOneDecimal() {
 		PlayerRuntime runtime = new PlayerRuntime();
-		runtime.arm(Lane.OFFLOAD, 0, OffloadAbility.WINDOW_TICKS * 50L);
+		runtime.arm(Lane.CHARGE, 0, ChargeAbility.WINDOW_TICKS * 50L);
 
-		assertEquals(List.of("Class: Juggernaut", "Offload: 3.4s"),
+		assertEquals(List.of("Class: Juggernaut", "Charge: 5.4s"),
 				texts(juggernaut(), runtime, 6_600));
 	}
 
 	@Test
 	void aLaneAtItsExpiryBoundaryReadsReady() {
 		PlayerRuntime runtime = new PlayerRuntime();
-		runtime.arm(Lane.OFFLOAD, 0, OffloadAbility.WINDOW_TICKS * 50L);
+		runtime.arm(Lane.CHARGE, 0, ChargeAbility.WINDOW_TICKS * 50L);
 
-		assertEquals(List.of("Class: Juggernaut", "Offload: ready"),
-				texts(juggernaut(), runtime, Lane.OFFLOAD.cooldownMs()));
+		assertEquals(List.of("Class: Juggernaut", "Charge: ready"),
+				texts(juggernaut(), runtime, Lane.CHARGE.cooldownMs()));
 	}
 
 	@Test
@@ -122,7 +122,7 @@ class ClassInfoTest {
 
 		List<String> legionary = texts(legionary(), new PlayerRuntime(), 0);
 		assertTrue(legionary.contains("Stance: Scutum"));
-		assertFalse(legionary.contains("Offload: ready"));
+		assertFalse(legionary.contains("Charge: ready"));
 
 		List<String> gambler = texts(gambler(), new PlayerRuntime(), 0);
 		assertFalse(gambler.contains("Stance: Scutum"));
@@ -134,10 +134,10 @@ class ClassInfoTest {
 		ClassDefinition offloadOnly = new ClassDefinition(
 				"infusedclasses:test", "Test",
 				List.of(), List.of(), 0, "",
-				List.of(new ClassDefinition.ActiveAbility(ClassRegistry.OFFLOAD_ABILITY, "Offload", "test copy")),
+				List.of(new ClassDefinition.ActiveAbility(ClassRegistry.CHARGE_ABILITY, "Charge", "test copy")),
 				CritRule.universal());
 
-		assertEquals(List.of("Class: Test", "Offload: ready"), texts(offloadOnly, new PlayerRuntime(), 0));
+		assertEquals(List.of("Class: Test", "Charge: ready"), texts(offloadOnly, new PlayerRuntime(), 0));
 	}
 
 	@Test

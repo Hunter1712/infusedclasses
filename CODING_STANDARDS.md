@@ -38,3 +38,18 @@ adapter re-derives what the adapter owns.
 Production code finds a passive by its trigger id, never by list index: a
 `get(0)` on a passive list is a defect in `src/main`. Reordering must be a
 no-op. Tests pinning a known registry shape may index; the game may not.
+
+## Changelog entries are player notes, written at release
+
+`CHANGELOG.md` is player text in simple English (ADR-0036 lists it): one
+file, newest first, player-visible changes only — internal work (build,
+refactors, packets, tooling) stays in git history and ADRs, not in entries.
+Entries are written at release time, taken from what shipped since the last
+version; per-round edits under `[Unreleased]` do not happen. The standing
+`## Next release (draft)` section is the one exception: rename it to
+`## X.Y.Z - YYYY-MM-DD` at release, then delete it. Format per version:
+plain bullet list, no `Added`/`Changed` groups and no brackets around the
+version. One change per bullet, plain words, no ADR numbers or code/channel
+names; keep numbers a player feels (damage, chance, cost, time) and aim at
+about a minute of reading per version. The same text is copied by hand into
+the GitHub release body.

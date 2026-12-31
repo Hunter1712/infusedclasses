@@ -22,8 +22,8 @@ JUnit; the adapter owns every one of those.
 _Avoid_: the seam, the pure/live split (both too vague on their own), effect system
 
 **Passive effect** (`PassiveEffect`):
-The shared value a passive writes: an attribute, a modifier id and an amount. The bar's own
-rows are the `ConditionalPassive` tiers, and each window family spells its own; a passive that
+The shared value a passive writes: an attribute, a modifier id and an amount. The bar's own rows
+come from its `barRows` answer, and each window family spells its own; a passive that
 contributes nothing writes no row, never a zero-valued one.
 _Avoid_: passive bonus, armor bonus, stack effect (the decision is not the thing on the player)
 
@@ -32,7 +32,7 @@ The adapter that makes the player's attributes agree with the passive effect. It
 the applied value differs from the wanted one, following one reconcile-by-modifier-id pass:
 write every wanted row, then remove every id in the family's full set that the wanted set does
 not name. Each tick runs the bleed (`PlayerRuntime.decay`), each bar's own rows for its
-current count (`ConditionalPassive.barRows`), each always-on chassis row (`Burden`), then the
+current count (`ConditionalPassive.barRows`), each always-on chassis row (Bulwark for the Juggernaut), then the
 window-aura families. A class switch removes what the old class wrote but the
 new one does not carry — the pure `PassiveSweep.sweepFor(oldDef, newDef)` answers every modifier of that
 list, keyed by id, and `onClassChanged` only removes what it answered — then drops the old
@@ -47,7 +47,7 @@ window ability adds its family there instead of editing the applier. The tick re
 family once after the bar and always-on passes — a held marker writes what is wanted and removes the
 rest, so the write and remove sides cannot drift; an absent marker sweeps everything the family
 could write. The three families are the Legionary stance, the wheel's
-live spin, and Offload's loosened pair.
+live spin, and Charge's speed row.
 _Avoid_: aura group, modifier set, buff family
 
 **Ability outcome** (`AbilityOutcome`):
@@ -65,11 +65,11 @@ _Avoid_: applied outcome, ability result
 The shared adapter seams every ability outcome and class-choice outcome passes through: the announcement
 on the action bar (abilities, rotate) or chat (class-choice), plus the one cast fanfare
 (`CAST_SOUND`, played by `playCast`) for fired abilities. The fanfare id lives here beside its
-play path; effect ids resolve at their single use sites — Offload's pair in its own module
-(`OffloadAbility.HASTE_ID`/`SPEED_ID`) — never behind shared
+play path; effect ids resolve at their single use sites — Charge's speed row in its own module
+(`ChargeAbility.SPEED_ID`) — never behind shared
 lookups with one caller each. A result with nothing to grant and nothing
 to say — a wrong-class, on-cooldown or no-stacks press — lands nothing.
-A fired-or-fizzle press lands through `announceAndCast` alone: Offload and Roulette
+A fired-or-fizzle press lands through `announceAndCast` alone: Charge and Roulette
 arm inside their decision and route their fanfare through the shared path; Rotate
 announces without one. Class-choice rejections and accepts route through `announce` with the `actionBar` flag.
 _Avoid_: ability system, effect handler
@@ -99,7 +99,7 @@ _Avoid_: fire helper, trigger wrapper
 
 **Chat line** (`ChatLine`):
 The text and the chat style a decision returns for the server entry to send verbatim.
-Offload's fire line is `Offload!` in yellow. Fire lines and fizzles
+Charge's fire line is `Charge!` in yellow. Fire lines and fizzles
 speak only what happened: a press on cooldown says nothing, so `ChatLine.cooldown`
 (`%.1fs`, one decimal) stays the `/class info` lane shape (ADR-0017, whose silence
 carried at ADR-0019). Its wording, rounding and locale are decided with the ability (or class-choice outcome),
@@ -109,12 +109,13 @@ for a rejected pick, `classPicked(displayName)` (gray, chat) for an accepted swi
 own confirmation or rejection.
 _Avoid_: message, notification, cooldown echo
 
-**Picker copy** (`ConditionalPassive.rulesDesc`, `ConditionalPassive.tierDesc`):
+**Picker copy** (`ConditionalPassive.rulesDesc`):
 The decision of what a conditional passive's picker copy says, generated from its own numbers so it
-cannot drift from behaviour. A bar draws as its rules line — name plus the earns, the cap and the
-bleed rate (`Land a hit: +0.1 per damage dealt. Max 60. After 5s without gaining a point, you lose 1.0 per second.`) — then one card line per
-checkpoint, named `Steady at 15` with its own numbers (`+1 armor, -0.005 move speed, +0.25 knockback
-resistance.`), so a bar scans row by row instead of as one paragraph.
+cannot drift from behaviour. A bar draws as its one rules line — name plus the earns, the payoff
+sentence naming what each point pays, the cap and the bleed rate (`Land a hit: +0.1 per damage
+dealt. Each point adds a little damage, armor, and knockback resistance. At 60 points: x1.3
+damage, +3 armor, +1 knockback resistance. Max 60. After 5s without gaining a point, you lose
+1.0 per second.`).
 The killing-blow pool (`DamagePool`) saves a victim's health plus absorption pre-hit; the melee
 plan spends it as the lethal basis (ADR-0038).
 Copy stays short on purpose: every active desc holds at most 200 chars, pinned by
@@ -132,15 +133,15 @@ A playable archetype, registered once with its id, display name, passives, alway
 accent colour, tagline, the actives list (one row per fired active: its ability id, name and
 picker description). A class is data: it carries no player and no state of its own. The first passive on a
 trigger is found with `passiveForTrigger`, never by list position. Juggernaut, Legionary and Gambler are the three
-playable classes today: `Juggernaut`, Offload (`infusedclasses:offload`),
+playable classes today: `Juggernaut`, Charge (`infusedclasses:charge`),
 accent `0xFFE74C3C`,
-tagline `Fights close and hits hard`, active `Offload`, with picker copy
+tagline `Fights close and hits hard`, active `Charge`, with picker copy
 generated from the ability constants, so the numbers
 cannot drift from behaviour; `Legionary` (see below), Rotate,
 accent `0xFFB87333`, tagline `Sword and shield`;
 `Gambler` (see below), Roulette and a crit rule that doubles as its
 passives, accent `0xFFD4AF37`, tagline `Your hits depend on luck`.
-Juggernaut carries no max-health bonus (vanilla 20 HP): Burden is the heavy chassis and
+Juggernaut carries no max-health bonus (vanilla 20 HP): Bulwark is the armored, slowed chassis and
 Momentum is the one bar the kit earns and spends.
 _Avoid_: character class definition, build
 
@@ -153,13 +154,13 @@ _Avoid_: unavailable class, future class, hidden class
 **Active** (`ClassDefinition.ActiveAbility`):
 One playable active on a class card: its ability id, name and picker description in one row.
 The id is what `hasAbility` reads, so a card row and its gate cannot drift apart. A class
-carries one per active — Juggernaut carries Offload — so names never join with `+`.
+carries one per active — Juggernaut carries Charge — so names never join with `+`.
 _Avoid_: ability (ambiguous with the gating id), spell
 
 **One active per class** (`AbilityRoster`, ADR-0041):
 The settle of the two-bind kit: each class carries exactly one pressable Active, fired by
 the one surviving bind (the ultimate key id, V by default); passives are not actives and
-stay. Juggernaut keeps Offload (same 5-Momentum price, 10s lane, 5s window), Legionary
+stay. Juggernaut carries Charge (ADR-0042: 15-Momentum price, 12s lane, 6s window; Offload is retired), Legionary
 keeps Rotate (same 8s lock), Gambler keeps Roulette (same bands, 25s lane) until a new
 skill replaces it by its own decision. Onslaught, Aequilibrium and All In are deleted
 fully — code, roster rows, card copy, HUD rows and tests; their three lane values stay
@@ -175,43 +176,50 @@ One chassis row that is written while the class is held and never earned: the na
 description, the attribute modifiers the tick applier writes, and the melee deal mult the melee
 plan reads (`dealMult`, 1.0 when the row carries none; `ClassDefinition.chassisDealMult` is the
 product over the rows). The written half and the read half share the row so the card copy, the
-tick and the plan cannot drift. `Burden` is the only carrier: swing penalty written, x1.15 read.
+tick and the plan cannot drift. `Bulwark` is the only carrier today: four rows written (armor, toughness, move and swing penalties), deal mult 1.0 — damage is Momentum's, earned per point.
 _Avoid_: unconditional buff, base stat
 
 **Conditional passive** (`ConditionalPassive`):
 A passive that earns stacks when a named trigger fires, rather than always being on. It carries its
-own numbers — the earns list (a trigger plus its amount each), stack cap, attribute tiers, grace
+own numbers — the earns list (a trigger plus its amount each), stack cap, a grace
 period, and the attribute rows it writes at a stack count (`barRows`) — and its picker copy is
 generated from those numbers so the copy cannot claim something
 the behaviour does not do. The rows being its own, the applier reconciles every bar through one
 shape instead of a per-bar dispatch. Stack counts are fractional (see `Stack`): a dealt hit feeds
 by the damage it dealt (ADR-0038). Momentum, the Juggernaut's one bar, is earned by dealt hits only
 (`on_hit_dealt`, +0.1 per point of damage dealt — 1 stack per 10 damage, a killing blow by pool lost; being hit earns 0 since ADR-0037), caps at 60.0,
-bleeds 1.0/s after 5s quiet, and reads three checkpoints:
-15.0 Steady (+1 armor, -0.005 speed, +0.25 knockback resistance), 30.0 Braced (+3/-0.01/+0.5) and
-45.0 Rooted (+5/-0.015/+1.0); past 45.0 the bar stays Rooted, and the reserve above 45.0 is the actives'
-spend headroom (Offload spends exactly 5.0 and keeps the remainder).
+bleeds 1.0/s after 5s quiet, and pays continuously with no checkpoints (ADR-0042): every point adds
++0.5% melee damage (a deal mult of 1 + stacks x0.005 the melee plan reads, x1.3 at cap), +0.05 armor
+and +1/60 knockback resistance as written rows. Spending points (Charge) gives those payments up
+until they are re-earned.
 _Avoid_: buff, stackable stat
 
 **Burden** (`Burden`):
-The Juggernaut's always-on chassis: melee dealt x1.15 (`DEAL_MULT`) and -0.4 attack speed
-(`infusedclasses:burden_swing`), written every tick while classed and never earned. The heavier
-hit is a deal mult the melee plan reads (see `Always-on passive`), never a written attribute. The
-class reads slow and heavy first; Momentum never gives that speed back.
+Deleted by ADR-0042; kept here only as the retired record. The Juggernaut's old always-on
+chassis: melee dealt x1.15 (`DEAL_MULT`) and -0.4 attack speed (`infusedclasses:burden_swing`),
+written every tick while classed and never earned. The class read slow and heavy first, and
+started each fight already hitting harder; Momentum never gave that speed back.
 _Avoid_: rage, frenzy stacks
+
+**Bulwark** (`Bulwark`):
+The Juggernaut's always-on chassis (new meaning; Bulwark was the retired Warrior passive's
+name before ADR-0004): +2 armor, +1 toughness, -0.01 move speed and -0.2 attack speed, written
+every tick while classed and never earned, deal mult 1.0. The class starts tanky and slow;
+Momentum grows the damage point by point, and Charge buys the pace back.
+_Avoid_: ironhide, stonehide
 
 **Stack**:
 One earned increment of a conditional passive, counted per player and capped at that passive's
 maximum. Counts are fractional since ADR-0037: a hit earns by the damage it dealt (ADR-0038;
-Momentum 1 stack per 10 damage), tiers read at their floors (15.0/30.0/45.0), and prices pay exact amounts (Offload 5.0
-keeps a 7.6 remainder). Stacks are keyed by the passive definition, never by its name, so a passive is addressed
+Momentum 1 stack per 10 damage), and prices pay exact amounts (Charge's 15.0
+keeps a 7.6 remainder when paid from 22.6). Stacks are keyed by the passive definition, never by its name, so a passive is addressed
 by what it is rather than by what it is called. One decay rule governs every stack bar: past
 the grace the bar bleeds 1.0 per second (all owed time at once), and stacks are transient: they do not survive relog or respawn. (Legionary rank points decay on their own slower rule; see **Legionary rank**.)
 _Avoid_: charge, level
 
 **Cooldown** (`Lane`, `Cooldowns`):
 The wait after an ability fires, tracked per player, also transient. `Lane` is the one enum
-of the six wire fields — Offload 10s, Rotate 8s, Roulette 25s live; Onslaught, oath and
+of the six wire fields — Charge 12s, Rotate 8s, Roulette 25s live; Onslaught, oath and
 All In stay at 0ms, deleted with their skills (ADR-0041) — and each value owns its own length
 (`cooldownMs()`), so a seventh window is one value plus its arm site. `Cooldowns` is the
 lane-keyed `use(lane, now)` / `remaining(lane, now)` / `reset()` triad: `use` fires only when
@@ -220,22 +228,28 @@ and `reset` readies every lane again for class switch and respawn. The window ri
 lane on the transient runtime: a fired press arms the lane and stamps the window together
 (`PlayerRuntime.arm`; `rotate` and `roulette` arm the two landings that carry more), the
 state reads each lane as one `LaneRead` (cooldown, window remainder, live flag), and
-switch and respawn clear all of it. Offload's window and the Roulette
+switch and respawn clear all of it. Charge's window and the Roulette
 outcome are timed (peeked while live, never consumed).
 _Avoid_: timer
 
 **Offload** (`OffloadAbility`):
-The Juggernaut's spender: pays a flat 5 Momentum (`COST_STACKS`), arms its own 10s
-lane and stamps a 5s window (`WINDOW_TICKS`) of looser swings and a quicker step
-(+0.2 attack speed `infusedclasses:offload_haste`, +0.01 move speed
-`infusedclasses:offload_speed`). Below the price it fizzles with a `No Momentum` line when
-the lane is ready and arms nothing; a wrong-class press and one during the lane's cooldown
-reject silently first.
-Nothing is owed back when the window goes unspent: the stacks are already gone. Decided in
-the trigger/fire gate-and-arm shape. A stat, never a vanilla effect: no effect icon, no
-effect dependency.
-Like every cast, firing plays the shared fanfare (see `Spellcast`).
+Deleted by ADR-0042; kept here only as the retired record. The Juggernaut's old spender:
+pays a flat 5 Momentum, arms its own 10s lane and stamps a 5s window of +0.2 attack speed
+and +0.01 move speed.
 _Avoid_: dash, charge
+
+**Charge** (`ChargeAbility`):
+The Juggernaut's spender: pays 15 Momentum (`COST_STACKS`), arms its own 12s lane and stamps
+a 6s window (`WINDOW_TICKS`) of +0.02 move speed (`infusedclasses:charge_speed`) — Bulwark's
+slow walk bought back with change. Below the price it fizzles with a `Not enough Momentum`
+line when the lane is ready and arms nothing; a wrong-class press and one during the lane's
+cooldown reject silently first. Spending also gives up the damage and armor those points were
+paying until re-earned, so the price is real — unlike Offload's reserve spend, which cost its
+checkpoints nothing. Nothing is owed back when the window goes unspent: the stacks are already
+gone. Decided in the trigger/fire gate-and-arm shape. A stat, never a vanilla effect: no
+effect icon, no effect dependency.
+Like every cast, firing plays the shared fanfare (see `Spellcast`).
+_Avoid_: dash (speed only, no lunge), rush
 
 **Spellcast** (`AbilityApplier.CAST_SOUND`):
 The one fanfare shared by every active: firing any ability plays the evoker's own cast
@@ -343,7 +357,8 @@ The decision of what one melee hit earns and settles, taken from definitions,
 transient state and what the hit took: how much the swing earns (by the damage it dealt
 since ADR-0038; a hit that dealt no damage earns nothing and reads
 no state at all),
-the chassis deal mult (every always-on row's `dealMult`, on any hit), the stance deal and take
+the chassis deal mult (every always-on row's `dealMult`, on any hit; Bulwark's is 1.0), Momentum's
+per-point deal mult (1 + stacks x0.005 for whoever carries the bar), the stance deal and take
 mults (1.0 for anyone else), and the wheel's live deal mult.
 `planHit` is the pure half:
 it decides the whole hit in field order — stack gain, dice verdict, combined mult
@@ -401,8 +416,8 @@ The adapter that makes the player's attributes agree with the Legionary stance t
 stance's own family (`RotateAbility.windowFamily`): only the current stance's modifiers sit on
 the player, the other stance's come off, same write-only-on-change shape as the always-on and
 bar passes. The wheel's live spin
-and Offload's loosened pair are theirs (`RouletteAbility.windowFamily`,
-`OffloadAbility.windowFamily`). Each family carries its full modifier set, so the write and
+and Charge's speed row is theirs (`RouletteAbility.windowFamily`,
+`ChargeAbility.windowFamily`). Each family carries its full modifier set, so the write and
 remove sides cannot drift. Leaving the class
 takes them all off through `onClassChanged`, which removes exactly `PassiveSweep.sweepFor`'s answer.
 _Avoid_: stance system, aura updater
@@ -410,7 +425,7 @@ _Avoid_: stance system, aura updater
 **Bind morph** (`BindMorph`):
 The decision of what the one bind means for a class: it
 arrives as the rotate intent for Legionaries, the roulette intent for Gamblers,
-and Offload for everyone else. One skill per class (ADR-0041): one walk
+and Charge for everyone else. One skill per class (ADR-0041): one walk
 of the class's own actives picks the first roster row it names, so the same
 row answers what the key fires and what the stack draws (`rowFor(def)`): the key fires from the
 same walk, and the HUD's skill line reads the same row.
@@ -579,22 +594,21 @@ in the joined text, derived from the join, never searched.
 _Avoid_: row, string, label
 
 **Line kind** (`ClassPresentation.LineKind`):
-Which section a card line belongs to: a passive or ability header, or a passive, checkpoint
-(`TIER`) or ability item. Kind is what decides style and indent; a line's text never does.
+Which section a card line belongs to: a passive or ability header, or a passive or
+ability item. Kind is what decides style; a line's text never does.
 _Avoid_: type, category
 
 **Line style** (`ClassPresentation.LineStyle`):
 The colour and boldness a line draws its name with, decided by its line kind and the
 class accent: headers white bold (`0xFFFFFFFF`), passive and ability item names the
-accent lightened to a legibility floor, checkpoint names the same accent dimmed
-(`CardPalette.tierText`). Descriptions never take the line's own colour:
+accent lightened to a legibility floor. Descriptions never take the line's own colour:
 they draw the card palette's one shared tone. Continuation lines draw with the style of
 their parent item kind.
 _Avoid_: format, theme
 
 **Card lines** (`ClassPresentation.cardLinesFor`):
 The detail lines a focused card shows. A class shows a `Passives` header plus one
-name-plus-description rules line per passive and one indented `TIER` row per checkpoint,
+name-plus-description rules line per passive,
 then one per always-on row, the generated `Legionary rank` line for a class carrying Rotate
 plus the generated `Crooked Dice` and `Hot Hand` lines for a class carrying dice,
 or the
@@ -628,10 +642,10 @@ hover never washes the body.
 
 **Card palette** (`CardPalette`):
 Every colour one class's card derives from its accent: the body's whisper of a tint,
-the divider and tagline, the legible accent for the class name and every item name, the
-dimmed accent for checkpoint names, and the plain/hover border pair.
+the divider and tagline, the legible accent for the class name and every item name, and
+the plain/hover border pair.
 Neutral tones (section headers) stay accent-free on purpose, and every
-description — passive, checkpoint or active — draws the palette's one shared subtle
+description — passive or active — draws the palette's one shared subtle
 tone (`descText`), dim enough that every accent name stays brightest. Pure ints: the
 renderer fills and draws, the palette decides.
 _Avoid_: theme, skin
@@ -658,7 +672,7 @@ Everything the focused card sits in: the focused math (centered card rectangle,
 two-thirds width up to 520, pinned select rect, side arrows, dot row,
 title/subtitle/footer anchors), the header's vertical model (name, tagline and divider
 anchors with the derived body top, the divider height, the inner width), the body's left
-edge with the checkpoint indent, the hover
+edge, the hover
 hit-test the screen positions with, and page wraparound. Rows past the visible slice
 scroll under the wheel with a thin scrollbar; the pinned select never moves, and a new
 page always opens at the top.
@@ -666,8 +680,7 @@ page always opens at the top.
 **Card renderer** (`client/ClassCardRenderer`):
 Everything the focused card looks like: body, accent strip, border and hover highlight,
 plus the name, tagline, divider and wrapped detail lines. Every line left-aligns at the
-body's left edge and checkpoint rows indent past it, so a bar's tiers hang off their
-rules line; the frame tones come from the card palette. The screen measures the body
+body's left edge; the frame tones come from the card palette. The screen measures the body
 once per page, hover state and screen size (`measure` → `Measured(rows, layout)`), caches it
 until one changes, clamps the same frame's scroll
 from the result, then draws from it. The wrap and the measure take the width as a function of
@@ -687,8 +700,7 @@ _Avoid_: card widget, draw helper
 **Status HUD** (`StatusHud`, `StatusHudElement`):
 The one thing on screen that shows class state: a vertical text stack anchored to the left
 screen edge, the block vertically centred. One row per chip family — the Legionary's stance,
-the one skill lane, then the state rows (Momentum with its checkpoint
-word, Hot Hand; counts show one decimal) — with the anchored
+the one skill lane, then the state rows (Momentum, Hot Hand; counts show one decimal) — with the anchored
 chip's name first and its number after it, and riders after the number as dotted counts. The
 names are the glossary's own nouns in Title Case, never keys. Countdowns are whole seconds,
 rounded up, so a live chip never reads zero; a ready lane draws dim with no number, and the
@@ -701,11 +713,11 @@ _Avoid_: strip, overlay, widget
 
 **Rider**:
 A chip that draws on its lane's row after the lane's number: a window that rides
-its ability rather than owning a row. Riders are bare dotted counts — `Offload 10s · 5s`; one
+its ability rather than owning a row. Riders are bare dotted counts — `Charge 12s · 6s`; one
 window per lane, so the number needs no word — with one exception: the Roulette outcome keeps
 its band word (`· Jackpot 8s`) because which band spun is the information. There are no
 badges and no `+` marker: the `IMP`/`TES`/`AEQ`/`ALL` vocabulary retired with ADR-0021, and
-the Offload window's count reads the same spent or loaded. A Zero outcome draws no rider at all.
+the Charge window's count reads the same spent or loaded. A Zero outcome draws no rider at all.
 _Avoid_: window chip, badge
 
 **Status snapshot** (`PlayerStatusPayload`):
@@ -763,7 +775,7 @@ The client's one `infusedclasses:slot` intent: the player pressed the one skill
 bind (the `ultimate` key id, V by default; ADR-0041). The payload carries no slot word, so
 one payload and one receiver serve every class and the key survives the class. The server
 validates class, stacks and cooldown; rejected presses leave the lane and the window
-untouched; a classless press fires nothing. For a Juggernaut the press fires Offload; for a
+untouched; a classless press fires nothing. For a Juggernaut the press fires Charge; for a
 Legionary it arrives as the rotate intent; for a Gambler as the Roulette spin.
 _Avoid_: key packet, Rush intent, Rend intent
 
@@ -800,6 +812,11 @@ output and grants the one pick, and `/class select <player>` is testing-only, ga
 gated, reopening the picker on the target's current page for GUI iteration with the same
 grant.
 _Avoid_: admin command, cheat
+
+**Changelog**:
+The record of player-visible changes shipped in each version, newest first, written in simple English
+at release time.
+_Avoid_: release notes, patch notes
 
 ## Decisions
 
@@ -912,4 +929,7 @@ that crit resets (reversing `0006` point 2; revising `0027`'s taken feed and `00
 `0038` moves earnings from charge to damage dealt: Momentum, the Onslaught price and Hot Hand
 banking follow damage dealt (1 per 10 damage, price 1 per 5), killing blows earn by pool lost
 (health + absorption saved pre-hit), and the swing-charge capture is deleted (superseding `0037`
-points 1 and 4).
+points 1 and 4). `0042` reworks the Juggernaut: Burden retires for Bulwark (+2 armor, +1 toughness,
+slow walk and swing), Momentum's checkpoints delete for continuous per-point damage, armor and
+knockback resistance, and Offload retires for Charge (spend 15 Momentum, +0.02 move speed for 6s
+on a 12s lane).

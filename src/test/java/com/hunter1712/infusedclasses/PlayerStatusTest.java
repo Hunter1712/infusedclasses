@@ -33,18 +33,18 @@ class PlayerStatusTest {
 	void builderReadsLanesWindowsAndLoadFlags() {
 		PlayerRuntime runtime = new PlayerRuntime();
 		long now = 1_000L;
-		assertTrue(runtime.arm(Lane.OFFLOAD, now, OffloadAbility.WINDOW_TICKS * 50L));
+		assertTrue(runtime.arm(Lane.CHARGE, now, ChargeAbility.WINDOW_TICKS * 50L));
 
 		PlayerStatusPayload payload = snapshot(juggernaut(), runtime, now);
 
 		assertEquals("infusedclasses:juggernaut", payload.classId());
-		assertEquals(Lane.OFFLOAD.cooldownMs(), payload.lane(Lane.OFFLOAD).remainingMs());
+		assertEquals(Lane.CHARGE.cooldownMs(), payload.lane(Lane.CHARGE).remainingMs());
 		assertEquals(0, payload.lane(Lane.ROTATE).remainingMs());
 		assertEquals(0, payload.lane(Lane.OATH).remainingMs());
 		assertEquals(0, payload.lane(Lane.ROULETTE).remainingMs());
 		assertEquals(0, payload.lane(Lane.ALL_IN).remainingMs());
-		assertEquals(5_000, payload.lane(Lane.OFFLOAD).windowRemainingMs());
-		assertTrue(payload.lane(Lane.OFFLOAD).windowPending());
+		assertEquals(6_000, payload.lane(Lane.CHARGE).windowRemainingMs());
+		assertTrue(payload.lane(Lane.CHARGE).windowPending());
 		assertEquals(0, payload.lane(Lane.ROTATE).windowRemainingMs());
 		assertFalse(payload.lane(Lane.ROTATE).windowPending());
 		assertEquals(RotateAbility.Stance.SCUTUM, payload.state().stance());
@@ -150,7 +150,7 @@ class PlayerStatusTest {
 	@Test
 	void movedSinceIsFalseForQuietDecay() {
 		PlayerRuntime runtime = new PlayerRuntime();
-		assertTrue(runtime.arm(Lane.OFFLOAD, 1_000, OffloadAbility.WINDOW_TICKS * 50L));
+		assertTrue(runtime.arm(Lane.CHARGE, 1_000, ChargeAbility.WINDOW_TICKS * 50L));
 
 		PlayerStatusPayload atFire = snapshot(juggernaut(), runtime, 1_000);
 		PlayerStatusPayload oneSecondLater = snapshot(juggernaut(), runtime, 2_000);
@@ -170,12 +170,12 @@ class PlayerStatusTest {
 		assertTrue(ready.movedSince(null));
 
 		// Lane armed.
-		assertTrue(runtime.arm(Lane.OFFLOAD, 0, OffloadAbility.WINDOW_TICKS * 50L));
+		assertTrue(runtime.arm(Lane.CHARGE, 0, ChargeAbility.WINDOW_TICKS * 50L));
 		PlayerStatusPayload armed = snapshot(juggernaut(), runtime, 0);
 		assertTrue(armed.movedSince(ready));
 
 		// Window expired while the lane still runs: an armed-flag move.
-		PlayerStatusPayload windowGone = snapshot(juggernaut(), runtime, 5_000);
+		PlayerStatusPayload windowGone = snapshot(juggernaut(), runtime, 6_000);
 		assertTrue(windowGone.movedSince(armed));
 
 		// Momentum stack moved.
@@ -207,11 +207,11 @@ class PlayerStatusTest {
 	@Test
 	void windowAndGraceReadsHitTheirBoundaries() {
 		PlayerRuntime runtime = new PlayerRuntime();
-		assertTrue(runtime.arm(Lane.OFFLOAD, 1_000, OffloadAbility.WINDOW_TICKS * 50L));
+		assertTrue(runtime.arm(Lane.CHARGE, 1_000, ChargeAbility.WINDOW_TICKS * 50L));
 
-		assertEquals(5_000, runtime.state(1_000).lane(Lane.OFFLOAD).windowRemainingMs());
-		assertEquals(1, runtime.state(5_999).lane(Lane.OFFLOAD).windowRemainingMs());
-		assertEquals(0, runtime.state(6_000).lane(Lane.OFFLOAD).windowRemainingMs());
+		assertEquals(6_000, runtime.state(1_000).lane(Lane.CHARGE).windowRemainingMs());
+		assertEquals(1, runtime.state(6_999).lane(Lane.CHARGE).windowRemainingMs());
+		assertEquals(0, runtime.state(7_000).lane(Lane.CHARGE).windowRemainingMs());
 		assertEquals(0, runtime.state(1_000).lane(Lane.ROTATE).windowRemainingMs());
 
 		runtime.feedStacks(juggernaut().passiveForTrigger(Trigger.ON_HIT_DEALT), 1.0, 1_000);

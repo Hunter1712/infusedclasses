@@ -48,7 +48,7 @@ public final class MeleePlan {
 
 	/**
 	 * What one melee hit earns and settles, decided in field order: the stack gain (by
-	 * damage dealt), the Hot Hand bank (by damage dealt), then the chassis, stance and
+	 * damage dealt), the Hot Hand bank (by damage dealt), then the chassis, momentum, stance and
 	 * wheel mults. Resolving applies the movements in the same order and returns the
 	 * stamped verdict and combined mult to land. A hit that dealt no damage (a raised
 	 * shield ate it, or a kill with no saved pool) earns nothing: it reads no state,
@@ -98,7 +98,9 @@ public final class MeleePlan {
 		PlayerRuntime.State state = atkRuntime == null ? null : atkRuntime.state(now);
 		// The one on-hit-dealt bar, resolved once: the peek and the feed share it.
 		ConditionalPassive bar = momentumBar(atkDef);
-		double deal = chassisDeal(atkDef) * stanceDeal(atkDef, state)
+		// Momentum pays damage continuously: the mult reads the count before this hit feeds it.
+		double momentum = bar == null || atkRuntime == null ? 1.0 : Momentum.dealMult(atkRuntime.stacks(bar));
+		double deal = chassisDeal(atkDef) * momentum * stanceDeal(atkDef, state)
 				* RouletteAbility.dealMult(state);
 		double take = victimDef == null || victimRuntime == null ? 1.0 : takeFor(victimDef, victimRuntime, now);
 		CritRule rule = atkDef == null ? CritRule.universal() : atkDef.critRule();

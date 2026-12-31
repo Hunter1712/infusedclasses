@@ -18,8 +18,8 @@ public final class CardWrap {
 	private CardWrap() {
 	}
 
-	/** One wrapped row: its text, where the description starts, the style it draws with, and how far it indents. */
-	public record TextRow(String text, int descStart, ClassPresentation.LineStyle style, int indent) {
+	/** One wrapped row: its text, where the description starts, and the style it draws with. */
+	public record TextRow(String text, int descStart, ClassPresentation.LineStyle style) {
 	}
 
 	/** Wrapped body rows plus the scroll layout they imply: measured once per frame, drawn from the result. */
@@ -42,21 +42,20 @@ public final class CardWrap {
 		// The join lives in CardLine.text; the boundary is derived there, never searched.
 		String full = line.text();
 		int prefixLength = line.descStart();
-		int indent = CardLayout.rowIndent(line.kind());
 		List<TextRow> rows = new ArrayList<>();
 		StringBuilder row = new StringBuilder();
 		for (String word : full.split(" ")) {
 			String add = row.isEmpty() ? word : " " + word;
 			if (!row.isEmpty() && width.applyAsInt(row.toString() + add) > wrapW) {
 				rows.add(new TextRow(row.toString(),
-						descStartFor(rows.size(), row.length(), prefixLength), line.style(), indent));
+						descStartFor(rows.size(), row.length(), prefixLength), line.style()));
 				row = new StringBuilder(word);
 			} else {
 				row.append(add);
 			}
 		}
 		rows.add(new TextRow(row.toString(),
-				descStartFor(rows.size(), row.length(), prefixLength), line.style(), indent));
+				descStartFor(rows.size(), row.length(), prefixLength), line.style()));
 		return rows;
 	}
 

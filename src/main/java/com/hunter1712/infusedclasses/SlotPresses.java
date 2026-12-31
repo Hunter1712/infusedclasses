@@ -11,7 +11,7 @@ final class SlotPresses {
 	private SlotPresses() {
 	}
 
-	/** The class's one skill: Offload for Juggernauts, Rotate for Legionaries, Roulette for Gamblers. */
+	/** The class's one skill: Charge for Juggernauts, Rotate for Legionaries, Roulette for Gamblers. */
 	static void press(ServerPlayer player) {
 		ClassDefinition def = PlayerClassAccess.of(player).currentDefinition();
 		// A classless press can only reject, silently, so it costs no state (ADR-0005):

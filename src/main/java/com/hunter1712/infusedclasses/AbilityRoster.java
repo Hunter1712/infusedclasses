@@ -61,10 +61,10 @@ public final class AbilityRoster {
 		return new Rider(status -> true, windowRemaining(lane), status -> "");
 	}
 
-	/** Offload: the loosened window draws its countdown while it lives, spent or not; the price is already paid. */
-	public static final Row OFFLOAD = new Row(Lane.OFFLOAD, ClassRegistry.OFFLOAD_ABILITY,
-			OffloadAbility.NAME, List.of(window(Lane.OFFLOAD)), true,
-			(def, runtime, now, roll) -> OffloadAbility.fire(def, runtime, now));
+	/** Charge: the speed window draws its countdown while it lives, spent or not; the price is already paid. */
+	public static final Row CHARGE = new Row(Lane.CHARGE, ClassRegistry.CHARGE_ABILITY,
+			ChargeAbility.NAME, List.of(window(Lane.CHARGE)), true,
+			(def, runtime, now, roll) -> ChargeAbility.fire(def, runtime, now));
 
 	/**
 	 * Rotate: a pure stance toggle with no rider — flipping arms nothing, so the row
@@ -86,7 +86,7 @@ public final class AbilityRoster {
 			true, RouletteAbility::fire);
 
 	/** Rows in lane order: the order {@code /class info} prints and the classes carry their actives in. */
-	private static final List<Row> ALL = List.of(OFFLOAD, ROTATE, ROULETTE);
+	private static final List<Row> ALL = List.of(CHARGE, ROTATE, ROULETTE);
 
 	private AbilityRoster() {
 	}

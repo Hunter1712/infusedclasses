@@ -73,7 +73,7 @@ public final class ClassCardRenderer {
 						: net.minecraft.network.chat.Style.EMPTY;
 				String head = row.text().substring(0, row.descStart());
 				String tail = row.text().substring(row.descStart());
-				int x = left + row.indent();
+				int x = left;
 				graphics.text(font, FormattedCharSequence.forward(head, rowStyle), x, y,
 						row.style().color(), true);
 				graphics.text(font, FormattedCharSequence.forward(tail, rowStyle),

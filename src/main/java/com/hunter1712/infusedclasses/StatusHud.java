@@ -16,7 +16,7 @@ import java.util.Locale;
  * legend. The words are the owners' own: the {@link AbilityRoster} carries the ability
  * names, the stance its display name, the passive and the crit rule their own. Row order
  * is fixed: the anchored stance (Legionary), the one skill row, then the state rows
- * (Momentum with its checkpoint rider, Hot Hand; counts show one decimal). The skill
+ * (Momentum, Hot Hand; counts show one decimal). The skill
  * row is the class's fired row — {@link BindMorph#rowFor} — so the stack cannot draw one
  * skill while the key fires another. Each lane line is its roster row's: the word,
  * the countdown, and whatever riders the row's rules draw beside them — usually a dotted
@@ -65,15 +65,8 @@ public final class StatusHud {
 		rows.add(laneRow(status, BindMorph.rowFor(def), elapsed));
 		ConditionalPassive momentum = def.passiveForTrigger(Trigger.ON_HIT_DEALT);
 		if (momentum != null && status.bar().stacks() > 0) {
-			List<Chip> chips = new ArrayList<>();
-			chips.add(new Chip(momentum.name(), momentumValue(status, elapsed), true, false));
-			// The live checkpoint rides beside the bar as a bare word, the same shape
-			// as the wheel's band rider: which row the bar has reached is the information.
-			String tier = momentum.tierNameFor(status.bar().stacks());
-			if (!tier.isEmpty()) {
-				chips.add(new Chip(tier, "", true, true));
-			}
-			rows.add(new Row(List.copyOf(chips)));
+			rows.add(new Row(List.of(
+					new Chip(momentum.name(), momentumValue(status, elapsed), true, false))));
 		}
 		if (def.critRule().hasDice() && status.state().hotHand() > 0) {
 			rows.add(new Row(List.of(new Chip(CritRule.HOT_HAND, ConditionalPassive.oneDecimal(status.state().hotHand()), true, false))));

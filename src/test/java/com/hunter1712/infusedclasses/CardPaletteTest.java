@@ -38,14 +38,6 @@ class CardPaletteTest {
 	}
 
 	@Test
-	void checkpointRowsSitBelowTheLegibleAccent() {
-		for (int accent : ACCENTS) {
-			assertTrue(CardPalette.luminance(CardPalette.tierText(accent))
-					< CardPalette.luminance(CardPalette.accentText(accent)));
-		}
-	}
-
-	@Test
 	void descriptionsShareOneSubtleNeutral() {
 		assertEquals(0xFF8C8C8C, CardPalette.descText());
 		// Every item name takes the accent, so the shared desc tone must sit below

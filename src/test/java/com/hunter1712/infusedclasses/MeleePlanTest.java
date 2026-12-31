@@ -59,18 +59,25 @@ class MeleePlanTest {
 
 		assertEquals(0.9, dealOf(legionary(), scutum, 0));
 		assertEquals(RotateAbility.GLADIUS_DEAL_MULT, dealOf(legionary(), gladius, 10_000));
-		assertEquals(Burden.DEAL_MULT, dealOf(juggernaut(), scutum, 0));
+		assertEquals(1.0, dealOf(juggernaut(), scutum, 0));
 		assertEquals(1.0, dealOf(null, scutum, 0));
 	}
 
 	@Test
-	void burdenDealsItsMultOnAnyHit() {
+	void momentumDealsMoreAsTheBarFills() {
 		PlayerRuntime runtime = new PlayerRuntime();
 
-		MeleePlan.HitPlan spam = MeleePlan.planHit(juggernaut(), runtime, null, null, 1.0, false, 0, 0.5F);
+		MeleePlan.HitPlan empty = MeleePlan.planHit(juggernaut(), runtime, null, null, 1.0, false, 0, 0.5F);
 
-		assertEquals(Burden.DEAL_MULT, spam.deal(), 1e-9);
-		assertEquals(Burden.DEAL_MULT, spam.combined(), 1e-9);
+		assertEquals(1.0, empty.deal(), 1e-9);
+		assertEquals(1.0, empty.combined(), 1e-9);
+
+		runtime.feedStacks(momentum(), 30.0, 0);
+		MeleePlan.HitPlan half = MeleePlan.planHit(juggernaut(), runtime, null, null, 1.0, false, 0, 0.5F);
+
+		// 30 points buy x1.15 damage: what the old chassis used to pay always-on.
+		assertEquals(1.15, half.deal(), 1e-9);
+		assertEquals(1.15, half.combined(), 1e-9);
 	}
 
 	@Test
@@ -208,10 +215,10 @@ class MeleePlanTest {
 		MeleePlan.HitPlan heavy = MeleePlan.planHit(juggernaut(), runtime, null, null, 4.0, false, 0, 0.5F);
 		MeleePlan.HitPlan light = MeleePlan.planHit(juggernaut(), runtime, null, null, 1.0, false, 0, 0.5F);
 
-		// The gain follows damage dealt (Burden x1.15 included), so the heavier hit
-		// feeds more and a fist-rate hit feeds about a tenth of a stack.
-		assertEquals(0.46, heavy.gain(), 1e-9);
-		assertEquals(0.115, light.gain(), 1e-9);
+		// The gain follows damage dealt, so the heavier hit feeds more and a
+		// fist-rate hit feeds about a tenth of a stack (Momentum is x1.0 at empty).
+		assertEquals(0.4, heavy.gain(), 1e-9);
+		assertEquals(0.1, light.gain(), 1e-9);
 	}
 
 	@Test
@@ -221,12 +228,12 @@ class MeleePlanTest {
 		MeleePlan.HitPlan crit = MeleePlan.planHit(juggernaut(), runtime, null, null, 1.0, false, 0, 0.05F);
 		MeleePlan.HitPlan normal = MeleePlan.planHit(juggernaut(), runtime, null, null, 1.0, false, 0, 0.5F);
 
-		// The universal rule: a crit at x1.25 folds into the swing's chassis mult.
+		// The universal rule: a crit at x1.25 folds into the swing's mult.
 		assertEquals(CritRoll.Verdict.CRIT, crit.dice().verdict());
 		assertEquals(1.25, crit.dice().mult(), 1e-9);
-		assertEquals(Burden.DEAL_MULT * 1.25, crit.combined(), 1e-9);
+		assertEquals(1.25, crit.combined(), 1e-9);
 		assertEquals(CritRoll.Verdict.NORMAL, normal.dice().verdict());
-		assertEquals(Burden.DEAL_MULT, normal.combined(), 1e-9);
+		assertEquals(1.0, normal.combined(), 1e-9);
 	}
 
 	@Test
@@ -317,10 +324,10 @@ class MeleePlanTest {
 
 		MeleePlan.Landed landed = MeleePlan.resolve(juggernaut(), runtime, null, null, 2.0, false, 0, 0.5F);
 
-		// The Burden chassis pays on any hit; 2 damage through it feeds 0.23, not nothing.
+		// Any hit pays its damage through: 2 damage feeds 0.2, not nothing.
 		assertEquals(CritRoll.Verdict.NORMAL, landed.verdict());
-		assertEquals(Burden.DEAL_MULT, landed.combined(), 1e-9);
-		assertEquals(0.23, runtime.stacks(momentum()), 1e-9);
+		assertEquals(1.0, landed.combined(), 1e-9);
+		assertEquals(0.2, runtime.stacks(momentum()), 1e-9);
 	}
 
 	@Test
@@ -341,10 +348,11 @@ class MeleePlanTest {
 		PlayerRuntime runtime = new PlayerRuntime();
 
 		MeleePlan.resolve(juggernaut(), runtime, null, null, 4.0, false, 0, 0.5F);
-		assertEquals(0.46, runtime.stacks(momentum()), 1e-9);
+		assertEquals(0.4, runtime.stacks(momentum()), 1e-9);
 
+		// The second hit pays Momentum's own x1.002 from the first hit's 0.4 points.
 		MeleePlan.resolve(juggernaut(), runtime, null, null, 4.0, false, 0, 0.5F);
-		assertEquals(0.92, runtime.stacks(momentum()), 1e-9);
+		assertEquals(0.8008, runtime.stacks(momentum()), 1e-9);
 	}
 
 	@Test
@@ -401,7 +409,7 @@ class MeleePlanTest {
 
 		MeleePlan.resolve(juggernaut(), attacker, juggernaut(), () -> victim, 3.0, false, 0, 0.5F);
 
-		assertEquals(0.345, attacker.stacks(momentum()), 1e-9);
+		assertEquals(0.3, attacker.stacks(momentum()), 1e-9);
 		assertEquals(0.0, victim.stacks(momentum()), 1e-9);
 	}
 
@@ -427,8 +435,8 @@ class MeleePlanTest {
 
 		MeleePlan.resolve(juggernaut(), runtime, null, null, 100.0, false, 0, 0.5F);
 
-		// 100 damage through Burden deals 115: at 1 stack per 10 damage, 11.5 stacks in one hit.
-		assertEquals(11.5, runtime.stacks(momentum()), 1e-9);
+		// 100 damage at 1 stack per 10 damage: 10 stacks in one hit.
+		assertEquals(10.0, runtime.stacks(momentum()), 1e-9);
 	}
 
 	@Test
@@ -437,7 +445,7 @@ class MeleePlanTest {
 
 		MeleePlan.resolve(juggernaut(), runtime, null, null, 0.01, false, 0, 0.5F);
 
-		assertEquals(0.00115, runtime.stacks(momentum()), 1e-6);
+		assertEquals(0.001, runtime.stacks(momentum()), 1e-6);
 	}
 
 	@Test
@@ -446,8 +454,8 @@ class MeleePlanTest {
 
 		MeleePlan.resolve(juggernaut(), runtime, null, null, 4.0, false, 0, 0.05F);
 
-		// 4 damage at Burden x1.15 and the x1.25 crit deals 5.75: 0.575 stacks.
-		assertEquals(0.575, runtime.stacks(momentum()), 1e-9);
+		// 4 damage at the x1.25 crit deals 5: 0.5 stacks.
+		assertEquals(0.5, runtime.stacks(momentum()), 1e-9);
 	}
 
 	@Test

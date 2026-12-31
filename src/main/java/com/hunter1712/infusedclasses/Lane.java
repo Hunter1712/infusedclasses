@@ -10,8 +10,8 @@ package com.hunter1712.infusedclasses;
  * stays behind the lane-keyed verbs.
  */
 public enum Lane {
-	/** Juggernaut Offload lane: one Momentum spend per 10s. */
-	OFFLOAD(10_000L),
+	/** Juggernaut Charge lane: one Momentum spend per 12s. */
+	CHARGE(12_000L),
 	/** Deleted with Onslaught (ADR-0041): kept only so the wire keeps its lane fields. */
 	ONSLAUGHT(0L),
 	/** Rotate lock in millis: 8s between stance flips. Owned by the lane that enforces it. */

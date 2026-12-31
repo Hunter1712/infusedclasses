@@ -3,9 +3,9 @@
 Character classes for Minecraft (Fabric). Pick a class when you join. Your
 class changes how you fight.
 
-- **Juggernaut** — a strong fighter. You build Momentum by hitting and by
-  getting hit. Spend it with Offload (Signature key) and Onslaught
-  (Ultimate key).
+- **Juggernaut** — a strong fighter. You start armored but a little slow.
+  Build Momentum by hitting. Spend it with Charge (skill key) to run
+  faster for a short time.
 - **Legionary** — sword and shield. Switch between two stances with Rotate
   (Signature key). Use Aequilibrium (Ultimate key) for a short
   power boost.

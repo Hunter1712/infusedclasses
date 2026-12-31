@@ -29,14 +29,14 @@ class AbilityRosterTest {
 	@Test
 	void rowsAreTheThreeAbilitiesInLaneOrder() {
 		assertEquals(
-				List.of(ClassRegistry.OFFLOAD_ABILITY, ClassRegistry.ROTATE_ABILITY,
+				List.of(ClassRegistry.CHARGE_ABILITY, ClassRegistry.ROTATE_ABILITY,
 						ClassRegistry.ROULETTE_ABILITY),
 				AbilityRoster.all().stream().map(AbilityRoster.Row::ability).toList());
 		assertEquals(
-				List.of("Offload", "Rotate", "Roulette"),
+				List.of("Charge", "Rotate", "Roulette"),
 				AbilityRoster.all().stream().map(AbilityRoster.Row::name).toList());
 		assertEquals(
-				List.of(Lane.OFFLOAD, Lane.ROTATE, Lane.ROULETTE),
+				List.of(Lane.CHARGE, Lane.ROTATE, Lane.ROULETTE),
 				AbilityRoster.all().stream().map(AbilityRoster.Row::lane).toList());
 	}
 
@@ -58,19 +58,19 @@ class AbilityRosterTest {
 	@Test
 	void rowsReadTheirOwnLane() {
 		PlayerRuntime runtime = new PlayerRuntime();
-		runtime.arm(Lane.OFFLOAD, 0, OffloadAbility.WINDOW_TICKS * 50L);
+		runtime.arm(Lane.CHARGE, 0, ChargeAbility.WINDOW_TICKS * 50L);
 		runtime.rotate(0, RotateAbility.Stance.GLADIUS);
 		runtime.roulette(0, RouletteAbility.Outcome.EDGE);
 		PlayerRuntime.State state = runtime.state(0);
 
-		assertEquals(Lane.OFFLOAD.cooldownMs(), AbilityRoster.OFFLOAD.laneRemaining(state));
+		assertEquals(Lane.CHARGE.cooldownMs(), AbilityRoster.CHARGE.laneRemaining(state));
 		assertEquals(Lane.ROTATE.cooldownMs(), AbilityRoster.ROTATE.laneRemaining(state));
 		assertEquals(Lane.ROULETTE.cooldownMs(), AbilityRoster.ROULETTE.laneRemaining(state));
 	}
 
 	@Test
 	void theDrawnRowIsTheRowTheBindFires() {
-		assertEquals(AbilityRoster.OFFLOAD, BindMorph.rowFor(juggernaut()));
+		assertEquals(AbilityRoster.CHARGE, BindMorph.rowFor(juggernaut()));
 		assertEquals(AbilityRoster.ROTATE, BindMorph.rowFor(legionary()));
 		assertEquals(AbilityRoster.ROULETTE, BindMorph.rowFor(gambler()));
 
@@ -90,7 +90,7 @@ class AbilityRosterTest {
 	@Test
 	void laneReadsAgreeWithTheRuntime() {
 		PlayerRuntime runtime = new PlayerRuntime();
-		runtime.arm(Lane.OFFLOAD, 0, OffloadAbility.WINDOW_TICKS * 50L);
+		runtime.arm(Lane.CHARGE, 0, ChargeAbility.WINDOW_TICKS * 50L);
 		runtime.rotate(0, RotateAbility.Stance.GLADIUS);
 		runtime.roulette(1_000, RouletteAbility.Outcome.EDGE);
 		long now = 1_000;
@@ -108,7 +108,7 @@ class AbilityRosterTest {
 	void ridersReadTheirOwnWindow() {
 		PlayerStatusPayload status = windows(21_000, 23_000, 24_000);
 
-		assertRidersRead(AbilityRoster.OFFLOAD, status, 21_000);
+		assertRidersRead(AbilityRoster.CHARGE, status, 21_000);
 		assertTrue(AbilityRoster.ROTATE.riders().isEmpty());
 		assertRidersRead(AbilityRoster.ROULETTE, status, 24_000);
 	}
@@ -140,11 +140,11 @@ class AbilityRosterTest {
 		// The Juggernaut row rides a bare window: it draws whatever the bar did, and reads
 		// only its own lane's window.
 		PlayerRuntime holding = new PlayerRuntime();
-		assertEquals(0, AbilityRoster.OFFLOAD.riders().get(0).remaining().applyAsLong(snapshot(holding)));
-		assertTrue(holding.arm(Lane.OFFLOAD, 0, OffloadAbility.WINDOW_TICKS * 50L));
+		assertEquals(0, AbilityRoster.CHARGE.riders().get(0).remaining().applyAsLong(snapshot(holding)));
+		assertTrue(holding.arm(Lane.CHARGE, 0, ChargeAbility.WINDOW_TICKS * 50L));
 		PlayerStatusPayload armed = snapshot(holding);
-		assertEquals(OffloadAbility.WINDOW_TICKS * 50L,
-				AbilityRoster.OFFLOAD.riders().get(0).remaining().applyAsLong(armed));
+		assertEquals(ChargeAbility.WINDOW_TICKS * 50L,
+				AbilityRoster.CHARGE.riders().get(0).remaining().applyAsLong(armed));
 	}
 
 	private static ClassDefinition juggernaut() {
@@ -165,7 +165,7 @@ class AbilityRosterTest {
 		for (Lane lane : Lane.values()) {
 			lanes.put(lane, new LaneRead(0, 0, false));
 		}
-		lanes.put(Lane.OFFLOAD, new LaneRead(0, offload, false));
+		lanes.put(Lane.CHARGE, new LaneRead(0, offload, false));
 		lanes.put(Lane.ROTATE, new LaneRead(0, flip, false));
 		lanes.put(Lane.ROULETTE, new LaneRead(0, roulette, false));
 		PlayerRuntime.State state = new PlayerRuntime.State(lanes,

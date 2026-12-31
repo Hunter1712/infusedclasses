@@ -58,14 +58,14 @@ class WindowFamilyTest {
 	@Test
 	void offloadWantsItsPairOnlyWhileTheWindowIsLive() {
 		PlayerRuntime runtime = new PlayerRuntime();
-		WindowFamily family = OffloadAbility.windowFamily();
+		WindowFamily family = ChargeAbility.windowFamily();
 
-		assertEquals(ClassRegistry.OFFLOAD_ABILITY, family.marker());
+		assertEquals(ClassRegistry.CHARGE_ABILITY, family.marker());
 		assertEquals(List.of(), family.wanted().apply(runtime.state(0)));
 
-		runtime.arm(Lane.OFFLOAD, 0, OffloadAbility.WINDOW_TICKS * 50L);
+		runtime.arm(Lane.CHARGE, 0, ChargeAbility.WINDOW_TICKS * 50L);
 		assertEquals(family.all(), family.wanted().apply(runtime.state(0)));
-		assertEquals(family.all(), family.wanted().apply(runtime.state(4_999)));
-		assertEquals(List.of(), family.wanted().apply(runtime.state(5_000)));
+		assertEquals(family.all(), family.wanted().apply(runtime.state(5_999)));
+		assertEquals(List.of(), family.wanted().apply(runtime.state(6_000)));
 	}
 }

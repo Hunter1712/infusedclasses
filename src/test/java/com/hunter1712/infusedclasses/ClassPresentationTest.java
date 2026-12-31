@@ -16,7 +16,7 @@ class ClassPresentationTest {
 
 		assertEquals(0xFFE74C3C, juggernaut.accentColor());
 		assertEquals("Fights close and hits hard", juggernaut.tagline());
-		assertEquals(List.of("Offload"),
+		assertEquals(List.of("Charge"),
 				juggernaut.actives().stream().map(ClassDefinition.ActiveAbility::name).toList());
 	}
 
@@ -39,19 +39,19 @@ class ClassPresentationTest {
 				.map(ClassPresentation.CardLine::text).toList();
 
 		assertTrue(texts.contains("Momentum \u2014 " + momentum.rulesDesc()));
-		assertTrue(texts.contains("Steady at 15 \u2014 " + momentum.tierDesc(momentum.tiers().get(0))));
+		assertEquals(1, texts.stream().filter(t -> t.startsWith("Momentum")).count());
 		assertTrue(texts.stream().anyMatch(t -> t.contains("Max " + ConditionalPassive.amount(momentum.maxStacks()) + ".")));
-		assertTrue(texts.stream().anyMatch(t -> t.startsWith("Offload \u2014 ")
-				&& t.contains("Press your skill key. Ready again after " + (Lane.OFFLOAD.cooldownMs() / 1000) + "s")));
+		assertTrue(texts.stream().anyMatch(t -> t.startsWith("Charge \u2014 ")
+				&& t.contains("Press your skill key. Ready again after " + (Lane.CHARGE.cooldownMs() / 1000) + "s")));
 		assertFalse(texts.stream().anyMatch(t -> t.contains("Roots")));
 	}
 
 	@Test
 	void descStartIsDerivedFromTheJoin() {
 		ClassPresentation.CardLine withDesc = new ClassPresentation.CardLine(
-				"Offload", "Engage.", ClassPresentation.LineKind.ABILITY, 0xFFE74C3C);
+				"Charge", "Engage.", ClassPresentation.LineKind.ABILITY, 0xFFE74C3C);
 
-		assertEquals("Offload \u2014 ".length(), withDesc.descStart());
+		assertEquals("Charge \u2014 ".length(), withDesc.descStart());
 		assertEquals("Engage.", withDesc.text().substring(withDesc.descStart()));
 
 		ClassPresentation.CardLine bare = new ClassPresentation.CardLine(
@@ -128,23 +128,14 @@ class ClassPresentationTest {
 		assertEquals(ClassPresentation.LineKind.PASSIVE, lines.get(1).kind());
 		assertEquals(CardPalette.accentText(0xFFE74C3C), lines.get(1).style().color());
 		assertFalse(lines.get(1).style().bold());
-		// Each checkpoint is its own TIER row, named for its threshold and drawn in the
-		// bar's own dimmed accent: the renderer indents it under the rules line.
-		assertTrue(lines.get(2).text().startsWith("Steady at 15 \u2014 "));
-		assertEquals(ClassPresentation.LineKind.TIER, lines.get(2).kind());
-		assertEquals(CardPalette.tierText(0xFFE74C3C), lines.get(2).style().color());
-		assertTrue(lines.get(3).text().startsWith("Braced at 30 \u2014 "));
-		assertEquals(ClassPresentation.LineKind.TIER, lines.get(3).kind());
-		assertTrue(lines.get(4).text().startsWith("Rooted at 45 \u2014 "));
-		assertEquals(ClassPresentation.LineKind.TIER, lines.get(4).kind());
-		assertTrue(lines.get(5).text().startsWith("Burden \u2014 "));
-		assertEquals(ClassPresentation.LineKind.PASSIVE, lines.get(5).kind());
+		assertTrue(lines.get(2).text().startsWith("Bulwark \u2014 "));
+		assertEquals(ClassPresentation.LineKind.PASSIVE, lines.get(2).kind());
 		// Active section
-		assertEquals("Abilities (press a key)", lines.get(6).text());
-		assertEquals(ClassPresentation.LineKind.ABILITY_HEADER, lines.get(6).kind());
-		assertTrue(lines.get(7).text().startsWith("Offload \u2014 "));
-		assertEquals(ClassPresentation.LineKind.ABILITY, lines.get(7).kind());
-		assertEquals(CardPalette.accentText(0xFFE74C3C), lines.get(7).style().color());
+		assertEquals("Abilities (press a key)", lines.get(3).text());
+		assertEquals(ClassPresentation.LineKind.ABILITY_HEADER, lines.get(3).kind());
+		assertTrue(lines.get(4).text().startsWith("Charge \u2014 "));
+		assertEquals(ClassPresentation.LineKind.ABILITY, lines.get(4).kind());
+		assertEquals(CardPalette.accentText(0xFFE74C3C), lines.get(4).style().color());
 	}
 
 	@Test
@@ -159,8 +150,6 @@ class ClassPresentationTest {
 				ClassPresentation.styleFor(ClassPresentation.LineKind.ABILITY_HEADER, accent));
 		assertEquals(new ClassPresentation.LineStyle(CardPalette.accentText(accent), false),
 				ClassPresentation.styleFor(ClassPresentation.LineKind.ABILITY, accent));
-		assertEquals(new ClassPresentation.LineStyle(CardPalette.tierText(accent), false),
-				ClassPresentation.styleFor(ClassPresentation.LineKind.TIER, accent));
 	}
 
 	@Test
@@ -205,7 +194,7 @@ class ClassPresentationTest {
 				List.of(),
 				List.of(),
 				0xFFFFFFFF, "tag",
-				List.of(new ClassDefinition.ActiveAbility(ClassRegistry.OFFLOAD_ABILITY, "Ability line", "Does a thing.")),
+				List.of(new ClassDefinition.ActiveAbility(ClassRegistry.CHARGE_ABILITY, "Ability line", "Does a thing.")),
 				CritRule.universal());
 
 		List<ClassPresentation.CardLine> lines = ClassPresentation.cardLinesFor(def);
