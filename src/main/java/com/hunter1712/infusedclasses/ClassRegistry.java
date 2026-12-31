@@ -37,7 +37,6 @@ public final class ClassRegistry {
 				List.of(Momentum.PASSIVE),
 				List.of(Bulwark.chassis()),
 				0xFFE74C3C,
-				"Fights close and hits hard",
 				List.of(new ClassDefinition.ActiveAbility(
 						CHARGE_ABILITY, ChargeAbility.NAME, ChargeAbility.desc())),
 				CritRule.universal()));
@@ -48,7 +47,6 @@ public final class ClassRegistry {
 				List.of(),
 				List.of(),
 				0xFFB87333,
-				"Sword and shield",
 				List.of(new ClassDefinition.ActiveAbility(
 						ROTATE_ABILITY, RotateAbility.NAME, RotateAbility.desc())),
 				CritRule.universal()));
@@ -59,7 +57,6 @@ public final class ClassRegistry {
 				List.of(),
 				List.of(),
 				0xFFD4AF37,
-				"Your hits depend on luck",
 				List.of(new ClassDefinition.ActiveAbility(
 						ROULETTE_ABILITY, RouletteAbility.NAME, RouletteAbility.desc())),
 				CritRule.crookedDice()));

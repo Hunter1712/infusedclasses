@@ -27,8 +27,6 @@ public class ClassSelectScreen extends Screen {
 	private static final Component TITLE_BOLD = Component.literal(TITLE).withStyle(s -> s.withBold(true));
 
 	private static final int TITLE_COLOR = 0xFFE8C15A;
-	private static final int SUBTITLE_COLOR = 0xFF9A9A9A;
-	private static final int FOOTER_COLOR = 0xFF777777;
 	/** Backdrop gradient, darker toward the bottom, with the edge vignette laid on top. */
 	private static final int BACKDROP_TOP = 0xD00C0C12;
 	private static final int BACKDROP_BOTTOM = 0xE80A0A10;
@@ -158,8 +156,6 @@ public class ClassSelectScreen extends Screen {
 		View view = frame;
 		CardLayout.CardRect card = view.card();
 		graphics.centeredText(font, TITLE_BOLD, width / 2, CardLayout.titleY(card), TITLE_COLOR);
-		graphics.centeredText(font, ClassPresentation.subtitle(), width / 2, CardLayout.subtitleY(card),
-				SUBTITLE_COLOR);
 
 		// The scroll clamps against this frame's own measured content, so a page that
 		// shrank (or a reset) can never draw one frame past its end.
@@ -169,8 +165,6 @@ public class ClassSelectScreen extends Screen {
 		if (bar != null) {
 			graphics.fill(bar.x(), bar.y(), bar.x() + bar.w(), bar.y() + bar.h(), 0xFF8A8A8A);
 		}
-		graphics.centeredText(font, "Press Select to choose this class", width / 2, CardLayout.footerY(card),
-				FOOTER_COLOR);
 	}
 
 	@Override

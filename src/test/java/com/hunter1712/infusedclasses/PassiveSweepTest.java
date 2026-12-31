@@ -39,7 +39,7 @@ class PassiveSweepTest {
 	private static ClassDefinition defWith(PassiveEffect.Modifier modifier) {
 		return new ClassDefinition("test:def", "Test", List.of(),
 				List.of(new ClassDefinition.AlwaysOn("row", "", List.of(modifier))),
-				0xFF000000, "", List.of(), CritRule.universal());
+				0xFF000000, List.of(), CritRule.universal());
 	}
 
 	@Test

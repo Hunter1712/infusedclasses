@@ -1,6 +1,6 @@
 # Spec: One supported version (26.4.1), single root module
 
-Status: in-progress
+Status: done (flattening shipped per ADR-0035)
 
 ## Problem
 

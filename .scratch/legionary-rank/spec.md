@@ -1,5 +1,7 @@
 # Legionary rank rework — locked spec
 
+Status: superseded (by ADR-0040, then ADR-0043 five ranks)
+
 Decided by grill-with-docs; terms in `GLOSSARY.md` (**Legionary rank**).
 
 - Flip buffs (Impetus/Testudo) are removed. Rotate is a pure stance toggle: 8s lock,

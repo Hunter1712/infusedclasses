@@ -1,6 +1,6 @@
 # Spec: Part gain, no taken stacks, Hot Hand
 
-Status: ready-for-agent
+Status: done (shipped as ADR-0037/0038)
 
 Problem Statement
 The full-swing gate (charge >= 1.0) denies every partial swing all per-hit rewards: dealt stacks,

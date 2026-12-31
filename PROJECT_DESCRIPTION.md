@@ -12,7 +12,7 @@ Pick a class when you join. Each class gives you different abilities.
   rank grows as you deal damage, and higher rank makes both stances
   stronger.
 - **Gambler** — your hits depend on luck. Crooked Dice gives your hits
-  a 15% chance of a critical hit for x1.5 damage, and a 5% chance of a
+  a 15% chance of a critical hit for x1.4 damage, and a 5% chance of a
   weak hit for x0.5 damage. Roulette (skill key) spins for a random
   bonus. Your critical hits grow as you keep hitting.
 
@@ -35,10 +35,6 @@ damage, for every player. A class can change these chances.
 3. Put the jar file in the `mods` folder on the client and on the server.
 4. Start the game. When you join for the first time, a screen asks you to
    pick a class.
-
-## Full guide
-
-📖 **[Infused Classes guide](https://github.com/Hunter1712/infusedclasses/tree/main/docs/guide)** — installation, classes, stances and passives, the status display, commands, compatibility, version policy, modpack notes, and FAQ.
 
 ## Links
 

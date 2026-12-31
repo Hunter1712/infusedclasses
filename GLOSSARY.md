@@ -130,17 +130,17 @@ _Avoid_: description, lore text
 
 **Class** (`ClassDefinition`):
 A playable archetype, registered once with its id, display name, passives, always-on rows,
-accent colour, tagline, the actives list (one row per fired active: its ability id, name and
+accent colour, the actives list (one row per fired active: its ability id, name and
 picker description). A class is data: it carries no player and no state of its own. The first passive on a
 trigger is found with `passiveForTrigger`, never by list position. Juggernaut, Legionary and Gambler are the three
 playable classes today: `Juggernaut`, Charge (`infusedclasses:charge`),
 accent `0xFFE74C3C`,
-tagline `Fights close and hits hard`, active `Charge`, with picker copy
+active `Charge`, with picker copy
 generated from the ability constants, so the numbers
 cannot drift from behaviour; `Legionary` (see below), Rotate,
-accent `0xFFB87333`, tagline `Sword and shield`;
+accent `0xFFB87333`;
 `Gambler` (see below), Roulette and a crit rule that doubles as its
-passives, accent `0xFFD4AF37`, tagline `Your hits depend on luck`.
+passives, accent `0xFFD4AF37`.
 Juggernaut carries no max-health bonus (vanilla 20 HP): Bulwark is the armored, slowed chassis and
 Momentum is the one bar the kit earns and spends.
 _Avoid_: character class definition, build
@@ -276,7 +276,7 @@ _Avoid_: execute, heal button, second ability
 
 **Legionary** (`ClassRegistry`):
 The second playable class: `infusedclasses:legionary`, display `Legionary`,
-accent bronze `0xFFB87333`, tagline `Sword and shield`, active Rotate. It carries no conditional passives and no flip buffs:
+accent bronze `0xFFB87333`, active Rotate. It carries no conditional passives and no flip buffs:
 its stances are rank-scaled auras on the runtime (see **Legionary rank**), not stacks,
 and the play lives in the fired actives and the climb. Every Legionary enters in `Scutum`
 at rank **Tiro**.
@@ -340,7 +340,7 @@ _Avoid_: ultimate, finisher
 
 **Gambler** (`ClassRegistry`):
 The third playable class: `infusedclasses:gambler`, display `Gambler`, accent
-gold `0xFFD4AF37`, tagline `Your hits depend on luck`, active Roulette,
+gold `0xFFD4AF37`, active Roulette,
 and a crit rule (see below) that doubles as its passives: Crooked Dice and
 Hot Hand render as its `Passives` lines, and the wheel is its utility.
 _Avoid_: casino class, luck build
@@ -634,10 +634,6 @@ name-plus-description line per fired active. Names draw bright, descriptions dim
 Nothing hides behind hover.
 _Avoid_: card text
 
-**Picker subtitle** (`ClassPresentation.subtitle`):
-The line under the picker title: `Pick a class. Its abilities are shown below.`.
-_Avoid_: header
-
 **Card accent** (`ClassPresentation.cardFor`):
 The colour of a card's top strip: the class's own accent, and the seed every card
 tone derives from through the card palette.
@@ -649,7 +645,7 @@ active, since every visible page is playable. Its rect comes from the card layou
 _Avoid_: select button
 
 **Card text** (`ClassPresentation.CardText`, `cardFor`):
-The card content: display name, tagline, detail lines (with kinds and styles) and accent colour.
+The card content: display name, detail lines (with kinds and styles) and accent colour.
 Frame and body share one card model per page; the screen caches the text and its measure until page or size changes, and resolves only the cheap style per frame.
 
 **Card style** (`ClassPresentation.CardStyle`, `cardFor`):
@@ -659,7 +655,7 @@ hover never washes the body.
 
 **Card palette** (`CardPalette`):
 Every colour one class's card derives from its accent: the body's whisper of a tint,
-the divider and tagline, the legible accent for the class name and every item name, and
+the divider, the legible accent for the class name and every item name, and
 the plain/hover border pair.
 Neutral tones (section headers) stay accent-free on purpose, and every
 description — passive or active — draws the palette's one shared subtle
@@ -676,7 +672,7 @@ The picker itself: dimmed backdrop, one large focused card per page with its ful
 printed on the card and no tooltips anywhere. Side previous/next controls, clickable
 dots and keyboard paging (arrows/`A`/`D`) move between pages with wraparound; the
 signal carries the current class so reopening lands on its page. One pinned `Select`
-control per page, title, subtitle and the `Use Select to choose it` footer. It positions
+control per page and a title. It positions
 widgets from the renderer's focused math, resolves one view per page and
 screen size (card rectangle, `CardModel` and measured layout together; only the hover style resolves per frame), caches the text and measure, and reuses it
 across the background, body and scroll passes, clamping the scroll against that view's own measure;
@@ -688,7 +684,7 @@ _Avoid_: GUI, menu
 **Card layout** (`client/CardLayout`):
 Everything the focused card sits in: the focused math (centered card rectangle,
 two-thirds width up to 520, pinned select rect, side arrows, dot row,
-title/subtitle/footer anchors), the header's vertical model (name, tagline and divider
+title anchor), the header's vertical model (name and divider
 anchors with the derived body top, the divider height, the inner width), the body's left
 edge, the hover
 hit-test the screen positions with, and page wraparound. Rows past the visible slice
@@ -697,7 +693,7 @@ page always opens at the top.
 
 **Card renderer** (`client/ClassCardRenderer`):
 Everything the focused card looks like: body, accent strip, border and hover highlight,
-plus the name, tagline, divider and wrapped detail lines. Every line left-aligns at the
+plus the name, divider and wrapped detail lines. Every line left-aligns at the
 body's left edge; the frame tones come from the card palette. The screen measures the body
 once per page and screen size (`measure` → `Measured(rows, layout)`), caches it
 until one changes, clamps the same frame's scroll

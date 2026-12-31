@@ -87,7 +87,7 @@ class MeleePlanTest {
 		ConditionalPassive swift = new ConditionalPassive("Swift",
 				List.of(new ConditionalPassive.Earn(Trigger.ON_HIT_DEALT, 1.0)), 60.0, 5);
 		ClassDefinition def = new ClassDefinition("infusedclasses:test", "Test",
-				List.of(swift), List.of(), 0, "", List.of(), CritRule.universal());
+				List.of(swift), List.of(), 0, List.of(), CritRule.universal());
 		PlayerRuntime runtime = new PlayerRuntime();
 		runtime.feedStacks(swift, 30.0, 0);
 

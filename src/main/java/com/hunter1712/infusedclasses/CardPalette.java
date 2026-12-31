@@ -2,7 +2,7 @@ package com.hunter1712.infusedclasses;
 
 /**
  * The focused card's colours, derived from the class accent in one pure decision:
- * the body, divider, tagline, class name, every item name and the
+ * the body, divider, class name, every item name and the
  * border/hover pair all sit somewhere between the accent and the card's dark base.
  * Neutral tones (section headers, descriptions) stay accent-free on purpose, and
  * nothing here reads a line's text. Pure ints, no game types.
@@ -14,8 +14,6 @@ public final class CardPalette {
 	private static final int BODY_ALPHA = 0xE0;
 	/** Dark the plain border blends from. */
 	private static final int BORDER_BASE = 0xFF2E2E2E;
-	/** Warm mood tone the tagline keeps, nudged toward the accent. */
-	private static final int TAGLINE_BASE = 0xFFB0A67E;
 	/** Class name and every item name never draw dimmer than this relative luminance. */
 	private static final double TEXT_LUMINANCE = 0.55;
 	/** The one tone every description draws, passive and active alike: dim enough that every accent name stays brightest. */
@@ -23,7 +21,6 @@ public final class CardPalette {
 	/** How far each tone sits toward the accent: a whisper for the body, more for the rules. */
 	private static final double BODY_TINT = 0.06;
 	private static final double BORDER_TINT = 0.20;
-	private static final double TAGLINE_TINT = 0.12;
 	private static final double DIVIDER_TINT = 0.45;
 
 	private CardPalette() {
@@ -42,11 +39,6 @@ public final class CardPalette {
 	/** Class name and ability names: the accent, lightened until it reads on the body. */
 	public static int accentText(int accent) {
 		return lightenTo(accent, TEXT_LUMINANCE);
-	}
-
-	/** Tagline: the warm mood tone, nudged toward the class accent. */
-	public static int tagline(int accent) {
-		return 0xFF000000 | rgb(blend(TAGLINE_BASE, accentText(accent), TAGLINE_TINT));
 	}
 
 	/** Plain border: dark, with a hint of the accent. */

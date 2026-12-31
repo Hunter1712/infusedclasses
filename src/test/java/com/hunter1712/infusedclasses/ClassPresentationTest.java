@@ -15,7 +15,6 @@ class ClassPresentationTest {
 		ClassDefinition juggernaut = ClassRegistry.byId(ClassRegistry.JUGGERNAUT);
 
 		assertEquals(0xFFE74C3C, juggernaut.accentColor());
-		assertEquals("Fights close and hits hard", juggernaut.tagline());
 		assertEquals(List.of("Charge"),
 				juggernaut.actives().stream().map(ClassDefinition.ActiveAbility::name).toList());
 	}
@@ -109,11 +108,6 @@ class ClassPresentationTest {
 	}
 
 	@Test
-	void subtitleTellsPlayerToPickAClass() {
-		assertEquals("Pick a class. Its abilities are shown below.", ClassPresentation.subtitle());
-	}
-
-	@Test
 	void juggernautCardLinesIncludeHeadersAndDetails() {
 		ClassDefinition juggernaut = ClassRegistry.byId(ClassRegistry.JUGGERNAUT);
 
@@ -193,7 +187,7 @@ class ClassPresentationTest {
 				customId, "Custom",
 				List.of(),
 				List.of(),
-				0xFFFFFFFF, "tag",
+				0xFFFFFFFF,
 				List.of(new ClassDefinition.ActiveAbility(ClassRegistry.CHARGE_ABILITY, "Ability line", "Does a thing.")),
 				CritRule.universal());
 

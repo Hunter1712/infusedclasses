@@ -30,7 +30,7 @@ public final class CardLayout {
 
 	/**
 	 * Focused card math: one card per page, centered, two-thirds of the width and
-	 * three-fifths of the height, clamped so title, subtitle and footer stay visible.
+	 * three-fifths of the height, clamped so title and dots stay visible.
 	 * Pure ints: the picker never overflows like the old fixed row.
 	 */
 	public static CardRect focusedCard(int screenWidth, int screenHeight) {
@@ -74,7 +74,7 @@ public final class CardLayout {
 				ARROW_H);
 	}
 
-	/** Page dots live in one centered row between the card and the footer hint. */
+	/** Page dots live in one centered row below the card. */
 	public static int dotsY(CardRect card) {
 		return card.y() + card.h() + 6;
 	}
@@ -84,17 +84,9 @@ public final class CardLayout {
 		return screenWidth / 2 - rowWidth / 2 + index * (DOT_W + DOT_GAP);
 	}
 
-	/** Title, subtitle and footer anchor off the card, so they never overlap it. */
+	/** Title anchors off the card, so it never overlaps it. */
 	public static int titleY(CardRect card) {
-		return card.y() - 44;
-	}
-
-	public static int subtitleY(CardRect card) {
 		return card.y() - 28;
-	}
-
-	public static int footerY(CardRect card) {
-		return card.y() + card.h() + 24;
 	}
 
 	/** Page math with wraparound at both ends, so navigation never dead-ends. */
@@ -116,17 +108,12 @@ public final class CardLayout {
 		return card.y() + 10;
 	}
 
-	/** Tagline anchor: directly under the name. */
-	public static int taglineY(CardRect card) {
-		return nameY(card) + 11;
-	}
-
 	/** Divider anchor: the header rule, {@link #DIVIDER_H} tall. */
 	public static int dividerY(CardRect card) {
-		return taglineY(card) + 12;
+		return nameY(card) + 12;
 	}
 
-	/** First text row of the body: name, tagline and divider sit above it. */
+	/** First text row of the body: name and divider sit above it. */
 	public static int bodyTop(CardRect card) {
 		return dividerY(card) + DIVIDER_H + 6;
 	}

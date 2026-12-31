@@ -33,7 +33,6 @@ class ClassRegistryTest {
 
 		assertNotNull(gambler);
 		assertEquals("Gambler", gambler.displayName());
-		assertEquals("Your hits depend on luck", gambler.tagline());
 		assertEquals(0xFFD4AF37, gambler.accentColor());
 		assertTrue(gambler.hasAbility(ClassRegistry.ROULETTE_ABILITY));
 		assertTrue(gambler.critRule().hasDice());

@@ -36,10 +36,9 @@ with the mod.
 
 ## What is saved
 
-- **Saved:** only the class choice. It stays after you log out and after
-  you die, and it moves with your player data if you back up your world.
-- **Not saved:** points (Momentum, Hot Hand), stances, bonuses, and waits
-  (cooldowns). They clear when you log out, die, or change class.
+Your class choice is saved, and so are a Legionary's rank points. All
+other points, stances, bonuses, and waits are not. See
+[stances-passives.md](stances-passives.md) for the full list.
 
 It is safe to add this mod to a world you already play. Each player picks
 a class on the next join. If you remove the mod, the saved class choice
@@ -48,6 +47,4 @@ later, the choice is still there.
 
 ## Licence
 
-**All Rights Reserved.** See [LICENSE](../../LICENSE). You may include
-this mod in a modpack if you give credit. Redistribution and changed
-versions need permission. See [modpack-authors.md](modpack-authors.md).
+**All Rights Reserved.** See [modpack-authors.md](modpack-authors.md).

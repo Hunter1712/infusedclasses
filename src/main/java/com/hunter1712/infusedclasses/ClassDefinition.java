@@ -10,7 +10,6 @@ public record ClassDefinition(
 		List<ConditionalPassive> passives,
 		List<AlwaysOn> alwaysOn,
 		int accentColor,
-		String tagline,
 		List<ActiveAbility> actives,
 		CritRule critRule
 ) {

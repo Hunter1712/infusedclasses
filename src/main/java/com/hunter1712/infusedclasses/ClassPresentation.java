@@ -56,10 +56,6 @@ public final class ClassPresentation {
 		};
 	}
 
-	/** Picker subtitle under the title. */
-	public static String subtitle() {
-		return "Pick a class. Its abilities are shown below.";
-	}
 
 	/**
 	 * Lines shown on the focused card: Passives header plus, per passive, its rules line,
@@ -105,7 +101,7 @@ public final class ClassPresentation {
 	 * Hover-independent card text: lines, accent. The picker screen caches it (and
 	 * its measure) across hover changes; style resolves per frame beside it.
 	 */
-	public record CardText(String displayName, String tagline, List<CardLine> lines, int accent) {
+	public record CardText(String displayName, List<CardLine> lines, int accent) {
 	}
 
 	/** Hover-dependent style only: border and name colour, both derived from the class accent. */
@@ -123,7 +119,6 @@ public final class ClassPresentation {
 	public static CardText cardTextFor(ClassDefinition def) {
 		return new CardText(
 				def.displayName(),
-				def.tagline(),
 				List.copyOf(cardLinesFor(def)),
 				def.accentColor());
 	}

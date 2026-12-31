@@ -56,12 +56,4 @@ class CardPaletteTest {
 		}
 		assertNotEquals(CardPalette.borderPlain(JUGGERNAUT), CardPalette.borderPlain(GAMBLER));
 	}
-
-	@Test
-	void theTaglineKeepsItsWarmToneWithAClassNudge() {
-		for (int accent : ACCENTS) {
-			assertEquals(0xFF, CardPalette.tagline(accent) >>> 24);
-		}
-		assertNotEquals(CardPalette.tagline(JUGGERNAUT), CardPalette.tagline(GAMBLER));
-	}
 }

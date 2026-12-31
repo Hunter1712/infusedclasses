@@ -14,7 +14,7 @@ class CardLayoutTest {
 		assertTrue(card.x() >= 0, "card left on screen");
 		assertTrue(card.x() + card.w() <= screenW, "card right on screen");
 		assertTrue(CardLayout.titleY(card) >= 0, "title on screen");
-		assertTrue(CardLayout.footerY(card) <= screenH, "footer on screen");
+		assertTrue(CardLayout.dotsY(card) + CardLayout.DOT_H <= screenH, "dots on screen");
 	}
 
 	private static void assertWidgetsOnScreen(int screenW, int screenH, CardRect card, int dots) {
@@ -76,12 +76,11 @@ class CardLayoutTest {
 	}
 
 	@Test
-	void headerAnchorsStackNameTaglineDividerBody() {
+	void headerAnchorsStackNameDividerBody() {
 		CardRect card = CardLayout.focusedCard(854, 480);
 
 		assertEquals(card.y() + 10, CardLayout.nameY(card));
-		assertEquals(CardLayout.nameY(card) + 11, CardLayout.taglineY(card));
-		assertEquals(CardLayout.taglineY(card) + 12, CardLayout.dividerY(card));
+		assertEquals(CardLayout.nameY(card) + 12, CardLayout.dividerY(card));
 		assertEquals(CardLayout.dividerY(card) + CardLayout.DIVIDER_H + 6, CardLayout.bodyTop(card));
 	}
 

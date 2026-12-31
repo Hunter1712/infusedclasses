@@ -12,7 +12,7 @@ Player-visible changes in each release, newest first. Writing rules are in
 - Juggernaut changed: you start with +2 armor but walk and swing a little
   slower (Bulwark). The old Burden heavy hit is gone.
 - Momentum has no checkpoints now. Every point makes your hits hit harder,
-  gives armor, and stops knockback. At full Momentum your hits deal x1.3
+  gives armor, and stops knockback. At full Momentum your hits deal x1.33
   damage.
 - Charge replaces Offload: spend 15 Momentum to run faster for 6 seconds.
   Ready again after 12 seconds.
@@ -34,11 +34,10 @@ Player-visible changes in each release, newest first. Writing rules are in
 - Rank and points now show next to your stance.
 - Rotate is now only a stance switch. The Impetus and Testudo bonuses when
   it lands are gone.
-- Player text now uses simple English. The guide, the read-me, the store
-  page and in-game text are rewritten for new players. Names and numbers
-  are the same.
-- Class card text is fixed: it no longer says "Press R/V" or "No downside",
-  and hit conditions now say clearly what must happen.
+- Player text now uses simple English, and class card text no longer says
+  "Press R/V" or "No downside".
+- The class picker is simpler: no tagline under the class name, and no
+  lines above or below the card.
 - Minecraft 26.4.1 is now the only supported version. Minecraft 1.21.1 and
   26.3 get no fixes. Old jars stay downloadable.
 - Thorns armour no longer earns Momentum, Hot Hand or rank when it hurts

@@ -1,6 +1,6 @@
 # Spec: Gambler class + mod-level crit rework
 
-Status: ready-for-agent
+Status: done (shipped; superseded in detail by ADR-0044)
 
 ## Problem Statement
 

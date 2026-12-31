@@ -1,6 +1,6 @@
 # Spec: Juggernaut Momentum (heavy wall rework)
 
-Status: draft
+Status: superseded (by the juggernaut rework, ADR-0042)
 
 ## Problem Statement
 

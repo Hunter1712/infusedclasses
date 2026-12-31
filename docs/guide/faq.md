@@ -35,9 +35,9 @@ to run `/class set <player> <class>` for you.
 ## Playing the game
 
 **My points are gone after I log out, die, or change class.**
-This is correct. Only your class choice is saved. Momentum points, Hot
-Hand points, stances, bonuses, and waits (cooldowns) are not saved. See
-[stances-passives.md](stances-passives.md).
+Momentum and Hot Hand points clear on logout, death, and class change.
+A Legionary's rank points stay across logout, but death and class change
+reset them. See [stances-passives.md](stances-passives.md).
 
 **Quick weak hits give me very little.**
 Hits earn by damage dealt: 1 point per 10 damage. A weak hit deals less

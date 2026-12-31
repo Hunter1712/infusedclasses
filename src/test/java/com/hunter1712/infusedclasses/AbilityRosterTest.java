@@ -76,7 +76,7 @@ class AbilityRosterTest {
 
 		// A class carrying no active draws no line and fires nothing.
 		ClassDefinition mystery = new ClassDefinition("infusedclasses:mystery",
-				"Mystery", List.of(), List.of(), 0, "", List.of(), CritRule.universal());
+				"Mystery", List.of(), List.of(), 0, List.of(), CritRule.universal());
 		assertNull(BindMorph.rowFor(mystery));
 		assertNull(BindMorph.rowFor(null));
 	}

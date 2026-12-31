@@ -18,7 +18,6 @@ class CardDeepeningTest {
 				CardPalette.accentText(juggernaut.accentColor())), plain.style());
 		assertEquals(juggernaut.accentColor(), plain.text().accent());
 		assertEquals(juggernaut.displayName(), plain.text().displayName());
-		assertEquals(juggernaut.tagline(), plain.text().tagline());
 	}
 
 	@Test

@@ -133,7 +133,7 @@ class ClassInfoTest {
 	void aCustomDefinitionComposesByItsOwnActives() {
 		ClassDefinition chargeOnly = new ClassDefinition(
 				"infusedclasses:test", "Test",
-				List.of(), List.of(), 0, "",
+				List.of(), List.of(), 0,
 				List.of(new ClassDefinition.ActiveAbility(ClassRegistry.CHARGE_ABILITY, "Charge", "test copy")),
 				CritRule.universal());
 
@@ -144,7 +144,7 @@ class ClassInfoTest {
 	void anUnknownActiveIsLeftOut() {
 		ClassDefinition mystery = new ClassDefinition(
 				"infusedclasses:test", "Test",
-				List.of(), List.of(), 0, "",
+				List.of(), List.of(), 0,
 				List.of(new ClassDefinition.ActiveAbility(
 						"infusedclasses:mystery", "Mystery", "test copy")),
 				CritRule.universal());

@@ -19,7 +19,8 @@ Momentum is a points bar, from 0 to 60.
 - A hit that a raised shield fully blocks gives no points.
 - If you gain no point for 5 seconds, you lose 1.0 points per second.
 - Every point makes your hits hit harder, gives you armor, and stops
-  knockback. Spending points loses that bonus until you earn it back.
+  knockback. At 60 points your hits deal x1.33 damage. Spending points
+  loses that bonus until you earn it back.
 - Charge spends 15 points to make you run faster for 6 seconds.
 
 Momentum is **not saved**. It clears when you log out, when you die, and
@@ -58,13 +59,9 @@ and you can drop a rank.
 The status display shows your rank and points. Dying or changing class
 starts you back at Tiro with 0 points.
 
-| Rank | Gladius: deal / speed / take | Scutum: armor / toughness / speed / deal / take |
-|------|------------------------------|--------------------------------------------------|
-| Tiro | x1.05 / +0.1 / x1.30 | +1 / no bonus / -0.015 / x0.85 / x1.10 |
-| Miles | x1.1125 / +0.2 / x1.30 | +2 / +0.5 / -0.015 / x0.85 / x1.0375 |
-| Hastatus | x1.175 / +0.3 / x1.30 | +3 / +1 / -0.015 / x0.85 / x0.975 |
-| Princeps | x1.2375 / +0.4 / x1.30 | +4 / +1.5 / -0.015 / x0.85 / x0.9125 |
-| Centurion | x1.30 / +0.5 / x1.30 | +5 / +2 / -0.015 / x0.85 / x0.85 |
+The card in the picker shows the exact number for every rank and stance.
+At Centurion, Gladius deals x1.22 damage with +0.45 attack speed, and
+Scutum gives +3 armor and +2 toughness.
 
 ## Ready-again times (cooldowns)
 

@@ -40,9 +40,9 @@ public final class ClassCardRenderer {
 	}
 
 	/**
-	 * Name, tagline, divider and the measured body rows of one card: the screen resolves
+	 * Name, divider and the measured body rows of one card: the screen resolves
 	 * the model once and measures once, never the parts. Every line starts at the body's
-	 * left edge; the divider and tagline take the class accent's own tones. Long lines wrap
+	 * left edge; the divider takes the class accent's own tone. Long lines wrap
 	 * inside the card; rows past the visible slice scroll under the wheel instead of
 	 * clipping away, and the pinned select control never moves. Names draw in their
 	 * line's own colour, descriptions and their continuations in the palette's one
@@ -54,8 +54,6 @@ public final class ClassCardRenderer {
 		int accent = model.text().accent();
 		int left = CardLayout.bodyLeft(card);
 		graphics.text(font, model.text().displayName(), left, CardLayout.nameY(card), style.nameColor(), true);
-		graphics.text(font, model.text().tagline(), left, CardLayout.taglineY(card),
-				CardPalette.tagline(accent), true);
 		graphics.fill(left, CardLayout.dividerY(card),
 				left + CardLayout.innerWidth(card),
 				CardLayout.dividerY(card) + CardLayout.DIVIDER_H, CardPalette.divider(accent));

@@ -54,5 +54,5 @@ Write:
 
 ## Licence
 
-All Rights Reserved. See `LICENSE`. You may include this mod in a modpack
-if you give credit. Redistribution and changed versions need permission.
+All Rights Reserved. See `LICENSE` and
+[Modpack authors](docs/guide/modpack-authors.md).

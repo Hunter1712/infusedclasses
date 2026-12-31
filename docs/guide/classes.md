@@ -1,25 +1,16 @@
 # Classes
 
-There are three classes. When you pick a class, a card shows all its
-abilities. This page keeps the numbers you need to choose an ability.
-The card shows every number, including the exact amounts for Momentum.
-This page explains what each ability does and which key you
-press.
+There are three classes. The card in the picker shows every ability with
+its exact numbers. This page explains what each ability does. For points,
+stances, and what is saved, see [Stances and passives](stances-passives.md).
 
-Words used on this page:
-
-- A **passive** is always active while you have the class. You do not press
-  a key for it.
+- A **passive** is always active. You do not press a key for it.
 - An **ability** is active when you press its key. Every class uses the
-  one skill key. It is `V` by default. You can change it in the Minecraft
-  controls settings; the name stays the same.
-- After you use an ability, you must wait before you can use it again.
-  This wait is a **cooldown**. The status display shows the time left.
-- The attack bar above your hotbar shows your **swing charge**. Points
-  come from the damage your hits deal: 1 point per 10 damage.
-- A **critical hit** is a stronger hit that deals extra damage.
+  one skill key, `V` by default. You can change it in the controls settings.
+- After you use an ability, you wait before you can use it again. This
+  wait is a **cooldown**. The status display shows the time left.
 
-## Juggernaut — fights close and hits hard
+## Juggernaut
 
 ### Passive: Bulwark (always active)
 
@@ -28,13 +19,10 @@ little slower. This is always active. You cannot turn it off.
 
 ### Passive: Momentum (always active)
 
-Momentum is a points bar. You gain 1 point per 10 damage your hits deal.
-Being hit gains nothing.
-
-- Maximum: 60 points. Every point makes your hits hit harder, gives you
-  armor, and stops knockback. At 60 points your hits deal x1.3 damage.
-- If you do not gain a point for 5 seconds, you lose 1.0 points per second.
-- Momentum is not saved. It clears when you log out, die, or change class.
+A points bar, max 60. You gain 1 point per 10 damage your hits deal.
+Every point makes your hits hit harder, gives armor, and stops knockback.
+See [Stances and passives](stances-passives.md) for how it is gained,
+lost, and saved.
 
 ### Ability: Charge (skill key)
 
@@ -46,7 +34,7 @@ If you have less than 15 Momentum, nothing happens and nothing is spent.
 Your Momentum bar on screen shows your count. If Charge is still waiting
 (on cooldown), nothing happens and nothing is spent.
 
-## Legionary — sword and shield
+## Legionary
 
 A Legionary starts in the **Scutum** stance. Scutum is the safe stance.
 
@@ -86,33 +74,23 @@ example `Miles · 50.0`.
 Your rank and points are saved when you log out. Dying or changing class
 starts you back at Tiro with 0 points.
 
-| Stance | Rank | You deal | Speed | You take |
-|--------|------|----------|-------|----------|
-| Gladius | Tiro | x1.05 | +0.1 attack speed | x1.30 |
-| Gladius | Miles | x1.1125 | +0.2 attack speed | x1.30 |
-| Gladius | Hastatus | x1.175 | +0.3 attack speed | x1.30 |
-| Gladius | Princeps | x1.2375 | +0.4 attack speed | x1.30 |
-| Gladius | Centurion | x1.30 | +0.5 attack speed | x1.30 |
-| Scutum | Tiro | x0.85 | +1 armor, no toughness bonus, slower | x1.10 |
-| Scutum | Miles | x0.85 | +2 armor, +0.5 toughness, slower | x1.0375 |
-| Scutum | Hastatus | x0.85 | +3 armor, +1 toughness, slower | x0.975 |
-| Scutum | Princeps | x0.85 | +4 armor, +1.5 toughness, slower | x0.9125 |
-| Scutum | Centurion | x0.85 | +5 armor, +2 toughness, slower | x0.85 |
+The card in the picker shows the exact number for every rank and stance.
+See [Stances and passives](stances-passives.md) for what is saved.
 
-## Gambler — your hits depend on luck
+## Gambler
 
 ### Passive: Crooked Dice (always active)
 
 On a hit:
 
-- 15% chance: a critical hit for x1.5 damage.
+- 15% chance: a critical hit for x1.4 damage.
 - 5% chance: a weak hit for x0.5 damage.
 
 ### Passive: Hot Hand (always active)
 
 A hit that is not a critical hit adds Hot Hand points by the damage
-it dealt: 1 point per 10 damage. Each point adds +10% critical chance,
-up to 60%. A weak hit counts too. A critical hit resets Hot Hand to 0. After 5 seconds without
+it dealt: 1 point per 10 damage. Each point adds +8% critical chance,
+up to 55%. A weak hit counts too. A critical hit resets Hot Hand to 0. After 5 seconds without
 a hit, you lose 1.0 points per second. Hot Hand is not saved. It clears
 when you log out, die, or change class.
 
@@ -122,15 +100,7 @@ Spin once. The result lasts 10 seconds. Ready again after 20 seconds. A
 spin costs nothing. Your health does not change. No result makes you
 weaker.
 
-| Result | Chance | Effect for 10 seconds |
-|--------|--------|-----------------------|
-| High Roller | 18% | Your hits deal x1.3 damage |
-| Bodyguard | 18% | +3 armor |
-| Cash Out | 18% | +0.03 move speed |
-| Iron Chips | 18% | +0.5 knockback resistance |
-| Double Down | 18% | Hot Hand points build two times faster |
-| Jackpot | 5% | High Roller, Bodyguard, and Cash Out together |
-| Zero | 5% | Nothing happens |
+The card in the picker lists every result, its chance, and its effect.
 
 ## Rules for every class
 
