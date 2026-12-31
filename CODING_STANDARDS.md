@@ -20,6 +20,14 @@ is wrong — fix the stale side, don't leave both standing. Comments that state
 behavior are docs too: a comment whose rationale the change overturns is
 updated in the same change.
 
+## Scaled tables grow by one consistent curve
+
+A table that scales a number across ranks, levels, or checkpoints derives
+every step from one curve between its endpoints: linear (equal steps) or
+exponential (equal ratios). Hand-picked uneven steps are a defect unless the
+spec or ADR states the reason. A downside that stays fixed is a constant row,
+not a curve.
+
 ## Shared paths stay single
 
 When a helper owns a state change plus its side effects, every caller routes

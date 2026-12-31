@@ -41,34 +41,24 @@ public final class RotateAbility {
 			ModIds.MOD_ID + ":scutum_toughness";
 	public static final String SCUTUM_WEIGHT_ID =
 			ModIds.MOD_ID + ":scutum_weight";
-	/** Gladius aura: melee dealt x1.15, glass. */
-	public static final double GLADIUS_DEAL_MULT = 1.15;
-	/** Gladius aura: +0.3 attack speed, paying back part of the damage cut as rate. */
-	public static final double GLADIUS_SPEED = 0.3;
-	/** Scutum aura: +3 armor, plate. */
-	public static final double SCUTUM_ARMOR = 3.0;
-	/** Scutum aura: +1 armor toughness. */
-	public static final double SCUTUM_TOUGHNESS = 1.0;
-	/** Scutum aura: slower, flat -0.005 move speed like every movement row. */
-	public static final double SCUTUM_WEIGHT = -0.005;
+	// Downsides are fixed at every rank (ADR-0043): ranks grow only the good
+	// parts, so the stance tradeoff deepens instead of washing out at the top.
+	/** Gladius downside: melee taken x1.30 at every rank, glass reads as glass. */
+	public static final double GLADIUS_TAKEN_MULT = 1.30;
+	/** Scutum downside: melee dealt x0.85 at every rank, plate reads as plate. */
+	public static final double SCUTUM_DEAL_MULT = 0.85;
+	/** Scutum downside: slower, flat -0.015 move speed at every rank. */
+	public static final double SCUTUM_WEIGHT = -0.015;
 
-	/** Gladius downside: melee taken x1.2, glass reads as glass. */
-	public static final double GLADIUS_TAKEN_MULT = 1.2;
-	/** Scutum downside: melee dealt x0.9, plate reads as plate. */
-	public static final double SCUTUM_DEAL_MULT = 0.9;
-
-	// The rank table: every stance number scaled by Legionary rank, one row per part
-	// indexed by rank ordinal. Optio is today's numbers (above); Tiro weaker with
-	// bigger downsides, Centurion stronger with downsides shrunk. centre: GLADIUS
-	// rows read deal/speed/taken, SCUTUM rows read armor/toughness/weight/deal/taken.
-	private static final double[] GLADIUS_DEAL = {1.05, GLADIUS_DEAL_MULT, 1.22};
-	private static final double[] GLADIUS_SPEED_ROW = {0.1, GLADIUS_SPEED, 0.4};
-	private static final double[] GLADIUS_TAKEN = {1.30, GLADIUS_TAKEN_MULT, 1.10};
-	private static final double[] SCUTUM_ARMOR_ROW = {1.0, SCUTUM_ARMOR, 4.0};
-	private static final double[] SCUTUM_TOUGHNESS_ROW = {0.0, SCUTUM_TOUGHNESS, 2.0};
-	private static final double[] SCUTUM_WEIGHT_ROW = {-0.012, SCUTUM_WEIGHT, -0.002};
-	private static final double[] SCUTUM_DEAL = {0.85, SCUTUM_DEAL_MULT, 0.95};
-	private static final double[] SCUTUM_TAKEN = {1.10, 1.0, 0.92};
+	// The rank table: the good parts scaled by Legionary rank, one row per part
+	// indexed by rank ordinal. Each row is one consistent linear scaling from
+	// its Tiro value to its Centurion value: every step is exactly a quarter of
+	// the whole climb (see the scaling rule in CODING_STANDARDS.md).
+	private static final double[] GLADIUS_DEAL = {1.05, 1.1125, 1.175, 1.2375, 1.30};
+	private static final double[] GLADIUS_SPEED_ROW = {0.1, 0.2, 0.3, 0.4, 0.5};
+	private static final double[] SCUTUM_ARMOR_ROW = {1.0, 2.0, 3.0, 4.0, 5.0};
+	private static final double[] SCUTUM_TOUGHNESS_ROW = {0.0, 0.5, 1.0, 1.5, 2.0};
+	private static final double[] SCUTUM_TAKEN = {1.10, 1.0375, 0.975, 0.9125, 0.85};
 
 	private RotateAbility() {
 	}
@@ -82,11 +72,6 @@ public final class RotateAbility {
 		return stance == Stance.GLADIUS ? gladiusAura(rank) : scutumAura(rank);
 	}
 
-	/** The Optio aura, kept for the callers that read today's numbers directly. */
-	public static List<PassiveEffect.Modifier> auraFor(Stance stance) {
-		return auraFor(stance, LegionaryRank.OPTIO);
-	}
-
 	private static List<PassiveEffect.Modifier> gladiusAura(LegionaryRank rank) {
 		return List.of(new PassiveEffect.Modifier(ClassRegistry.ATTACK_SPEED, GLADIUS_ALACRITY_ID,
 				GLADIUS_SPEED_ROW[rank.ordinal()]));
@@ -97,7 +82,7 @@ public final class RotateAbility {
 		return List.of(
 				new PassiveEffect.Modifier(ClassRegistry.ARMOR, SCUTUM_PLATE_ID, SCUTUM_ARMOR_ROW[i]),
 				new PassiveEffect.Modifier(ClassRegistry.ARMOR_TOUGHNESS, SCUTUM_TOUGHNESS_ID, SCUTUM_TOUGHNESS_ROW[i]),
-				new PassiveEffect.Modifier(ClassRegistry.MOVEMENT_SPEED, SCUTUM_WEIGHT_ID, SCUTUM_WEIGHT_ROW[i]));
+				new PassiveEffect.Modifier(ClassRegistry.MOVEMENT_SPEED, SCUTUM_WEIGHT_ID, SCUTUM_WEIGHT));
 	}
 
 	/**
@@ -134,29 +119,19 @@ public final class RotateAbility {
 	}
 
 	/**
-	 * Outgoing melee multiplier for a stance at a rank.
-	 * Optio reads today's numbers; Tiro and Centurion scale around them.
+	 * Outgoing melee multiplier for a stance at a rank. Gladius scales with
+	 * rank; Scutum's cut is a fixed downside at every rank.
 	 */
 	public static double dealMult(Stance stance, LegionaryRank rank) {
-		return stance == Stance.SCUTUM ? SCUTUM_DEAL[rank.ordinal()] : GLADIUS_DEAL[rank.ordinal()];
-	}
-
-	/** Optio's deal multiplier for a stance: the row tests and the sheet pin directly. */
-	public static double dealMult(Stance stance) {
-		return dealMult(stance, LegionaryRank.OPTIO);
+		return stance == Stance.SCUTUM ? SCUTUM_DEAL_MULT : GLADIUS_DEAL[rank.ordinal()];
 	}
 
 	/**
-	 * Incoming melee multiplier for a stance at a rank.
-	 * Gladius takes its glass tax, Scutum its plate tax, both scaled by rank.
+	 * Incoming melee multiplier for a stance at a rank. Gladius's glass tax is
+	 * fixed at every rank; Scutum's plate discount grows with rank.
 	 */
 	public static double takeMult(Stance stance, LegionaryRank rank) {
-		return stance == Stance.GLADIUS ? GLADIUS_TAKEN[rank.ordinal()] : SCUTUM_TAKEN[rank.ordinal()];
-	}
-
-	/** Optio's take multiplier for a stance: the row tests and the sheet pin directly. */
-	public static double takeMult(Stance stance) {
-		return takeMult(stance, LegionaryRank.OPTIO);
+		return stance == Stance.GLADIUS ? GLADIUS_TAKEN_MULT : SCUTUM_TAKEN[rank.ordinal()];
 	}
 
 	/** The other stance: firing always lands here, whichever is current. */
@@ -172,19 +147,22 @@ public final class RotateAbility {
 	}
 
 	/**
-	 * Picker copy naming the rank table: Tiro, Optio, Centurion each read one row.
-	 * The Tiro Scutum toughness is +0.0, so the card never promises what reads as
-	 * strength at the entry rank.
+	 * Picker copy naming the rank table: the Tiro row reads literal, every later
+	 * gate reads from the rank table itself, so names and points cannot drift.
 	 */
 	public static String rankDesc() {
-		return "Rank up by dealing melee damage (1 point per 10 damage). Idle points decay. Tiro: Gladius x"
-				+ ConditionalPassive.amount(GLADIUS_DEAL[0]) + " damage, Scutum +"
-				+ ConditionalPassive.amount(SCUTUM_ARMOR_ROW[0]) + " armor, +"
-				+ ConditionalPassive.amount(SCUTUM_TOUGHNESS_ROW[0])
-				+ " toughness. " + LegionaryRank.OPTIO.displayName() + " ("
-				+ LegionaryRank.OPTIO_AT + " points) and "
-				+ LegionaryRank.CENTURION.displayName() + " (" + LegionaryRank.CENTURION_AT
-				+ "): each step stronger, downsides smaller.";
+		StringBuilder gates = new StringBuilder();
+		LegionaryRank[] ranks = LegionaryRank.values();
+		for (int i = 1; i < ranks.length; i++) {
+			if (i > 1) {
+				gates.append(", ");
+			}
+			gates.append(ranks[i].displayName()).append(' ').append(ranks[i].opensAt());
+		}
+		return "Rank up by damage dealt (1 per 10; idle decays). Tiro: Gladius x"
+				+ ConditionalPassive.amount(GLADIUS_DEAL[0]) + ", Scutum +"
+				+ ConditionalPassive.amount(SCUTUM_ARMOR_ROW[0]) + " armor. " + gates
+				+ " points: good parts grow, downsides stay.";
 	}
 
 	/**

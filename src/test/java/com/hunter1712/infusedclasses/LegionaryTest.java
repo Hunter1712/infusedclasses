@@ -41,9 +41,9 @@ class LegionaryTest {
 		assertFalse(copy.contains("switch to Scutum"));
 		assertFalse(copy.contains("next hit"));
 		// The rank table rides the same numbers the behaviour reads.
-		assertTrue(copy.contains("Tiro: Gladius x1.05 damage"));
-		assertTrue(copy.contains("Optio (60 points)"));
-		assertTrue(copy.contains("Centurion (200)"));
+		assertTrue(copy.contains("Tiro: Gladius x1.05"));
+		assertTrue(copy.contains("Miles 50, Hastatus 100, Princeps 150, Centurion 200 points"));
+		assertTrue(copy.contains("downsides stay"));
 		assertFalse(copy.contains("knockback"));
 		assertFalse(copy.contains("Announces"));
 		assertFalse(copy.contains("Whoosh"));
@@ -88,11 +88,12 @@ class LegionaryTest {
 
 	@Test
 	void stanceMatrix() {
-		// Stance-only mults (RotateAbility): no flip factor rides the landing.
-		assertEquals(1.2, RotateAbility.takeMult(RotateAbility.Stance.GLADIUS));
-		assertEquals(1.0, RotateAbility.takeMult(RotateAbility.Stance.SCUTUM));
-		assertEquals(0.9, RotateAbility.dealMult(RotateAbility.Stance.SCUTUM));
-		assertEquals(RotateAbility.GLADIUS_DEAL_MULT, RotateAbility.dealMult(RotateAbility.Stance.GLADIUS));
+		// Stance-only mults (RotateAbility) at the top rank: no flip factor rides
+		// the landing, and the downsides are still the fixed ones (ADR-0043).
+		assertEquals(1.30, RotateAbility.takeMult(RotateAbility.Stance.GLADIUS, LegionaryRank.CENTURION));
+		assertEquals(0.85, RotateAbility.takeMult(RotateAbility.Stance.SCUTUM, LegionaryRank.CENTURION));
+		assertEquals(0.85, RotateAbility.dealMult(RotateAbility.Stance.SCUTUM, LegionaryRank.CENTURION));
+		assertEquals(1.30, RotateAbility.dealMult(RotateAbility.Stance.GLADIUS, LegionaryRank.CENTURION));
 	}
 
 	@Test
@@ -122,8 +123,8 @@ class LegionaryTest {
 
 	@Test
 	void stanceAurasAreSingleSourced() {
-		var gladius = RotateAbility.auraFor(RotateAbility.Stance.GLADIUS);
-		var scutum = RotateAbility.auraFor(RotateAbility.Stance.SCUTUM);
+		var gladius = RotateAbility.auraFor(RotateAbility.Stance.GLADIUS, LegionaryRank.HASTATUS);
+		var scutum = RotateAbility.auraFor(RotateAbility.Stance.SCUTUM, LegionaryRank.HASTATUS);
 
 		// What the applier writes is what it removes: the two stance auras.
 		assertEquals(
@@ -135,6 +136,6 @@ class LegionaryTest {
 				scutum.stream().map(PassiveEffect.Modifier::modifierId).toList());
 		assertEquals(0.3, gladius.get(0).amount());
 		assertEquals(3.0, scutum.get(0).amount());
-		assertEquals(-0.005, scutum.get(2).amount());
+		assertEquals(-0.015, scutum.get(2).amount());
 	}
 }

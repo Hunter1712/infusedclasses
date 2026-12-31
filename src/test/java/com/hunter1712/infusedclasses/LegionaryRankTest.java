@@ -14,9 +14,13 @@ class LegionaryRankTest {
 	@Test
 	void rankReadsFromTotalPointsAtTheGates() {
 		assertEquals(LegionaryRank.TIRO, LegionaryRank.forPoints(0));
-		assertEquals(LegionaryRank.TIRO, LegionaryRank.forPoints(59.4));
-		assertEquals(LegionaryRank.OPTIO, LegionaryRank.forPoints(60));
-		assertEquals(LegionaryRank.OPTIO, LegionaryRank.forPoints(199.9));
+		assertEquals(LegionaryRank.TIRO, LegionaryRank.forPoints(49.4));
+		assertEquals(LegionaryRank.MILES, LegionaryRank.forPoints(50));
+		assertEquals(LegionaryRank.MILES, LegionaryRank.forPoints(99.9));
+		assertEquals(LegionaryRank.HASTATUS, LegionaryRank.forPoints(100));
+		assertEquals(LegionaryRank.HASTATUS, LegionaryRank.forPoints(149.9));
+		assertEquals(LegionaryRank.PRINCEPS, LegionaryRank.forPoints(150));
+		assertEquals(LegionaryRank.PRINCEPS, LegionaryRank.forPoints(199.9));
 		assertEquals(LegionaryRank.CENTURION, LegionaryRank.forPoints(200));
 		assertEquals(LegionaryRank.CENTURION, LegionaryRank.forPoints(999));
 		// A stale or corrupt total below zero still reads as the entry rank.
@@ -35,7 +39,7 @@ class LegionaryRankTest {
 	void hudWordsShowRankDotAndWholePointsHeld() {
 		assertEquals("Tiro · 7.0", LegionaryRank.hudText(7));
 		assertEquals("Tiro · 7.6", LegionaryRank.hudText(7.6));
-		assertEquals("Optio · 137.0", LegionaryRank.hudText(137));
+		assertEquals("Hastatus · 137.0", LegionaryRank.hudText(137));
 		assertEquals("Centurion · 200.0", LegionaryRank.hudText(200));
 		assertTrue(LegionaryRank.hudText(19).startsWith("Tiro"));
 	}
@@ -82,31 +86,31 @@ class LegionaryRankTest {
 		// The first tick arms the grace (login restarts it, so no offline decay
 		// is ever owed); inside the grace nothing is lost.
 		runtime.decayRank(0);
-		runtime.decayRank(119_000);
+		runtime.decayRank(29_999);
 		assertEquals(65, runtime.state(0).rankPoints(), 1e-9);
 
 		// The grace moment itself loses nothing; the first point lands a full
-		// 10 seconds past it, one per 10 seconds after that.
-		runtime.decayRank(120_000);
+		// 30 seconds past it, one per 30 seconds after that.
+		runtime.decayRank(30_000);
 		assertEquals(65, runtime.state(0).rankPoints(), 1e-9);
-		runtime.decayRank(129_999);
+		runtime.decayRank(59_999);
 		assertEquals(65, runtime.state(0).rankPoints(), 1e-9);
-		runtime.decayRank(130_000);
+		runtime.decayRank(60_000);
 		assertEquals(64, runtime.state(0).rankPoints(), 1e-9);
-		runtime.decayRank(140_000);
+		runtime.decayRank(90_000);
 		assertEquals(63, runtime.state(0).rankPoints(), 1e-9);
-		// 50 seconds more: five whole points, dropping below the Optio gate to Tiro.
-		runtime.decayRank(190_000);
-		assertEquals(58, runtime.state(0).rankPoints(), 1e-9);
+		// 450 seconds more: fifteen whole points, dropping below the Miles gate to Tiro.
+		runtime.decayRank(540_000);
+		assertEquals(48, runtime.state(0).rankPoints(), 1e-9);
 		assertEquals(LegionaryRank.TIRO, LegionaryRank.forPoints(runtime.state(0).rankPoints()));
 
 		// Dealing damage restarts the grace: the bleed clock starts again.
-		runtime.addRankPoints(12.0, 200_000);
-		assertEquals(70, runtime.state(0).rankPoints(), 1e-9);
-		runtime.decayRank(319_999);
-		assertEquals(70, runtime.state(0).rankPoints(), 1e-9);
-		runtime.decayRank(330_000);
-		assertEquals(69, runtime.state(0).rankPoints(), 1e-9);
+		runtime.addRankPoints(12.0, 550_000);
+		assertEquals(60, runtime.state(0).rankPoints(), 1e-9);
+		runtime.decayRank(609_999);
+		assertEquals(60, runtime.state(0).rankPoints(), 1e-9);
+		runtime.decayRank(610_000);
+		assertEquals(59, runtime.state(0).rankPoints(), 1e-9);
 	}
 
 	@Test
@@ -116,12 +120,12 @@ class LegionaryRankTest {
 		runtime.decayRank(0);
 
 		// Damage to a free victim banks nothing but holds decay off: beating on
-		// cows at 130s does not bleed the points the grace protected.
-		MeleePlan.resolve(legionary(), runtime, null, null, 10.0, false, 130_000, 0.5F, LegionaryRank.FREE);
-		assertEquals(65, runtime.state(130_000).rankPoints(), 1e-9);
-		runtime.decayRank(249_999);
+		// cows at 40s does not bleed the points the grace protected.
+		MeleePlan.resolve(legionary(), runtime, null, null, 10.0, false, 40_000, 0.5F, LegionaryRank.FREE);
+		assertEquals(65, runtime.state(40_000).rankPoints(), 1e-9);
+		runtime.decayRank(99_999);
 		assertEquals(65, runtime.state(0).rankPoints(), 1e-9);
-		runtime.decayRank(260_000);
+		runtime.decayRank(100_000);
 		assertEquals(64, runtime.state(0).rankPoints(), 1e-9);
 	}
 
@@ -154,7 +158,7 @@ class LegionaryRankTest {
 		// The first seed per lifetime answers; a later one never re-banks.
 		runtime.seedRankPoints(137.5);
 		assertEquals(137.5, runtime.state(0).rankPoints(), 1e-9);
-		assertEquals("Optio · 137.5", LegionaryRank.hudText(runtime.state(0).rankPoints()));
+		assertEquals("Hastatus · 137.5", LegionaryRank.hudText(runtime.state(0).rankPoints()));
 
 		runtime.resetAll();
 		assertEquals(0.0, runtime.state(0).rankPoints(), 1e-9);

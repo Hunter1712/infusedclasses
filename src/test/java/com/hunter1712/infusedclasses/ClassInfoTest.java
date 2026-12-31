@@ -67,7 +67,7 @@ class ClassInfoTest {
 		runtime.rotate(0, RotateAbility.Stance.GLADIUS);
 
 		assertEquals(List.of("Class: Legionary", "Rotate: 1.4s", "Stance: Gladius"),
-				texts(legionary(), runtime, 6_600));
+				texts(legionary(), runtime, 1_600));
 	}
 
 	@Test

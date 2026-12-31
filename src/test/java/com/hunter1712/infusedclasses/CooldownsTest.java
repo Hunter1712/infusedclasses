@@ -61,7 +61,7 @@ class CooldownsTest {
 	@Test
 	void everyLaneOwnsItsOwnLength() {
 		assertEquals(12_000, Lane.CHARGE.cooldownMs());
-		assertEquals(8_000, Lane.ROTATE.cooldownMs());
+		assertEquals(3_000, Lane.ROTATE.cooldownMs());
 		assertEquals(25_000, Lane.ROULETTE.cooldownMs());
 		// Deleted lanes (ADR-0041) carry no wait: nothing arms them again.
 		assertEquals(0, Lane.ONSLAUGHT.cooldownMs());

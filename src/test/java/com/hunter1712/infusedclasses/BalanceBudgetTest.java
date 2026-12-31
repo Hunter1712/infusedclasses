@@ -23,7 +23,7 @@ class BalanceBudgetTest {
 	void momentumAtThirtyMatchesTheIronSwordReference() {
 		List<Double> converted = List.of(
 				Momentum.dealMult(30),
-				RotateAbility.GLADIUS_DEAL_MULT);
+				RotateAbility.dealMult(RotateAbility.Stance.GLADIUS, LegionaryRank.HASTATUS));
 
 		for (double mult : converted) {
 			assertEquals(1.0 + 1.0 / IRON_SWORD_DAMAGE, mult, 0.02,
@@ -36,23 +36,23 @@ class BalanceBudgetTest {
 		double chassis = ClassRegistry.byId(ClassRegistry.JUGGERNAUT).chassisDealMult();
 
 		assertEquals(1.0, chassis, 1e-9);
-		assertEquals(Momentum.dealMult(30), RotateAbility.GLADIUS_DEAL_MULT, 1e-9);
+		assertEquals(1.15, Momentum.dealMult(30), 1e-9);
 	}
 
 	@Test
 	void movementRowsSitOnTheFlatGrid() {
 		assertEquals(-0.01, Bulwark.MOVE_PENALTY, 1e-9);
-		assertEquals(-0.005, RotateAbility.SCUTUM_WEIGHT, 1e-9);
+		assertEquals(-0.015, RotateAbility.SCUTUM_WEIGHT, 1e-9);
 		assertEquals(0.02, ChargeAbility.SPEED_BONUS, 1e-9);
 		assertEquals(0.02, RouletteAbility.HASTE_SPEED, 1e-9);
 	}
 
 	@Test
 	void theTuningRoundHoldsItsDeclaredRows() {
-		// The sheet's candidate set: Juggernaut -0.2 swing, Gladius take x1.2, Gambler
+		// The sheet's candidate set: Juggernaut -0.2 swing, Gladius take x1.30, Gambler
 		// 15% crit base. The model must stay in step with these declared rows.
 		assertEquals(-0.2, Bulwark.SWING_PENALTY, 1e-9);
-		assertEquals(1.2, RotateAbility.GLADIUS_TAKEN_MULT, 1e-9);
+		assertEquals(1.30, RotateAbility.GLADIUS_TAKEN_MULT, 1e-9);
 		assertEquals(0.15, CritRule.crookedDice().critChance(), 1e-9);
 	}
 }

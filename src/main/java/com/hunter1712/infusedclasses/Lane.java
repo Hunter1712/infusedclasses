@@ -14,8 +14,8 @@ public enum Lane {
 	CHARGE(12_000L),
 	/** Deleted with Onslaught (ADR-0041): kept only so the wire keeps its lane fields. */
 	ONSLAUGHT(0L),
-	/** Rotate lock in millis: 8s between stance flips. Owned by the lane that enforces it. */
-	ROTATE(8_000L),
+	/** Rotate lock in millis: 3s between stance flips. Owned by the lane that enforces it. */
+	ROTATE(3_000L),
 	/** Deleted with Aequilibrium (ADR-0041): kept only so the wire keeps its lane fields. */
 	OATH(0L),
 	/** Gambler Roulette lane: one free spin per 25s. */

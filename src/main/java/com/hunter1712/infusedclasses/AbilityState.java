@@ -74,7 +74,7 @@ final class AbilityState {
 	}
 
 	/**
-	 * The tick's rank bleed: past the grace, one point per 10 idle seconds, all
+	 * The tick's rank bleed: past the grace, one point per 30 idle seconds, all
 	 * owed time at once, floored at 0. Returns how much was lost, so the caller
 	 * can write the decayed total back to the persisted choice.
 	 */
@@ -92,13 +92,13 @@ final class AbilityState {
 			return 0.0;
 		}
 		long overdue = now - rankNextDecayAt;
-		double owed = (overdue / 10_000L) * LegionaryRank.DECAY_PER_10S;
-		if (owed <= 0) {
+		long steps = overdue / LegionaryRank.DECAY_INTERVAL_MS;
+		if (steps <= 0) {
 			return 0.0;
 		}
-		double lost = Math.min(rankPoints, owed);
+		double lost = Math.min(rankPoints, (double) steps);
 		rankPoints -= lost;
-		rankNextDecayAt = rankPoints <= 0 ? 0L : rankNextDecayAt + (long) (owed / LegionaryRank.DECAY_PER_10S) * 10_000L;
+		rankNextDecayAt = rankPoints <= 0 ? 0L : rankNextDecayAt + steps * LegionaryRank.DECAY_INTERVAL_MS;
 		return lost;
 	}
 

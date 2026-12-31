@@ -36,7 +36,7 @@ not earned and it costs nothing. It turns off when you change class.
 A Legionary starts in the **Scutum** stance. Press your skill key
 (Rotate) to switch
 stances. Nothing else happens when you switch. Ready again
-after 8 seconds.
+after 3 seconds.
 
 | Stance | Good points | Bad points |
 |--------|-------------|------------|
@@ -46,20 +46,25 @@ after 8 seconds.
 Only the current stance works. When you change class, all stances turn
 off.
 
-Every stance number grows with your **rank**. You start as a Tiro.
+Every good stance number grows with your **rank**. You start as a Tiro.
 Dealing melee damage earns rank points: 1 point per 10 damage, bonus
 damage counting. Damage to animals and other peaceful mobs pays
-nothing. At 60 points you become an Optio, at 200 a Centurion.
-Rank changes apply at once, silently. After 2 minutes without dealing
-damage you lose 1 point every 10 seconds, and you can drop a rank.
+nothing. You become a Miles at 50 points, a Hastatus at 100, a Princeps
+at 150, and a Centurion at 200. The bad points never get smaller:
+Gladius always takes x1.30 damage, and Scutum always deals x0.85 damage
+and walks slower. Rank changes apply at once, silently. After
+30 seconds without dealing damage you lose 1 point every 30 seconds,
+and you can drop a rank.
 The status display shows your rank and points. Dying or changing class
 starts you back at Tiro with 0 points.
 
 | Rank | Gladius: deal / speed / take | Scutum: armor / toughness / speed / deal / take |
 |------|------------------------------|--------------------------------------------------|
-| Tiro | x1.05 / +0.1 / x1.30 | +1 / no bonus / -0.012 / x0.85 / x1.10 |
-| Optio | x1.15 / +0.3 / x1.20 | +3 / +1 / -0.005 / x0.9 / x1.0 |
-| Centurion | x1.22 / +0.4 / x1.10 | +4 / +2 / -0.002 / x0.95 / x0.92 |
+| Tiro | x1.05 / +0.1 / x1.30 | +1 / no bonus / -0.015 / x0.85 / x1.10 |
+| Miles | x1.1125 / +0.2 / x1.30 | +2 / +0.5 / -0.015 / x0.85 / x1.0375 |
+| Hastatus | x1.175 / +0.3 / x1.30 | +3 / +1 / -0.015 / x0.85 / x0.975 |
+| Princeps | x1.2375 / +0.4 / x1.30 | +4 / +1.5 / -0.015 / x0.85 / x0.9125 |
+| Centurion | x1.30 / +0.5 / x1.30 | +5 / +2 / -0.015 / x0.85 / x0.85 |
 
 ## Ready-again times (cooldowns)
 
@@ -68,7 +73,7 @@ After you use an ability, you wait before you can use it again.
 | Ability | Key | Wait |
 |---------|-----|------|
 | Charge | Skill | 12 seconds |
-| Rotate | Skill | 8 seconds |
+| Rotate | Skill | 3 seconds |
 | Roulette | Skill | 25 seconds |
 
 If you press a key too early, nothing happens. If you press Charge with

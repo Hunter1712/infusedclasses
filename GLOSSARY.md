@@ -161,7 +161,7 @@ _Avoid_: ability (ambiguous with the gating id), spell
 The settle of the two-bind kit: each class carries exactly one pressable Active, fired by
 the one surviving bind (the ultimate key id, V by default); passives are not actives and
 stay. Juggernaut carries Charge (ADR-0042: 15-Momentum price, 12s lane, 6s window; Offload is retired), Legionary
-keeps Rotate (same 8s lock), Gambler keeps Roulette (same bands, 25s lane) until a new
+keeps Rotate (3s lock since ADR-0043), Gambler keeps Roulette (same bands, 25s lane) until a new
 skill replaces it by its own decision. Onslaught, Aequilibrium and All In are deleted
 fully — code, roster rows, card copy, HUD rows and tests; their three lane values stay
 on the wire at a zero wait until a wire-shape pass (ADR-0041) — so Momentum is earned
@@ -219,7 +219,7 @@ _Avoid_: charge, level
 
 **Cooldown** (`Lane`, `Cooldowns`):
 The wait after an ability fires, tracked per player, also transient. `Lane` is the one enum
-of the six wire fields — Charge 12s, Rotate 8s, Roulette 25s live; Onslaught, oath and
+of the six wire fields — Charge 12s, Rotate 3s, Roulette 25s live; Onslaught, oath and
 All In stay at 0ms, deleted with their skills (ADR-0041) — and each value owns its own length
 (`cooldownMs()`), so a seventh window is one value plus its arm site. `Cooldowns` is the
 lane-keyed `use(lane, now)` / `remaining(lane, now)` / `reset()` triad: `use` fires only when
@@ -284,36 +284,44 @@ at rank **Tiro**.
 _Avoid_: roman, tank class
 
 **Gladius**:
-The Legionary's striking stance, its numbers scaled by **Legionary rank**: Tiro deals
-x1.05 (`GLADIUS_DEAL_MULT`), `attack_speed` +0.1 (`infusedclasses:gladius_alacrity`),
-taken x1.30; Optio x1.15 / +0.3 / x1.20; Centurion x1.22 / +0.4 / x1.10. Glass, less glass at the top.
+The Legionary's striking stance, its good numbers scaled linearly by **Legionary rank**
+(ADR-0043): dealt x1.05 (`GLADIUS_DEAL` row), `attack_speed` +0.1
+(`infusedclasses:gladius_alacrity`), taken x1.30 at Tiro; each rank a quarter-step to
+Centurion dealt x1.30 / +0.5 / taken x1.30. The taken downside never moves: glass at
+every rank, harder and faster as rank grows.
 _Avoid_: dps stance, sword form
 
 **Scutum**:
-The Legionary's plate stance and the default, its numbers scaled by **Legionary rank**:
-Tiro `armor` +1 (`infusedclasses:scutum_plate`), `armor_toughness` +0
-(`infusedclasses:scutum_toughness`), `movement_speed` -0.012 flat
-(`infusedclasses:scutum_weight`), dealt x0.85, taken x1.10; Optio +3 / +1 / -0.005 /
-x0.9 / x1.0; Centurion +4 / +2 / -0.002 / x0.95 / x0.92. Plate reads as plate.
+The Legionary's plate stance and the default, its good numbers scaled linearly by
+**Legionary rank** (ADR-0043): Tiro `armor` +1 (`infusedclasses:scutum_plate`),
+`armor_toughness` +0 (`infusedclasses:scutum_toughness`), taken x1.10; each rank a
+quarter-step to Centurion +5 / +2 / x0.85. The downsides never move:
+`movement_speed` -0.015 flat (`infusedclasses:scutum_weight`) and dealt x0.85 at
+every rank. Plate reads as plate.
 _Avoid_: tank stance, shield form
 
 **Legionary rank**:
-The Legionary's three-step climb — **Tiro**, **Optio**, **Centurion** — that scales every
-stance number (written stats, dealt mult, taken mult). Optio carries today's stance
-numbers; Tiro is weaker with bigger downsides, Centurion stronger with downsides shrunk.
+The Legionary's five-step climb — **Tiro**, **Miles**, **Hastatus**, **Princeps**,
+**Centurion** — that scales the stances' good numbers (ADR-0043). Every good part
+scales linearly from its Tiro value to its Centurion value, each rank exactly a
+quarter of the climb (see the scaling rule in `CODING_STANDARDS.md`); the downsides
+never move (Gladius taken x1.30, Scutum dealt x0.85 and move speed -0.015 at every
+rank), so the stance tradeoff deepens instead of washing out at the top.
 Points follow melee damage dealt (1 point per 10 damage, fractions kept inside; bonus
 damage counts): monsters and players pay, animals and neutrals pay 0, and a
-shield-blocked hit pays 0. Optio opens at 60 total points, Centurion at 200, where
-points stop. A killing blow earns by its pool lost, like Momentum (ADR-0040). After 2 minutes without dealing damage, points decay 1 per 10 seconds —
-decay can drop ranks — with no decay while logged out. Rank and points survive logout;
-death and a class change reset both to Tiro at 0. New numbers apply at once on any rank
-change, and the HUD shows rank, dot, points held to one decimal (`Tiro · 50.0`,
-`Centurion · 200.0`) with no announcement or sound. Rank points are not stacks (see **Stack**).
+shield-blocked hit pays 0. Miles opens at 50 total points, Hastatus at 100, Princeps
+at 150, Centurion at 200, where points stop. A killing blow earns by its pool lost,
+like Momentum (ADR-0040). After 30 seconds without dealing damage, points decay
+1 per 30 seconds — decay can drop ranks — with no decay while logged out. Rank and
+points survive logout; death and a class change reset both to Tiro at 0. New numbers
+apply at once on any rank change, and the HUD shows rank, dot, points held to one
+decimal (`Miles · 50.0`, `Centurion · 200.0`) with no announcement or sound. Rank
+points are not stacks (see **Stack**).
 _Avoid_: level, tier, prestige
 
 **Rotate** (`RotateAbility`):
 The Legionary's stance toggle: flips `Gladius`/`Scutum` any time off the
-rotate lane's 8s lock (`Lane.ROTATE`), no build-up, no stacks, and nothing on landing.
+rotate lane's 3s lock (`Lane.ROTATE`, ADR-0043), no build-up, no stacks, and nothing on landing.
 Picking a stance applies its aura at its current **Legionary rank** at once; leaving
 removes it at once. Firing announces the new stance (`Gladius!`
 red / `Scutum!` gray) with no cast word; rejects arm nothing. The one skill bind is

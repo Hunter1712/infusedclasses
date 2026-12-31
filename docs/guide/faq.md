@@ -50,7 +50,7 @@ Momentum" and nothing is spent. Charge also waits 12 seconds between
 uses. If you press the skill key during the wait, nothing happens.
 
 **Rotate did nothing.**
-Rotate waits 8 seconds between uses. Press the skill key when Rotate
+Rotate waits 3 seconds between uses. Press the skill key when Rotate
 is ready (no number next to it in the status display).
 
 **Is there one skill key, or two?**

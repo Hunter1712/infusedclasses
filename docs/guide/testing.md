@@ -29,10 +29,10 @@ compilation silently.
       hits still compare against the combined total
 - [ ] Legionary rank: melee damage moves the HUD climb on the next tick
       with no message or sound; animals and neutrals pay nothing; idle
-      2 minutes then points fall 1 per 10 seconds; dying, relogging,
+      30 seconds then points fall 1 per 30 seconds; dying, relogging,
       and changing class reset or restore rank as saved
-- [ ] A decayed rank-up to Optio/Centurion swaps stance numbers on the
-      next tick with no message or sound
+- [ ] A decayed rank-up to Miles/Hastatus/Princeps/Centurion swaps stance
+      numbers on the next tick with no message or sound
 
 ## After playing
 

@@ -17,13 +17,16 @@ Player-visible changes in each release, newest first. Writing rules are in
   damage.
 - Charge replaces Offload: spend 15 Momentum to run faster for 6 seconds.
   Ready again after 12 seconds.
-- Legionary now has rank: Tiro, Optio and Centurion. You earn 1 point per
-  10 damage dealt. Optio starts at 60 points and Centurion at 200. Higher
-  rank makes stance numbers grow; Optio keeps the old numbers.
+- Legionary now has five ranks: Tiro, Miles, Hastatus, Princeps and
+  Centurion. You earn 1 point per 10 damage dealt. Ranks start at 0, 50,
+  100, 150 and 200 points. Higher rank grows the good stance numbers; the
+  bad points stay the same, so Gladius stays glassy and Scutum stays slow
+  and hits softer.
 - Rank points stay after you log out. Death or changing class resets rank
-  to Tiro, even if you pick Legionary again. After 2 minutes with no
-  damage dealt, points slowly fall and rank can drop. Time logged out
-  does not count.
+  to Tiro, even if you pick Legionary again. After 30 seconds with no
+  damage dealt, you lose 1 point every 30 seconds, and rank can drop.
+  Time logged out does not count.
+- Rotate is ready again after 3 seconds instead of 8.
 - Hits on neutral monsters give no rank points.
 - Rank and points now show next to your stance.
 - Rotate is now only a stance switch. The Impetus and Testudo bonuses when

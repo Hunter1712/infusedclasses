@@ -1,30 +1,33 @@
 package com.hunter1712.infusedclasses;
 
 /**
- * The Legionary's three-step climb: Tiro to Optio to Centurion. Points follow
- * melee damage dealt (1 point per 10 damage, fractions kept inside), every
- * stance number reads the rank the total points have opened, and idle points
- * decay after a grace. Pure table: the persisted choice, the melee plan, the
- * tick and the status stack all read it.
+ * The Legionary's five-step climb: Tiro, Miles, Hastatus, Princeps, Centurion,
+ * each opening 50 points past the last. Points follow melee damage dealt
+ * (1 point per 10 damage, fractions kept inside), every stance number reads the
+ * rank the total points have opened, and idle points decay after a grace. Pure
+ * table: the persisted choice, the melee plan, the tick and the status stack
+ * all read it.
  */
 public enum LegionaryRank {
-	/** The entry rank: a fresh Legionary, weaker with bigger downsides. Opens at 0. */
+	/** The entry rank: a fresh Legionary. Opens at 0. */
 	TIRO("Tiro", 0),
-	/** Today's stance numbers, earned at 60 total points of damage dealt. */
-	OPTIO("Optio", 60),
-	/** The top of the climb: stronger, downsides shrunk, at 200 total points, where points stop. */
+	/** The second step, at 50 total points of damage dealt. */
+	MILES("Miles", 50),
+	/** The middle step, at 100 total points. */
+	HASTATUS("Hastatus", 100),
+	/** The fourth step, at 150 total points. */
+	PRINCEPS("Princeps", 150),
+	/** The top of the climb, at 200 total points, where points stop. */
 	CENTURION("Centurion", 200);
 
-	/** Optio opens at 60 total points. */
-	public static final int OPTIO_AT = OPTIO.opensAt;
 	/** Centurion opens at 200 total points, where points stop. */
 	public static final int CENTURION_AT = CENTURION.opensAt;
 	/** Damage dealt per rank point: 1 point per 10 damage. */
 	public static final double DAMAGE_PER_POINT = 10.0;
-	/** Idle grace before decay starts, in millis: 2 minutes without dealing damage. */
-	public static final long DECAY_GRACE_MS = 120_000L;
-	/** Decay rate in points per 10 seconds idle. */
-	public static final double DECAY_PER_10S = 1.0;
+	/** Idle grace before decay starts, in millis: 30 seconds without dealing damage. */
+	public static final long DECAY_GRACE_MS = 30_000L;
+	/** Decay interval in millis past the grace: 1 point lost per interval. */
+	public static final long DECAY_INTERVAL_MS = 30_000L;
 
 	/** Whether a victim pays rank points: players and hostile monsters do; animals and neutrals do not. */
 	public static final boolean PAYING = true;
@@ -49,15 +52,15 @@ public enum LegionaryRank {
 		return opensAt;
 	}
 
-	/** The rank a total point count has opened: gates at 60 and 200. */
+	/** The rank a total point count has opened: the highest gate the total reaches. */
 	public static LegionaryRank forPoints(double points) {
-		if (points >= CENTURION.opensAt) {
-			return CENTURION;
+		LegionaryRank rank = TIRO;
+		for (LegionaryRank candidate : values()) {
+			if (points >= candidate.opensAt) {
+				rank = candidate;
+			}
 		}
-		if (points >= OPTIO.opensAt) {
-			return OPTIO;
-		}
-		return TIRO;
+		return rank;
 	}
 
 	/** Points one hit's damage dealt banks: damage / 10, floored at 0. */

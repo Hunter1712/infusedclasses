@@ -53,7 +53,7 @@ A Legionary starts in the **Scutum** stance. Scutum is the safe stance.
 ### Stances (switch with Rotate, skill key)
 
 Rotate switches your stance. Nothing else happens when you switch. Ready
-again after 8 seconds.
+again after 3 seconds.
 
 - **Gladius** (fast stance): you deal more damage and swing faster, but
   you take more damage.
@@ -63,24 +63,25 @@ again after 8 seconds.
 Only the current stance is active. When you change class, both stances
 turn off.
 
-### Rank (Tiro, Optio, Centurion)
+### Rank (Tiro, Miles, Hastatus, Princeps, Centurion)
 
-Your stance numbers grow with your rank. You start as a **Tiro**. Deal
+Your good stance numbers grow with your rank. You start as a **Tiro**. Deal
 melee damage to earn rank points:
 
 - 1 point for every 10 damage you deal. Bonus damage counts too.
 - Damage to monsters and players pays. Damage to animals and other
   peaceful mobs pays 0.
 
-At 60 total points you become an **Optio**. At 200 points you become a
-**Centurion**, and points stop. Each rank makes both stances stronger.
-Rank changes apply at once, even in your current stance. There is no
+You become a **Miles** at 50 total points, a **Hastatus** at 100, a
+**Princeps** at 150, and a **Centurion** at 200, and points stop. Each
+rank grows the good numbers by the same step. The bad points never get
+smaller. Rank changes apply at once, even in your current stance. There is no
 message or sound when your rank changes.
 
-If you deal no damage for 2 minutes, you start losing 1 point every
-10 seconds. This can drop your rank. Points do not go down while you
+If you deal no damage for 30 seconds, you start losing 1 point every
+30 seconds. This can drop your rank. Points do not go down while you
 are logged out. The status display shows your rank and points, for
-example `Tiro · 50.0`.
+example `Miles · 50.0`.
 
 Your rank and points are saved when you log out. Dying or changing class
 starts you back at Tiro with 0 points.
@@ -88,11 +89,15 @@ starts you back at Tiro with 0 points.
 | Stance | Rank | You deal | Speed | You take |
 |--------|------|----------|-------|----------|
 | Gladius | Tiro | x1.05 | +0.1 attack speed | x1.30 |
-| Gladius | Optio | x1.15 | +0.3 attack speed | x1.20 |
-| Gladius | Centurion | x1.22 | +0.4 attack speed | x1.10 |
+| Gladius | Miles | x1.1125 | +0.2 attack speed | x1.30 |
+| Gladius | Hastatus | x1.175 | +0.3 attack speed | x1.30 |
+| Gladius | Princeps | x1.2375 | +0.4 attack speed | x1.30 |
+| Gladius | Centurion | x1.30 | +0.5 attack speed | x1.30 |
 | Scutum | Tiro | x0.85 | +1 armor, no toughness bonus, slower | x1.10 |
-| Scutum | Optio | x0.9 | +3 armor, +1 toughness, slower | x1.0 |
-| Scutum | Centurion | x0.95 | +4 armor, +2 toughness, slower | x0.92 |
+| Scutum | Miles | x0.85 | +2 armor, +0.5 toughness, slower | x1.0375 |
+| Scutum | Hastatus | x0.85 | +3 armor, +1 toughness, slower | x0.975 |
+| Scutum | Princeps | x0.85 | +4 armor, +1.5 toughness, slower | x0.9125 |
+| Scutum | Centurion | x0.85 | +5 armor, +2 toughness, slower | x0.85 |
 
 ## Gambler — your hits depend on luck
 

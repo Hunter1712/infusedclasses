@@ -58,7 +58,7 @@ class PlayerClassStateTest {
 
 		// Fractions survive exactly: a relog never loses the inside points.
 		assertEquals(137.5, classes.rankPoints(), 1e-9);
-		assertEquals(LegionaryRank.OPTIO, LegionaryRank.forPoints(classes.rankPoints()));
+		assertEquals(LegionaryRank.HASTATUS, LegionaryRank.forPoints(classes.rankPoints()));
 
 		classes.readRankPoints(-5.0);
 		assertEquals(0.0, classes.rankPoints(), 1e-9);
