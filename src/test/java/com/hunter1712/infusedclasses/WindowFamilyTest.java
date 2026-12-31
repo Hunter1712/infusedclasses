@@ -50,8 +50,8 @@ class WindowFamilyTest {
 		assertEquals(ClassRegistry.ROULETTE_ABILITY, family.marker());
 		assertEquals(List.of(), family.wanted().apply(runtime.state(0)));
 
-		runtime.roulette(0, RouletteAbility.Outcome.EDGE);
-		assertEquals(RouletteAbility.statAuraFor(RouletteAbility.Outcome.EDGE), family.wanted().apply(runtime.state(0)));
+		runtime.roulette(0, RouletteAbility.Outcome.HIGH_ROLLER);
+		assertEquals(RouletteAbility.statAuraFor(RouletteAbility.Outcome.HIGH_ROLLER), family.wanted().apply(runtime.state(0)));
 		assertEquals(List.of(), family.wanted().apply(runtime.state(10_000)));
 	}
 

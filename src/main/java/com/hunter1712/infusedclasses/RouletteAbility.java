@@ -5,28 +5,33 @@ import java.util.List;
 
 /**
  * Roulette decisions: the Gambler's free wheel on {@code V}. Pure gate-and-arm shape
- * on its own 25s lane: one roll over six stat bands, good and bad, no HP cost anywhere.
- * Fired spins announce their outcome, arm the lane and stamp the 10s outcome window;
- * rejects arm and spend nothing. Ward and Haste stat the player through the passive
- * applier's window path while live; Edge, Jackpot and Bust deal mults are read by the
+ * on its own 20s lane: one roll over seven casino bands (ADR-0044), no HP cost anywhere
+ * and no band that weakens the spinner. Fired spins announce their outcome, arm the lane
+ * and stamp the 10s outcome window; rejects arm and spend nothing. Bodyguard, Cash Out
+ * and Iron Chips stat the player through the passive applier's window path while live;
+ * High Roller and Jackpot deal mults and Double Down's Hot Hand gain are read by the
  * melee plan. Zero is a dead band: fired, announced, and worth nothing.
  */
 public final class RouletteAbility {
 	public static final String NAME = "Roulette";
 	/** Outcome window in ticks: 10 seconds, tracked as a press timestamp on the runtime. */
 	public static final int WINDOW_TICKS = 200;
-	/** Edge: melee dealt x1.25 while its window is live. */
-	public static final double EDGE_MULT = 1.25;
-	/** Ward: +2 armor while its window is live. */
-	public static final double WARD_ARMOR = 2.0;
-	/** Haste: +0.02 movement speed while its window is live. */
-	public static final double HASTE_SPEED = 0.02;
-	/** Bust: melee dealt x0.75 while its window is live. */
-	public static final double BUST_MULT = 0.75;
-	/** Ward modifier id, resolved by the applier. */
-	public static final String WARD_ID = ModIds.MOD_ID + ":roulette_ward";
-	/** Haste modifier id, resolved by the applier. */
-	public static final String HASTE_ID = ModIds.MOD_ID + ":roulette_haste";
+	/** High Roller: melee dealt x1.3 while its window is live. */
+	public static final double HIGH_ROLLER_MULT = 1.3;
+	/** Bodyguard: +3 armor while its window is live. */
+	public static final double BODYGUARD_ARMOR = 3.0;
+	/** Cash Out: +0.03 movement speed while its window is live. */
+	public static final double CASH_OUT_SPEED = 0.03;
+	/** Iron Chips: +0.5 knockback resistance while its window is live. */
+	public static final double IRON_KNOCKBACK = 0.5;
+	/** Double Down: Hot Hand points build at this multiple while its window is live. */
+	public static final double HOT_HAND_GAIN_MULT = 2.0;
+	/** Bodyguard modifier id, resolved by the applier. */
+	public static final String BODYGUARD_ID = ModIds.MOD_ID + ":roulette_ward";
+	/** Cash Out modifier id, resolved by the applier. */
+	public static final String CASH_OUT_ID = ModIds.MOD_ID + ":roulette_haste";
+	/** Iron Chips modifier id, resolved by the applier. */
+	public static final String IRON_ID = ModIds.MOD_ID + ":roulette_iron";
 
 	/**
 	 * The six bands, in wheel order: the roll cuts land under {@link #outcomeFor}.
@@ -34,21 +39,24 @@ public final class RouletteAbility {
 	 * not Jackpot, because the cut compares at the same precision the wheel is spun at.
 	 */
 	public enum Outcome {
-		EDGE("Edge", 0.25F, EDGE_MULT),
-		WARD("Ward", 0.50F, 1.0),
-		HASTE("Haste", 0.75F, 1.0),
-		JACKPOT("Jackpot", 0.85F, EDGE_MULT),
-		BUST("Bust", 0.95F, BUST_MULT),
-		ZERO("Zero", 1.00F, 1.0);
+		HIGH_ROLLER("High Roller", 0.18F, HIGH_ROLLER_MULT, 1.0),
+		BODYGUARD("Bodyguard", 0.36F, 1.0, 1.0),
+		CASH_OUT("Cash Out", 0.54F, 1.0, 1.0),
+		IRON_CHIPS("Iron Chips", 0.72F, 1.0, 1.0),
+		DOUBLE_DOWN("Double Down", 0.90F, 1.0, HOT_HAND_GAIN_MULT),
+		JACKPOT("Jackpot", 0.95F, HIGH_ROLLER_MULT, 1.0),
+		ZERO("Zero", 1.00F, 1.0, 1.0);
 
 		private final String label;
 		private final float bandTop;
 		private final double dealMult;
+		private final double hotHandGain;
 
-		Outcome(String label, float bandTop, double dealMult) {
+		Outcome(String label, float bandTop, double dealMult, double hotHandGain) {
 			this.label = label;
 			this.bandTop = bandTop;
 			this.dealMult = dealMult;
+			this.hotHandGain = hotHandGain;
 		}
 
 		/** The outcome's own name, as announced. */
@@ -66,35 +74,43 @@ public final class RouletteAbility {
 			return Math.round((bandTop - lower) * 100F);
 		}
 
-		/** Melee dealt mult while this outcome's window is live: Edge and Jackpot x1.25, Bust x0.75, the rest 1.0. */
+		/** Melee dealt mult while this outcome's window is live: High Roller and Jackpot, the rest 1.0. */
 		public double dealMult() {
 			return dealMult;
 		}
+
+		/** Hot Hand gain multiple while this outcome's window is live: Double Down alone doubles it. */
+		public double hotHandGainMult() {
+			return hotHandGain;
+		}
 	}
 
-	private static final PassiveEffect.Modifier WARD_PLATE =
-			new PassiveEffect.Modifier(ClassRegistry.ARMOR, WARD_ID, WARD_ARMOR);
-	private static final PassiveEffect.Modifier HASTE_ALACRITY =
-			new PassiveEffect.Modifier(ClassRegistry.MOVEMENT_SPEED, HASTE_ID, HASTE_SPEED);
+	private static final PassiveEffect.Modifier BODYGUARD_PLATE =
+			new PassiveEffect.Modifier(ClassRegistry.ARMOR, BODYGUARD_ID, BODYGUARD_ARMOR);
+	private static final PassiveEffect.Modifier CASH_OUT_ALACRITY =
+			new PassiveEffect.Modifier(ClassRegistry.MOVEMENT_SPEED, CASH_OUT_ID, CASH_OUT_SPEED);
+	private static final PassiveEffect.Modifier IRON_GRIP =
+			new PassiveEffect.Modifier(ClassRegistry.KNOCKBACK_RESISTANCE, IRON_ID, IRON_KNOCKBACK);
 
 	private RouletteAbility() {
 	}
 
 	/** Picker copy, generated from the numbers so it cannot drift from behaviour. */
 	public static String desc() {
-		return "Lasts " + (WINDOW_TICKS / 20) + "s: Edge (" + Outcome.EDGE.percent()
-				+ "%) x" + ConditionalPassive.amount(EDGE_MULT) + " damage, Ward (" + Outcome.WARD.percent()
-				+ "%) +" + ConditionalPassive.amount(WARD_ARMOR) + " armor, Haste (" + Outcome.HASTE.percent()
-				+ "%) +" + ConditionalPassive.amount(HASTE_SPEED) + " move speed, Jackpot ("
-				+ Outcome.JACKPOT.percent() + "%) all three, Bust (" + Outcome.BUST.percent()
-				+ "%) x" + ConditionalPassive.amount(BUST_MULT) + " damage, Zero (" + Outcome.ZERO.percent()
-				+ "%) nothing. Press your skill key. Ready after "
-				+ (Lane.ROULETTE.cooldownMs() / 1000) + "s.";
+		return (WINDOW_TICKS / 20) + "s, " + Outcome.HIGH_ROLLER.percent() + "% each: "
+				+ Outcome.HIGH_ROLLER.label() + " x" + ConditionalPassive.amount(HIGH_ROLLER_MULT)
+				+ " damage, " + Outcome.BODYGUARD.label() + " +" + ConditionalPassive.amount(BODYGUARD_ARMOR)
+				+ " armor, " + Outcome.CASH_OUT.label() + " +" + ConditionalPassive.amount(CASH_OUT_SPEED)
+				+ " speed, " + Outcome.IRON_CHIPS.label() + " +"
+				+ ConditionalPassive.amount(IRON_KNOCKBACK) + " knockback, " + Outcome.DOUBLE_DOWN.label()
+				+ " x" + ConditionalPassive.amount(HOT_HAND_GAIN_MULT) + " Hot Hand. " + Outcome.JACKPOT.label()
+				+ " " + Outcome.JACKPOT.percent() + "% damage+armor+speed. " + Outcome.ZERO.label() + " "
+				+ Outcome.ZERO.percent() + "% nothing. Ready after " + (Lane.ROULETTE.cooldownMs() / 1000) + "s.";
 	}
 
 	/** Every stat modifier the wheel can write: both the apply and the removal paths iterate this. */
 	public static List<PassiveEffect.Modifier> allStatModifiers() {
-		return List.of(WARD_PLATE, HASTE_ALACRITY);
+		return List.of(BODYGUARD_PLATE, CASH_OUT_ALACRITY, IRON_GRIP);
 	}
 
 	/**
@@ -110,9 +126,10 @@ public final class RouletteAbility {
 	/** The stats the given outcome grants while its window is live. Timed, never consumed: expiry is silent. */
 	public static List<PassiveEffect.Modifier> statAuraFor(Outcome outcome) {
 		return switch (outcome) {
-			case WARD -> List.of(WARD_PLATE);
-			case HASTE -> List.of(HASTE_ALACRITY);
-			case JACKPOT -> List.of(WARD_PLATE, HASTE_ALACRITY);
+			case BODYGUARD -> List.of(BODYGUARD_PLATE);
+			case CASH_OUT -> List.of(CASH_OUT_ALACRITY);
+			case IRON_CHIPS -> List.of(IRON_GRIP);
+			case JACKPOT -> List.of(BODYGUARD_PLATE, CASH_OUT_ALACRITY);
 			default -> List.of();
 		};
 	}
@@ -150,5 +167,14 @@ public final class RouletteAbility {
 		}
 		Outcome outcome = state.rouletteOutcome();
 		return outcome == null ? 1.0 : outcome.dealMult();
+	}
+
+	/** Hot Hand gain multiple of the live spin, 1.0 when no Double Down window is live. Read by the melee plan. */
+	public static double hotHandGainMult(PlayerRuntime.State state) {
+		if (state == null) {
+			return 1.0;
+		}
+		Outcome outcome = state.rouletteOutcome();
+		return outcome == null ? 1.0 : outcome.hotHandGainMult();
 	}
 }

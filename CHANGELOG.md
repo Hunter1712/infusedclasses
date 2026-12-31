@@ -26,6 +26,10 @@ Player-visible changes in each release, newest first. Writing rules are in
   damage dealt, you lose 1 point every 30 seconds, and rank can drop.
   Time logged out does not count.
 - Rotate is ready again after 3 seconds instead of 8.
+- Roulette changed. Bust is gone, so no spin makes your hits weaker. New
+  results: Iron Chips stops knockback, and Double Down builds Hot Hand two
+  times faster. Results have new casino names and new chances. Ready again
+  after 20 seconds instead of 25.
 - Hits on neutral monsters give no rank points.
 - Rank and points now show next to your stance.
 - Rotate is now only a stance switch. The Impetus and Testudo bonuses when

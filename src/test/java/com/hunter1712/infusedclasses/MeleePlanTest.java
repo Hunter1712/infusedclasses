@@ -255,12 +255,27 @@ class MeleePlanTest {
 	@Test
 	void wheelOutcomeMultRidesThePlanWhileLive() {
 		PlayerRuntime runtime = new PlayerRuntime();
-		RouletteAbility.fire(gambler(), runtime, 0, 0.0F); // Edge: dealt x1.25
+		RouletteAbility.fire(gambler(), runtime, 0, 0.0F); // High Roller: dealt x1.3
 
 		MeleePlan.HitPlan plan = MeleePlan.planHit(gambler(), runtime, null, null, 1.0, false, 0, 0.5F);
 
-		assertEquals(RouletteAbility.EDGE_MULT, plan.deal(), 1e-9);
-		assertEquals(RouletteAbility.EDGE_MULT, plan.combined(), 1e-9);
+		assertEquals(RouletteAbility.HIGH_ROLLER_MULT, plan.deal(), 1e-9);
+		assertEquals(RouletteAbility.HIGH_ROLLER_MULT, plan.combined(), 1e-9);
+	}
+
+	@Test
+	void doubleDownDoublesHotHandGainWhileLive() {
+		PlayerRuntime runtime = new PlayerRuntime();
+		RouletteAbility.fire(gambler(), runtime, 0, 0.8F); // Double Down
+		assertEquals(RouletteAbility.Outcome.DOUBLE_DOWN, runtime.state(0).rouletteOutcome());
+
+		// A 4-damage non-crit normally banks 0.4 Hot Hand; Double Down banks it twice.
+		MeleePlan.resolve(gambler(), runtime, null, null, 4.0, false, 0, 0.5F);
+		assertEquals(0.8, runtime.state(0).hotHand(), 1e-9);
+
+		// A crit still resets Hot Hand to zero, Double Down or not.
+		MeleePlan.resolve(gambler(), runtime, null, null, 4.0, false, 0, 0.1F);
+		assertEquals(0.0, runtime.state(0).hotHand(), 1e-9);
 	}
 
 	@Test

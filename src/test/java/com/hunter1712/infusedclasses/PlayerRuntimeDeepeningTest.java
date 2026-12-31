@@ -186,7 +186,7 @@ class PlayerRuntimeDeepeningTest {
 		long base = 1_000L;
 		assertTrue(runtime.arm(Lane.CHARGE, base, ChargeAbility.WINDOW_TICKS * 50L));
 		assertTrue(runtime.rotate(base, RotateAbility.Stance.GLADIUS));
-		assertTrue(runtime.roulette(base, RouletteAbility.Outcome.EDGE));
+		assertTrue(runtime.roulette(base, RouletteAbility.Outcome.HIGH_ROLLER));
 
 		assertEquals(6_000, runtime.state(base).lane(Lane.CHARGE).windowRemainingMs());
 		assertEquals(1, runtime.state(base + 5_999).lane(Lane.CHARGE).windowRemainingMs());
@@ -225,7 +225,7 @@ class PlayerRuntimeDeepeningTest {
 	@Test
 	void resetWipesTheLiveRouletteOutcomeToo() {
 		PlayerRuntime runtime = new PlayerRuntime();
-		runtime.roulette(0, RouletteAbility.Outcome.EDGE);
+		runtime.roulette(0, RouletteAbility.Outcome.HIGH_ROLLER);
 
 		runtime.resetAll();
 

@@ -21,15 +21,17 @@ class RouletteAbilityTest {
 
 	@Test
 	void bandsCutOnThePublishedTops() {
-		assertEquals(RouletteAbility.Outcome.EDGE, RouletteAbility.outcomeFor(0.249F));
-		assertEquals(RouletteAbility.Outcome.WARD, RouletteAbility.outcomeFor(0.25F));
-		assertEquals(RouletteAbility.Outcome.WARD, RouletteAbility.outcomeFor(0.499F));
-		assertEquals(RouletteAbility.Outcome.HASTE, RouletteAbility.outcomeFor(0.50F));
-		assertEquals(RouletteAbility.Outcome.HASTE, RouletteAbility.outcomeFor(0.749F));
-		assertEquals(RouletteAbility.Outcome.JACKPOT, RouletteAbility.outcomeFor(0.75F));
-		assertEquals(RouletteAbility.Outcome.JACKPOT, RouletteAbility.outcomeFor(0.849F));
-		assertEquals(RouletteAbility.Outcome.BUST, RouletteAbility.outcomeFor(0.85F));
-		assertEquals(RouletteAbility.Outcome.BUST, RouletteAbility.outcomeFor(0.949F));
+		assertEquals(RouletteAbility.Outcome.HIGH_ROLLER, RouletteAbility.outcomeFor(0.179F));
+		assertEquals(RouletteAbility.Outcome.BODYGUARD, RouletteAbility.outcomeFor(0.18F));
+		assertEquals(RouletteAbility.Outcome.BODYGUARD, RouletteAbility.outcomeFor(0.359F));
+		assertEquals(RouletteAbility.Outcome.CASH_OUT, RouletteAbility.outcomeFor(0.36F));
+		assertEquals(RouletteAbility.Outcome.CASH_OUT, RouletteAbility.outcomeFor(0.539F));
+		assertEquals(RouletteAbility.Outcome.IRON_CHIPS, RouletteAbility.outcomeFor(0.54F));
+		assertEquals(RouletteAbility.Outcome.IRON_CHIPS, RouletteAbility.outcomeFor(0.719F));
+		assertEquals(RouletteAbility.Outcome.DOUBLE_DOWN, RouletteAbility.outcomeFor(0.72F));
+		assertEquals(RouletteAbility.Outcome.DOUBLE_DOWN, RouletteAbility.outcomeFor(0.899F));
+		assertEquals(RouletteAbility.Outcome.JACKPOT, RouletteAbility.outcomeFor(0.90F));
+		assertEquals(RouletteAbility.Outcome.JACKPOT, RouletteAbility.outcomeFor(0.949F));
 		assertEquals(RouletteAbility.Outcome.ZERO, RouletteAbility.outcomeFor(0.95F));
 		assertEquals(RouletteAbility.Outcome.ZERO, RouletteAbility.outcomeFor(1.0F));
 	}
@@ -42,36 +44,51 @@ class RouletteAbilityTest {
 		}
 
 		assertEquals(100, total);
-		assertEquals(25, RouletteAbility.Outcome.EDGE.percent());
-		assertEquals(25, RouletteAbility.Outcome.WARD.percent());
-		assertEquals(25, RouletteAbility.Outcome.HASTE.percent());
-		assertEquals(10, RouletteAbility.Outcome.JACKPOT.percent());
-		assertEquals(10, RouletteAbility.Outcome.BUST.percent());
+		assertEquals(18, RouletteAbility.Outcome.HIGH_ROLLER.percent());
+		assertEquals(18, RouletteAbility.Outcome.BODYGUARD.percent());
+		assertEquals(18, RouletteAbility.Outcome.CASH_OUT.percent());
+		assertEquals(18, RouletteAbility.Outcome.IRON_CHIPS.percent());
+		assertEquals(18, RouletteAbility.Outcome.DOUBLE_DOWN.percent());
+		assertEquals(5, RouletteAbility.Outcome.JACKPOT.percent());
 		assertEquals(5, RouletteAbility.Outcome.ZERO.percent());
 	}
 
 	@Test
-	void goodAndBadBandsCarryTheirMults() {
-		assertEquals(RouletteAbility.EDGE_MULT, RouletteAbility.Outcome.EDGE.dealMult(), 1e-9);
-		assertEquals(RouletteAbility.EDGE_MULT, RouletteAbility.Outcome.JACKPOT.dealMult(), 1e-9);
-		assertEquals(RouletteAbility.BUST_MULT, RouletteAbility.Outcome.BUST.dealMult(), 1e-9);
-		assertEquals(1.0, RouletteAbility.Outcome.WARD.dealMult(), 1e-9);
+	void onlyDamageBandsCarryADealMult() {
+		assertEquals(RouletteAbility.HIGH_ROLLER_MULT, RouletteAbility.Outcome.HIGH_ROLLER.dealMult(), 1e-9);
+		assertEquals(RouletteAbility.HIGH_ROLLER_MULT, RouletteAbility.Outcome.JACKPOT.dealMult(), 1e-9);
+		assertEquals(1.0, RouletteAbility.Outcome.BODYGUARD.dealMult(), 1e-9);
+		assertEquals(1.0, RouletteAbility.Outcome.IRON_CHIPS.dealMult(), 1e-9);
+		assertEquals(1.0, RouletteAbility.Outcome.DOUBLE_DOWN.dealMult(), 1e-9);
 		assertEquals(1.0, RouletteAbility.Outcome.ZERO.dealMult(), 1e-9);
 	}
 
 	@Test
-	void onlyWardHasteAndJackpotStatTheWindow() {
+	void onlyStatBandsStatTheWindow() {
 		List<PassiveEffect.Modifier> all = RouletteAbility.allStatModifiers();
 
-		assertEquals(1, RouletteAbility.statAuraFor(RouletteAbility.Outcome.WARD).size());
-		assertEquals(1, RouletteAbility.statAuraFor(RouletteAbility.Outcome.HASTE).size());
+		assertEquals(1, RouletteAbility.statAuraFor(RouletteAbility.Outcome.BODYGUARD).size());
+		assertEquals(1, RouletteAbility.statAuraFor(RouletteAbility.Outcome.CASH_OUT).size());
+		assertEquals(1, RouletteAbility.statAuraFor(RouletteAbility.Outcome.IRON_CHIPS).size());
 		assertEquals(2, RouletteAbility.statAuraFor(RouletteAbility.Outcome.JACKPOT).size());
-		for (RouletteAbility.Outcome quiet : List.of(RouletteAbility.Outcome.EDGE,
-				RouletteAbility.Outcome.BUST, RouletteAbility.Outcome.ZERO)) {
+		for (RouletteAbility.Outcome quiet : List.of(RouletteAbility.Outcome.HIGH_ROLLER,
+				RouletteAbility.Outcome.DOUBLE_DOWN, RouletteAbility.Outcome.ZERO)) {
 			assertTrue(RouletteAbility.statAuraFor(quiet).isEmpty(), quiet + " grants no stat");
 		}
 		// The apply and remove paths iterate the same set, so an aura can never be written but never taken off.
 		assertTrue(all.containsAll(RouletteAbility.statAuraFor(RouletteAbility.Outcome.JACKPOT)));
+		assertTrue(all.containsAll(RouletteAbility.statAuraFor(RouletteAbility.Outcome.IRON_CHIPS)));
+	}
+
+	@Test
+	void doubleDownAloneDoublesTheHotHandGain() {
+		assertEquals(RouletteAbility.HOT_HAND_GAIN_MULT,
+				RouletteAbility.Outcome.DOUBLE_DOWN.hotHandGainMult(), 1e-9);
+		for (RouletteAbility.Outcome outcome : RouletteAbility.Outcome.values()) {
+			if (outcome != RouletteAbility.Outcome.DOUBLE_DOWN) {
+				assertEquals(1.0, outcome.hotHandGainMult(), 1e-9, outcome + " gains Hot Hand normally");
+			}
+		}
 	}
 
 	@Test
@@ -82,18 +99,18 @@ class RouletteAbilityTest {
 
 		assertTrue(result.fired());
 		assertNotNull(result.announcement());
-		assertTrue(result.announcement().text().startsWith("Haste"));
+		assertTrue(result.announcement().text().startsWith("Cash Out"));
 		assertEquals(Lane.ROULETTE.cooldownMs(), runtime.state(0).laneRemaining(Lane.ROULETTE));
-		assertEquals(RouletteAbility.Outcome.HASTE, runtime.state(0).rouletteOutcome());
+		assertEquals(RouletteAbility.Outcome.CASH_OUT, runtime.state(0).rouletteOutcome());
 		assertEquals(10, RouletteAbility.WINDOW_TICKS / 20);
 	}
 
 	@Test
 	void theOutcomeWindowExpiresTenSecondsAfterTheSpin() {
 		PlayerRuntime runtime = new PlayerRuntime();
-		RouletteAbility.fire(gambler(), runtime, 0, 0.1F); // Edge
+		RouletteAbility.fire(gambler(), runtime, 0, 0.1F); // High Roller
 
-		assertEquals(RouletteAbility.Outcome.EDGE, runtime.state(9_999).rouletteOutcome());
+		assertEquals(RouletteAbility.Outcome.HIGH_ROLLER, runtime.state(9_999).rouletteOutcome());
 		assertNull(runtime.state(10_000).rouletteOutcome());
 		// The lane is the wheel's own clock: still counting down when the window dies.
 		assertEquals(Lane.ROULETTE.cooldownMs() - 10_000, runtime.state(10_000).laneRemaining(Lane.ROULETTE));
@@ -115,20 +132,20 @@ class RouletteAbilityTest {
 	@Test
 	void cooldownRejectSpinsNothing() {
 		PlayerRuntime runtime = new PlayerRuntime();
-		RouletteAbility.fire(gambler(), runtime, 1_000, 0.0F); // Edge
+		RouletteAbility.fire(gambler(), runtime, 1_000, 0.0F); // High Roller
 
 		AbilityOutcome second = RouletteAbility.fire(gambler(), runtime, 1_001, 0.5F);
 
 		assertFalse(second.fired());
 		assertNull(second.announcement());
 		// Nothing was re-stamped: the first spin's outcome still stands.
-		assertEquals(RouletteAbility.Outcome.EDGE, runtime.state(1_001).rouletteOutcome());
-		// And the wheel fires again exactly when its 25s lane runs out.
-		assertTrue(RouletteAbility.fire(gambler(), runtime, 26_000, 1.0F).fired());
+		assertEquals(RouletteAbility.Outcome.HIGH_ROLLER, runtime.state(1_001).rouletteOutcome());
+		// And the wheel fires again exactly when its 20s lane runs out.
+		assertTrue(RouletteAbility.fire(gambler(), runtime, 21_000, 1.0F).fired());
 	}
 
 	@Test
-	void theWheelNeverTouchesHotHand() {
+	void spinningSpendsNoHotHand() {
 		PlayerRuntime runtime = new PlayerRuntime();
 		RouletteAbility.fire(gambler(), runtime, 0, 0.1F);
 		RouletteAbility.fire(gambler(), runtime, 0, 0.5F);
@@ -139,9 +156,9 @@ class RouletteAbilityTest {
 
 	@Test
 	void descIsGeneratedFromTheNumbers() {
-		assertEquals("Lasts 10s: Edge (25%) x1.25 damage, Ward (25%) +2 armor, "
-				+ "Haste (25%) +0.02 move speed, Jackpot (10%) all three, Bust (10%) x0.75 damage, "
-				+ "Zero (5%) nothing. Press your skill key. Ready after 25s.",
+		assertEquals("10s, 18% each: High Roller x1.3 damage, Bodyguard +3 armor, "
+				+ "Cash Out +0.03 speed, Iron Chips +0.5 knockback, Double Down x2 Hot Hand. "
+				+ "Jackpot 5% damage+armor+speed. Zero 5% nothing. Ready after 20s.",
 				RouletteAbility.desc());
 	}
 }

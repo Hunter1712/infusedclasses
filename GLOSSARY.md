@@ -161,8 +161,7 @@ _Avoid_: ability (ambiguous with the gating id), spell
 The settle of the two-bind kit: each class carries exactly one pressable Active, fired by
 the one surviving bind (the ultimate key id, V by default); passives are not actives and
 stay. Juggernaut carries Charge (ADR-0042: 15-Momentum price, 12s lane, 6s window; Offload is retired), Legionary
-keeps Rotate (3s lock since ADR-0043), Gambler keeps Roulette (same bands, 25s lane) until a new
-skill replaces it by its own decision. Onslaught, Aequilibrium and All In are deleted
+keeps Rotate (3s lock since ADR-0043), Gambler keeps Roulette (casino bands, 20s lane since ADR-0044). Onslaught, Aequilibrium and All In are deleted
 fully — code, roster rows, card copy, HUD rows and tests; their three lane values stay
 on the wire at a zero wait until a wire-shape pass (ADR-0041) — so Momentum is earned
 on every hit and crits always pay the crit rule's own mult. A classless press fires
@@ -219,7 +218,7 @@ _Avoid_: charge, level
 
 **Cooldown** (`Lane`, `Cooldowns`):
 The wait after an ability fires, tracked per player, also transient. `Lane` is the one enum
-of the six wire fields — Charge 12s, Rotate 3s, Roulette 25s live; Onslaught, oath and
+of the six wire fields — Charge 12s, Rotate 3s, Roulette 20s live; Onslaught, oath and
 All In stay at 0ms, deleted with their skills (ADR-0041) — and each value owns its own length
 (`cooldownMs()`), so a seventh window is one value plus its arm site. `Cooldowns` is the
 lane-keyed `use(lane, now)` / `remaining(lane, now)` / `reset()` triad: `use` fires only when
@@ -347,13 +346,16 @@ Hot Hand render as its `Passives` lines, and the wheel is its utility.
 _Avoid_: casino class, luck build
 
 **Roulette** (`RouletteAbility`):
-The Gambler's free spin, 25s lane: one roll over six bands — Edge
-×1.25 damage (25%), Ward +2 armor (25%), Haste +0.02 speed (25%), Jackpot
-all three stats (10%), Bust ×0.75 melee (10%), Zero (5%) — the stat
-effects last 10s, and nothing touches HP. Fired spins announce their
-outcome; rejects arm nothing. Ward and Haste stat the player through the
-window-modifier path; Edge, Jackpot and Bust deal mults are read by the
-melee plan.
+The Gambler's free spin, 20s lane (ADR-0044): one roll over seven casino
+bands — High Roller ×1.3 damage (18%), Bodyguard +3 armor (18%), Cash Out
++0.03 speed (18%), Iron Chips +0.5 knockback resistance (18%), Double Down
+×2 Hot Hand gain (18%), Jackpot ×1.3 damage, +3 armor and +0.03 speed
+(5%), Zero (5%) — the effects last 10s, and nothing touches HP. No band
+weakens the spinner; Bust is deleted. Fired spins announce their outcome;
+rejects arm nothing. Bodyguard, Cash Out and Iron Chips stat the player
+through the window-modifier path; High Roller and Jackpot deal mults and
+Double Down's gain are read by the melee plan. Jackpot is the one
+multi-stat band; every other band touches one thing.
 _Avoid_: wheel button, gamble skill
 
 **All In** (`AllInAbility`):
@@ -487,7 +489,8 @@ _Avoid_: backlash, mishap
 **Hot Hand** (`CritRule`, `AbilityState`):
 The Gambler's ramp, replacing Streak (ADR-0037): +10 percentage points of crit chance per
 point. A non-crit hit adds 1 point per 10 damage dealt (a betrayal counts as one, by the damage it dealt; a killing blow banks by pool lost); any crit
-resets it to 0. Points stop at the cap (4.5, where the band locks at 60%) — no over-bank.
+resets it to 0. While Roulette's Double Down band is live the banked points double (ADR-0044); the reset rule does not
+change. Points stop at the cap (4.5, where the band locks at 60%) — no over-bank.
 After 5s without a hit the points decay 1.0 per second (the shared decay rule; all owed time
 lost at once), wiped by class switch, respawn and relog. Shown as a part number with one decimal.
 _Avoid_: charge, counter, streak

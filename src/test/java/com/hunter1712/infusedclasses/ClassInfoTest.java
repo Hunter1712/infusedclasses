@@ -79,9 +79,9 @@ class ClassInfoTest {
 	@Test
 	void coolingGamblerPinsOneDecimal() {
 		PlayerRuntime runtime = new PlayerRuntime();
-		runtime.roulette(0, RouletteAbility.Outcome.EDGE);
+		runtime.roulette(0, RouletteAbility.Outcome.HIGH_ROLLER);
 
-		assertEquals(List.of("Class: Gambler", "Roulette: 18.4s"),
+		assertEquals(List.of("Class: Gambler", "Roulette: 13.4s"),
 				texts(gambler(), runtime, 6_600));
 	}
 

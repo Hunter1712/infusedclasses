@@ -49,8 +49,8 @@ class ClassSwitchCleanupTest {
 	}
 
 	@Test
-	void gamblerToLegionaryTakesOffTheWheelPair() {
-		assertEquals(List.of("roulette_ward", "roulette_haste"), ids(gambler(), legionary()));
+	void gamblerToLegionaryTakesOffTheWheelStats() {
+		assertEquals(List.of("roulette_ward", "roulette_haste", "roulette_iron"), ids(gambler(), legionary()));
 	}
 
 	@Test

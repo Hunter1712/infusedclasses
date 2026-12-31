@@ -42,7 +42,7 @@ class BalanceBudgetTest {
 		assertEquals(-0.01, Bulwark.MOVE_PENALTY, 1e-9);
 		assertEquals(-0.015, RotateAbility.SCUTUM_WEIGHT, 1e-9);
 		assertEquals(0.02, ChargeAbility.SPEED_BONUS, 1e-9);
-		assertEquals(0.02, RouletteAbility.HASTE_SPEED, 1e-9);
+		assertEquals(0.03, RouletteAbility.CASH_OUT_SPEED, 1e-9);
 	}
 
 	@Test

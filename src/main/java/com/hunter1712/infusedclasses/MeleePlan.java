@@ -119,8 +119,10 @@ public final class MeleePlan {
 		double rankPoints = climbsRank(atkDef) && victimPaysRank
 				? LegionaryRank.pointsForDamage(dealt) : 0.0;
 		boolean rankTouch = climbsRank(atkDef) && dealt > 0;
+		// Double Down doubles the bank while its window is live; a crit resets instead (ADR-0044).
 		return new HitPlan(gain,
-				dealt / CritRule.DAMAGE_PER_POINT, deal, take, combined, dice, bar, rankPoints, rankTouch);
+				dealt / CritRule.DAMAGE_PER_POINT * RouletteAbility.hotHandGainMult(state),
+				deal, take, combined, dice, bar, rankPoints, rankTouch);
 	}
 
 	/**

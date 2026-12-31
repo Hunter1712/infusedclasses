@@ -52,7 +52,7 @@ class AbilityRosterTest {
 		// The wheel reads the pressed roll through the same one-argument-shape fire.
 		AbilityOutcome spun = AbilityRoster.ROULETTE.fire().fire(gambler(), runtime, 0, 0.5F);
 		assertTrue(spun.fired());
-		assertEquals(RouletteAbility.Outcome.HASTE, runtime.state(0).rouletteOutcome());
+		assertEquals(RouletteAbility.Outcome.CASH_OUT, runtime.state(0).rouletteOutcome());
 	}
 
 	@Test
@@ -60,7 +60,7 @@ class AbilityRosterTest {
 		PlayerRuntime runtime = new PlayerRuntime();
 		runtime.arm(Lane.CHARGE, 0, ChargeAbility.WINDOW_TICKS * 50L);
 		runtime.rotate(0, RotateAbility.Stance.GLADIUS);
-		runtime.roulette(0, RouletteAbility.Outcome.EDGE);
+		runtime.roulette(0, RouletteAbility.Outcome.HIGH_ROLLER);
 		PlayerRuntime.State state = runtime.state(0);
 
 		assertEquals(Lane.CHARGE.cooldownMs(), AbilityRoster.CHARGE.laneRemaining(state));
@@ -92,7 +92,7 @@ class AbilityRosterTest {
 		PlayerRuntime runtime = new PlayerRuntime();
 		runtime.arm(Lane.CHARGE, 0, ChargeAbility.WINDOW_TICKS * 50L);
 		runtime.rotate(0, RotateAbility.Stance.GLADIUS);
-		runtime.roulette(1_000, RouletteAbility.Outcome.EDGE);
+		runtime.roulette(1_000, RouletteAbility.Outcome.HIGH_ROLLER);
 		long now = 1_000;
 		PlayerRuntime.State state = runtime.state(now);
 		PlayerStatusPayload status = PlayerStatusPayload.of(juggernaut(), runtime, state, now);
@@ -132,10 +132,10 @@ class AbilityRosterTest {
 		assertFalse(AbilityRoster.ROULETTE.riders().get(0).wanted().test(snapshot(zero)));
 
 		PlayerRuntime edge = new PlayerRuntime();
-		edge.roulette(0, RouletteAbility.Outcome.EDGE);
+		edge.roulette(0, RouletteAbility.Outcome.HIGH_ROLLER);
 		PlayerStatusPayload spun = snapshot(edge);
 		assertTrue(AbilityRoster.ROULETTE.riders().get(0).wanted().test(spun));
-		assertEquals("Edge", AbilityRoster.ROULETTE.riders().get(0).label().apply(spun));
+		assertEquals("High Roller", AbilityRoster.ROULETTE.riders().get(0).label().apply(spun));
 
 		// The Juggernaut row rides a bare window: it draws whatever the bar did, and reads
 		// only its own lane's window.
@@ -169,7 +169,7 @@ class AbilityRosterTest {
 		lanes.put(Lane.ROTATE, new LaneRead(0, flip, false));
 		lanes.put(Lane.ROULETTE, new LaneRead(0, roulette, false));
 		PlayerRuntime.State state = new PlayerRuntime.State(lanes,
-				RouletteAbility.Outcome.EDGE, null, 0, 0);
+				RouletteAbility.Outcome.HIGH_ROLLER, null, 0, 0);
 		return new PlayerStatusPayload("infusedclasses:juggernaut", state, PlayerRuntime.BarRead.NONE);
 	}
 

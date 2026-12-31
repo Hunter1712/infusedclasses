@@ -18,8 +18,8 @@ public enum Lane {
 	ROTATE(3_000L),
 	/** Deleted with Aequilibrium (ADR-0041): kept only so the wire keeps its lane fields. */
 	OATH(0L),
-	/** Gambler Roulette lane: one free spin per 25s. */
-	ROULETTE(25_000L),
+	/** Gambler Roulette lane: one free spin per 20s (ADR-0044). */
+	ROULETTE(20_000L),
 	/** Deleted with All In (ADR-0041): kept only so the wire keeps its lane fields. */
 	ALL_IN(0L);
 

@@ -168,16 +168,18 @@ class StatusHudTest {
 		snap.classId = GAMBLER;
 		snap.window(Lane.ROULETTE, 10_000);
 
-		snap.outcome = RouletteAbility.Outcome.EDGE;
-		assertEquals(rider("Edge", "10s"), chip(snap.build(), 0, 1));
-		snap.outcome = RouletteAbility.Outcome.WARD;
-		assertEquals(rider("Ward", "10s"), chip(snap.build(), 0, 1));
-		snap.outcome = RouletteAbility.Outcome.HASTE;
-		assertEquals(rider("Haste", "10s"), chip(snap.build(), 0, 1));
+		snap.outcome = RouletteAbility.Outcome.HIGH_ROLLER;
+		assertEquals(rider("High Roller", "10s"), chip(snap.build(), 0, 1));
+		snap.outcome = RouletteAbility.Outcome.BODYGUARD;
+		assertEquals(rider("Bodyguard", "10s"), chip(snap.build(), 0, 1));
+		snap.outcome = RouletteAbility.Outcome.CASH_OUT;
+		assertEquals(rider("Cash Out", "10s"), chip(snap.build(), 0, 1));
+		snap.outcome = RouletteAbility.Outcome.IRON_CHIPS;
+		assertEquals(rider("Iron Chips", "10s"), chip(snap.build(), 0, 1));
+		snap.outcome = RouletteAbility.Outcome.DOUBLE_DOWN;
+		assertEquals(rider("Double Down", "10s"), chip(snap.build(), 0, 1));
 		snap.outcome = RouletteAbility.Outcome.JACKPOT;
 		assertEquals(rider("Jackpot", "10s"), chip(snap.build(), 0, 1));
-		snap.outcome = RouletteAbility.Outcome.BUST;
-		assertEquals(rider("Bust", "10s"), chip(snap.build(), 0, 1));
 
 		snap.outcome = RouletteAbility.Outcome.ZERO;
 		assertEquals(1, row(snap.build(), 0).chips().size());

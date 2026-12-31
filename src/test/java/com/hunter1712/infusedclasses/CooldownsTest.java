@@ -26,8 +26,8 @@ class CooldownsTest {
 		Cooldowns cooldowns = new Cooldowns();
 		cooldowns.use(Lane.ROULETTE, 1_000);
 
-		assertEquals(25_000, cooldowns.remaining(Lane.ROULETTE, 1_000));
-		assertEquals(10_000, cooldowns.remaining(Lane.ROULETTE, 16_000));
+		assertEquals(20_000, cooldowns.remaining(Lane.ROULETTE, 1_000));
+		assertEquals(5_000, cooldowns.remaining(Lane.ROULETTE, 16_000));
 		assertEquals(0, cooldowns.remaining(Lane.ROULETTE, 99_000));
 	}
 
@@ -62,7 +62,7 @@ class CooldownsTest {
 	void everyLaneOwnsItsOwnLength() {
 		assertEquals(12_000, Lane.CHARGE.cooldownMs());
 		assertEquals(3_000, Lane.ROTATE.cooldownMs());
-		assertEquals(25_000, Lane.ROULETTE.cooldownMs());
+		assertEquals(20_000, Lane.ROULETTE.cooldownMs());
 		// Deleted lanes (ADR-0041) carry no wait: nothing arms them again.
 		assertEquals(0, Lane.ONSLAUGHT.cooldownMs());
 		assertEquals(0, Lane.OATH.cooldownMs());

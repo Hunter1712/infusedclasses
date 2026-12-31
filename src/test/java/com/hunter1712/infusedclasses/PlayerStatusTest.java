@@ -195,7 +195,7 @@ class PlayerStatusTest {
 		// Outcome set, Hot Hand moved, class switched.
 		PlayerRuntime spinning = new PlayerRuntime();
 		PlayerStatusPayload beforeSpin = snapshot(gambler(), spinning, 0);
-		assertTrue(spinning.roulette(0, RouletteAbility.Outcome.WARD));
+		assertTrue(spinning.roulette(0, RouletteAbility.Outcome.BODYGUARD));
 		assertTrue(snapshot(gambler(), spinning, 0).movedSince(beforeSpin));
 		spinning.bumpHotHand(1.0, 0, CritRule.crookedDice().hotHandCap());
 		assertTrue(snapshot(gambler(), spinning, 0).movedSince(beforeSpin));

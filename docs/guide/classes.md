@@ -118,16 +118,18 @@ when you log out, die, or change class.
 
 ### Ability: Roulette (skill key)
 
-Spin once. The result lasts 10 seconds. Ready again after 25 seconds. A
-spin costs nothing. Your health does not change.
+Spin once. The result lasts 10 seconds. Ready again after 20 seconds. A
+spin costs nothing. Your health does not change. No result makes you
+weaker.
 
 | Result | Chance | Effect for 10 seconds |
 |--------|--------|-----------------------|
-| Edge | 25% | Your hits deal x1.25 damage |
-| Ward | 25% | +2 armor |
-| Haste | 25% | +0.02 move speed |
-| Jackpot | 10% | Edge, Ward, and Haste together |
-| Bust | 10% | Your hits deal x0.75 damage |
+| High Roller | 18% | Your hits deal x1.3 damage |
+| Bodyguard | 18% | +3 armor |
+| Cash Out | 18% | +0.03 move speed |
+| Iron Chips | 18% | +0.5 knockback resistance |
+| Double Down | 18% | Hot Hand points build two times faster |
+| Jackpot | 5% | High Roller, Bodyguard, and Cash Out together |
 | Zero | 5% | Nothing happens |
 
 ## Rules for every class
