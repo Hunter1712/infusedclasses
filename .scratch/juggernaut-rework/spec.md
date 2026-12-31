@@ -35,3 +35,6 @@ class rename.
 - In-game hand checks pending (no live instance on the dev box): Bulwark
   stats/slow visible, spear thrust earns, shield-eaten hit earns/spends
   nothing, Charge speed + HUD rider, picker card without tier rows.
+- `MeleePlan.java` is 172 lines, past the AGENTS.md ~150-line
+  architecture-review trigger — flagged for `/improve-codebase-architecture`,
+  not acted on this round (judgement call J2 from the standards re-review).

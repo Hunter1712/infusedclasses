@@ -37,7 +37,7 @@ public final class MeleePlan {
 	}
 
 	/** The attacker's one on-hit-dealt bar, null without a class or a bar to read. */
-	private static ConditionalPassive momentumBar(ClassDefinition atkDef) {
+	private static ConditionalPassive dealtBar(ClassDefinition atkDef) {
 		return atkDef == null ? null : atkDef.passiveForTrigger(Trigger.ON_HIT_DEALT);
 	}
 
@@ -97,7 +97,7 @@ public final class MeleePlan {
 		}
 		PlayerRuntime.State state = atkRuntime == null ? null : atkRuntime.state(now);
 		// The one on-hit-dealt bar, resolved once: the peek and the feed share it.
-		ConditionalPassive bar = momentumBar(atkDef);
+		ConditionalPassive bar = dealtBar(atkDef);
 		// Momentum itself pays damage continuously: the mult reads the count before this hit feeds it.
 		// Identity-gated: another bar on the same trigger does not inherit Momentum's curve.
 		double momentumDeal = bar == Momentum.PASSIVE && atkRuntime != null

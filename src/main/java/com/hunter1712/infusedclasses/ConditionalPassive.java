@@ -2,8 +2,8 @@ package com.hunter1712.infusedclasses;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.function.DoubleFunction;
-import java.util.function.Supplier;
 
 /**
  * Conditional passive, the one live shape: a bar fed by earning events and their amounts,
@@ -19,7 +19,7 @@ import java.util.function.Supplier;
  * @param maxStacks the bar's ceiling
  * @param graceSeconds quiet seconds after a feed before the bar starts bleeding
  * @param barRows the modifier rows the bar writes at a stack count; empty when it writes none
- * @param payoff supplies the rules-line sentence naming what each point pays; empty text when the bar pays through rows alone
+ * @param payoff the rules-line sentence naming what each point pays; empty when the bar pays through rows alone
  */
 public record ConditionalPassive(
 		String name,
@@ -27,14 +27,14 @@ public record ConditionalPassive(
 		double maxStacks,
 		int graceSeconds,
 		DoubleFunction<List<PassiveEffect.Modifier>> barRows,
-		Supplier<String> payoff
+		Optional<String> payoff
 ) {
 	/** The one decay rate every decaying count bleeds at past its grace (ADR-0037). */
 	public static final double DECAY_PER_SECOND = 1.0;
 
 	/** A bar that writes no attribute rows, for passives that only carry semantics. */
 	public ConditionalPassive(String name, List<Earn> earns, double maxStacks, int graceSeconds) {
-		this(name, earns, maxStacks, graceSeconds, stacks -> List.of(), () -> "");
+		this(name, earns, maxStacks, graceSeconds, stacks -> List.of(), Optional.empty());
 	}
 	/** One earning event: the trigger plus the stacks it pays per point of damage dealt. */
 	public record Earn(Trigger trigger, double stacks) {
@@ -68,10 +68,7 @@ public record ConditionalPassive(
 			copy.append(earn.trigger().earn()).append(": +")
 					.append(amount(earn.stacks())).append(" per damage dealt. ");
 		}
-		String payoffText = payoff.get();
-		if (!payoffText.isEmpty()) {
-			copy.append(payoffText).append(" ");
-		}
+		payoff.ifPresent(text -> copy.append(text).append(" "));
 		copy.append("Max ").append(amount(maxStacks)).append(". ");
 		copy.append("After ").append(graceSeconds)
 				.append("s without gaining a point, you lose ")

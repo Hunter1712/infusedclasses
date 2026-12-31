@@ -2,8 +2,8 @@
 
 There are three classes. When you pick a class, a card shows all its
 abilities. This page keeps the numbers you need to choose an ability.
-The card shows every number, including the exact amounts for Momentum
-levels. This page explains what each ability does and which key you
+The card shows every number, including the exact amounts for Momentum.
+This page explains what each ability does and which key you
 press.
 
 Words used on this page:
@@ -94,12 +94,6 @@ starts you back at Tiro with 0 points.
 | Scutum | Optio | x0.9 | +3 armor, +1 toughness, slower | x1.0 |
 | Scutum | Centurion | x0.95 | +4 armor, +2 toughness, slower | x0.92 |
 
-### Ability: Aequilibrium (Ultimate key)
-
-For 6 seconds: you deal x1.15 damage and get +3 armor. This works in both
-stances, and your current stance still works during these 6 seconds.
-Ready again after 50 seconds.
-
 ## Gambler — your hits depend on luck
 
 ### Passive: Crooked Dice (always active)
@@ -111,9 +105,9 @@ On a hit:
 
 ### Passive: Hot Hand (always active)
 
-A hit that is not a critical hit adds Hot Hand points equal to its swing
-charge. Each point adds +15% critical chance, up to 95%. A weak hit
-counts too. A critical hit resets Hot Hand to 0. After 5 seconds without
+A hit that is not a critical hit adds Hot Hand points by the damage
+it dealt: 1 point per 10 damage. Each point adds +10% critical chance,
+up to 60%. A weak hit counts too. A critical hit resets Hot Hand to 0. After 5 seconds without
 a hit, you lose 1.0 points per second. Hot Hand is not saved. It clears
 when you log out, die, or change class.
 
@@ -130,12 +124,6 @@ spin costs nothing. Your health does not change.
 | Jackpot | 10% | Edge, Ward, and Haste together |
 | Bust | 10% | Your hits deal x0.75 damage |
 | Zero | 5% | Nothing happens |
-
-### Ability: All In (Ultimate key)
-
-For 15 seconds, your critical hits deal x1.75 damage. Ready again after
-75 seconds. Your other dice chances do not change: weak hits stay weak,
-and a critical hit still resets Hot Hand.
 
 ## Rules for every class
 

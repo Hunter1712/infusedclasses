@@ -81,3 +81,11 @@ Candidate mean 210.4; the ±10% band is 189.3–231.4 — every row inside (wors
 - `03-movement-flats` — values, flat copy, helper deletion. (implemented)
 - `04-docs-and-changelog` — GLOSSARY, guide, CHANGELOG, ADR-0028. (implemented)
 - `05-tuning-round` — budget table reconciliation with the user (settled: knobs above; pinned in `BalanceBudgetTest`).
+
+## ADR-0042 update (Juggernaut rows only)
+
+The Juggernaut rows above are the ADR-0028-era snapshot. Current declared
+constants (ADR-0042): Bulwark swing -0.2, move -0.01, armor +2, toughness +1;
+Momentum at 30 points = x1.15 damage (the iron-sword match), x1.3 at cap,
++0.05 armor per point; Charge spends 15 Momentum, +0.02 move speed for 6s,
+12s lane. `BalanceBudgetTest` pins these.

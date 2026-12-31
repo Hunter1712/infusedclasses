@@ -2,6 +2,7 @@ package com.hunter1712.infusedclasses;
 
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * The Juggernaut's one mechanic, as a decision: a 60-stack Momentum bar fed by damage
@@ -45,7 +46,7 @@ public final class Momentum {
 			MAX_STACKS,
 			GRACE_SECONDS,
 			Momentum::forStacks,
-			Momentum::payoffDesc);
+			Optional.of(payoffDesc()));
 
 	private Momentum() {
 	}
@@ -68,7 +69,7 @@ public final class Momentum {
 		return List.of(
 				new PassiveEffect.Modifier(ClassRegistry.ARMOR, ARMOR_ID, capped * ARMOR_PER_STACK),
 				new PassiveEffect.Modifier(ClassRegistry.KNOCKBACK_RESISTANCE, KNOCKBACK_ID,
-						Math.min(KNOCKBACK_MAX, capped / MAX_STACKS)));
+						capped / MAX_STACKS));
 	}
 
 	/** Picker copy for the per-point payoff, generated from the numbers so it cannot drift from behaviour. */

@@ -248,7 +248,9 @@ paying until re-earned, so the price is real — unlike Offload's reserve spend,
 checkpoints nothing. Nothing is owed back when the window goes unspent: the stacks are already
 gone. Decided in the trigger/fire gate-and-arm shape. A stat, never a vanilla effect: no
 effect icon, no effect dependency.
-Like every cast, firing plays the shared fanfare (see `Spellcast`).
+Like every cast, firing plays the shared fanfare (see `Spellcast`). The word is the ability's
+proper name; "charge" stays banned as a synonym for stacks, Hot Hand points and swing charge
+in their own entries.
 _Avoid_: dash (speed only, no lunge), rush
 
 **Spellcast** (`AbilityApplier.CAST_SOUND`):
@@ -358,7 +360,7 @@ transient state and what the hit took: how much the swing earns (by the damage i
 since ADR-0038; a hit that dealt no damage earns nothing and reads
 no state at all),
 the chassis deal mult (every always-on row's `dealMult`, on any hit; Bulwark's is 1.0), Momentum's
-per-point deal mult (1 + stacks x0.005 for whoever carries the bar), the stance deal and take
+per-point deal mult (1 + stacks x0.005, Momentum itself only), the stance deal and take
 mults (1.0 for anyone else), and the wheel's live deal mult.
 `planHit` is the pure half:
 it decides the whole hit in field order — stack gain, dice verdict, combined mult
